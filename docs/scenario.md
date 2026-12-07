@@ -2,24 +2,22 @@
 
 ## Pitch
 
-(proposition)
 
 C'est le soir de Noël.
 Dans le salon, un grand bruit sourd, un nuage de suie… et deux bottes rouges qui pendent du conduit de la cheminée.
 Le Père Noël Doudou est coincé : il a mangé beaucoup trop de raclette avant sa tournée, et son ventre ne passe plus.
 Il a un cadeau pour Pipoune, mais il ne peut pas le lui donner tant qu'il est coincé là-haut.
-Énigme après énigme, Pipoune le libère, morceau par morceau, jusqu'à ce qu'il atterrisse dans l'âtre et lui offre enfin son cadeau.
+Énigme après énigme, Pipoune, aidée de Mimoune, la chatte noire, le libère morceau par morceau, jusqu'à ce qu'il atterrisse dans l'âtre et lui offre enfin son cadeau.
 
 ## Personnages
 
-(proposition)
 
 - **Père Noël Doudou** : Benjamin en Père Noël. Gourmand, un peu de mauvaise foi (« c'était une *petite* raclette »), plein de bonne volonté, et très attaché à son cadeau. Il parle à Pipoune depuis le conduit, d'abord étouffé, puis de plus en plus clairement.
 - **Pipoune** : la joueuse. Futée, patiente avec Doudou (la plupart du temps), seule capable de le sortir de là. Les textes la tutoient.
+- **Mimoune** : la chatte noire de la maison. Elle se faufile partout, même dans le conduit, et c'est elle qui donne les indices à Pipoune. Elle n'est pas très impressionnée par Doudou.
 
 ## Univers et ton
 
-(proposition)
 
 - **Décor** : un salon douillet la nuit de Noël ; la cheminée au centre, le sapin à côté, la neige derrière la fenêtre.
 - **Ambiance** : chaleureuse et drôle, comme une soirée à deux ; on rit de Doudou, jamais méchamment.
@@ -28,7 +26,6 @@ Il a un cadeau pour Pipoune, mais il ne peut pas le lui donner tant qu'il est co
 
 ## Déroulé
 
-(proposition)
 
 Chaque énigme réussie libère une partie de Doudou ; la progression du jeu montre Doudou qui sort petit à petit de la cheminée.
 
@@ -44,14 +41,13 @@ Chaque énigme réussie libère une partie de Doudou ; la progression du jeu mon
 
 ## Textes
 
-(proposition)
 
 ### Narration
 
 | id | texte |
 | :--- | :--- |
 | `intro.title` | Doudou est coincé ! |
-| `intro.text` | Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. |
+| `intro.text` | Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses. |
 | `step1.title` | Une voix dans la suie |
 | `step1.intro` | Le conduit est plein de suie et on ne comprend rien à ce que raconte Doudou. Débouche-le pour l'entendre. |
 | `step1.success` | « Ah, je t'entends ! Bon. J'ai peut-être pris une petite raclette avant de partir. Trois. Quatre, avec la dernière tranche. » |
@@ -75,8 +71,8 @@ Chaque énigme réussie libère une partie de Doudou ; la progression du jeu mon
 | `ui.start` | Sauver Doudou |
 | `ui.submit` | Valider |
 | `ui.answer-placeholder` | Ta réponse |
-| `ui.hint` | Un indice ? |
-| `ui.hint-label` | Indice {n} |
+| `ui.hint` | Demander à Mimoune |
+| `ui.hint-label` | Mimoune te souffle (indice {n}) |
 | `ui.wrong` | Ce n'est pas ça… Doudou soupire dans la cheminée. Essaie encore ! |
 | `ui.next` | Continuer |
 | `ui.progress` | Doudou libéré : {done} sur {total} |
@@ -88,7 +84,7 @@ Chaque énigme réussie libère une partie de Doudou ; la progression du jeu mon
 | id | texte |
 | :--- | :--- |
 | `final.title` | Doudou est libre ! |
-| `final.text` | Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet : « Merci, Pipoune. Ça, c'est pour toi. Joyeux Noël ! » |
+| `final.text` | Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet pendant que Mimoune renifle sa barbe pleine de fromage : « Merci, Pipoune. Et merci Mimoune. Ça, c'est pour toi. Joyeux Noël ! » |
 | `final.image-alt` | Le cadeau de Pipoune |
 
 ## Hors scénario
