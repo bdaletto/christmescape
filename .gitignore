@@ -1,0 +1,9 @@
+# Agent scratch files (commit messages, captures)
+temp/
+
+# Build and dependencies
+node_modules/
+dist/
+
+# Agent worktrees (one per session)
+.claude/worktrees/
