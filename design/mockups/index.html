@@ -6,17 +6,21 @@
 <title>ChristmEscape — maquettes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="mockups.css">
 </head>
-<body>
-<main class="screen">
-  <h1>ChristmEscape — maquettes</h1>
-  <ul class="mockup-list">
-    <li><a href="home.html">Accueil</a></li>
-    <li><a href="puzzle.html">Énigme (4 états)</a></li>
-    <li><a href="final.html">Écran final</a></li>
+<body data-camera="index">
+<div class="scene"></div>
+<main class="index-card glass ui">
+  <h1 class="game-title">ChristmEscape — maquettes</h1>
+  <ul>
+    <li><a class="btn" href="home.html">Accueil</a></li>
+    <li><a class="btn" href="puzzle.html">Énigme (4 états)</a></li>
+    <li><a class="btn" href="final.html">Écran final</a></li>
   </ul>
 </main>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

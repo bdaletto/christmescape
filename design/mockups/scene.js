@@ -92,11 +92,11 @@
     for (const [x, y, r] of [[1180, 70, 16], [380, 250, 11], [1450, 300, 12], [-120, 120, 14], [1880, 60, 13], [640, -120, 10]]) {
       s += `<path class="sparkle" d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" style="--t:${srnd(0, 3).toFixed(2)}s;--d:${srnd(3, 5).toFixed(2)}s"/>`;
     }
-    s += `<circle cx="250" cy="110" r="150" fill="url(#moonGlow)"/>
-      <circle cx="250" cy="110" r="52" ${f('moon')}/>
-      <circle cx="232" cy="96" r="9" ${f('snow-shade')} opacity="0.5"/>
-      <circle cx="268" cy="128" r="6" ${f('snow-shade')} opacity="0.45"/>
-      <circle cx="262" cy="88" r="4" ${f('snow-shade')} opacity="0.4"/>
+    s += `<circle cx="1250" cy="70" r="150" fill="url(#moonGlow)"/>
+      <circle cx="1250" cy="70" r="52" ${f('moon')}/>
+      <circle cx="1232" cy="56" r="9" ${f('snow-shade')} opacity="0.5"/>
+      <circle cx="1268" cy="88" r="6" ${f('snow-shade')} opacity="0.45"/>
+      <circle cx="1262" cy="48" r="4" ${f('snow-shade')} opacity="0.4"/>
       <g id="shooting"></g>
     </g>`;
     return s;
