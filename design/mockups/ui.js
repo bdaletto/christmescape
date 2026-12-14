@@ -109,7 +109,7 @@
     setSlot(v.dataset.doudouLabel);
     type(v);
     if (v.dataset.confetti !== undefined) confetti();
-    if (select) select.value = String(n);
+    if (select) { select.value = String(n); select.parentNode.dataset.n = n + 1; }
   };
 
   let select = null;

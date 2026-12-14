@@ -338,6 +338,11 @@ h2 {
   text-align: center;
 }
 
+.hint-row .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+
 .hint-row {
   display: flex;
   align-items: center;
@@ -390,12 +395,6 @@ h2 {
   height: 44px;
 }
 
-.badge-caption {
-  flex: 1;
-  min-width: 7em;
-  color: var(--color-text-muted);
-  line-height: 1.25;
-}
 
 /* ---------- visual novel dialogue ---------- */
 
@@ -430,7 +429,7 @@ h2 {
 
 .portrait {
   position: absolute;
-  bottom: -18px;
+  bottom: var(--space-3);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -439,8 +438,7 @@ h2 {
   aspect-ratio: 2 / 3;
   padding: var(--space-2);
   border: 2px dashed color-mix(in srgb, var(--color-primary) 70%, transparent);
-  border-bottom: none;
-  border-radius: calc(var(--radius) * 1.5) calc(var(--radius) * 1.5) 0 0;
+  border-radius: calc(var(--radius) * 1.5);
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-surface) 92%, transparent));
   color: var(--color-text-muted);
   text-align: center;
@@ -513,6 +511,12 @@ h2 {
   animation: nudge 1s ease-in-out infinite;
 }
 
+.vn-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
 @keyframes nudge {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(5px); }
@@ -524,8 +528,13 @@ h2 {
   }
 
   .portrait {
-    width: 112px;
-    bottom: -10px;
+    width: 104px;
+    bottom: var(--space-4);
+    font-size: 0;
+  }
+
+  .portrait svg {
+    margin-bottom: 0;
   }
 
   .portrait.speaker {
@@ -637,20 +646,39 @@ h2 {
 }
 
 @media (max-width: 767.98px) {
+  /* on a phone the picker shrinks to a numbered dot on the right edge, clear of the sheet and the dialogue */
   .mock-switch {
-    top: auto;
+    top: 38vh;
     right: var(--space-2);
-    bottom: var(--space-2);
     left: auto;
+  }
+
+  .mock-switch select {
+    width: 44px;
+    padding: 0;
+    color: transparent;
+  }
+
+  .mock-switch option {
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+
+  .mock-switch::after {
+    content: attr(data-n);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-text);
+    font-weight: 700;
+    pointer-events: none;
   }
 
   .garland {
     top: var(--space-1);
   }
 
-  body {
-    padding-bottom: 64px;
-  }
 }
 
 /* ---------- index of the mockups ---------- */
