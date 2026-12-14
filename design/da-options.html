@@ -67,6 +67,12 @@
     border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
   }
   .accent-bar { height: 8px; border-radius: 4px; background: var(--color-accent); margin-bottom: 16px; }
+  .option.chosen { outline: 4px solid var(--color-primary); outline-offset: 4px; }
+  .chosen-badge {
+    display: inline-block; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    color: var(--color-primary-contrast); background: var(--color-primary);
+  }
+  .note { font-size: 15px; color: var(--color-text-muted); margin: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -100,7 +106,8 @@
   </div>
 </section>
 
-<section class="option option-b">
+<section class="option option-b chosen">
+  <p class="chosen-badge">Piste retenue</p>
   <h2>B — Nuit étoilée</h2>
   <p class="mood">ciel d'hiver, or, neige</p>
   <p class="label">Palette</p>
@@ -112,7 +119,16 @@
     <li><span class="chip" style="background:#E3B04B"></span>Principale<br><code>#E3B04B</code></li>
     <li><span class="chip" style="background:#0F1B33"></span>Texte sur principale<br><code>#0F1B33</code></li>
     <li><span class="chip" style="background:#7FB7E6"></span>Accent<br><code>#7FB7E6</code></li>
+    <li><span class="chip" style="background:#7BD88F"></span>Bonne réponse<br><code>#7BD88F</code></li>
+    <li><span class="chip" style="background:#FF8A80"></span>Mauvaise réponse<br><code>#FF8A80</code></li>
   </ul>
+  <p class="label">Illustrations de Noël</p>
+  <ul class="swatches">
+    <li><span class="chip" style="background:#B3262E"></span>Rouge<br><code>#B3262E</code></li>
+    <li><span class="chip" style="background:#E3B04B"></span>Or<br><code>#E3B04B</code></li>
+    <li><span class="chip" style="background:#2F6B3F"></span>Vert sapin<br><code>#2F6B3F</code></li>
+  </ul>
+  <p class="note">Cadeaux, sapin, rubans, boules : images et décors seulement, jamais pour du texte ni des boutons.</p>
   <p class="label">Typographies — Playfair Display 700, Inter 400/600</p>
   <p class="type-title">Doudou est coincé !</p>
   <p class="type-body">Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses.</p>
