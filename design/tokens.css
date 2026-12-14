@@ -1,0 +1,31 @@
+/* ChristmEscape design tokens: option B, Nuit étoilée (docs/art-direction.md).
+   Contract of the React engine, which imports this file as it is. */
+:root {
+  --color-bg: #0F1B33;
+  --color-surface: #18294A;
+  --color-text: #F5F1E6;
+  --color-text-muted: #A9B4C9;
+  --color-primary: #E3B04B;
+  --color-primary-contrast: #0F1B33;
+  --color-accent: #7FB7E6; /* backgrounds, borders and decor only, never alone as text colour */
+  --color-success: #7BD88F;
+  --color-error: #FF8A80;
+
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --font-size-title: 32px;
+  --font-size-title-lg: 40px; /* from 768 px wide */
+  --font-size-body: 18px;
+  --font-size-input: 16px; /* never less: iOS zooms on smaller inputs */
+
+  --radius: 16px;
+  --border: none;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+}

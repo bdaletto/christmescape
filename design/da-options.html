@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChristmEscape — pistes de DA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&family=Playfair+Display:wght@700&family=Inter:wght@400;600&family=Lilita+One&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: #E9E9EC; color: #1E1E1E; font-family: system-ui, sans-serif; }
+  h1 { margin: 0 0 24px; font-size: 28px; text-align: center; }
+  .options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; }
+  @media (min-width: 1100px) { .options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Each option declares the variable names of design/tokens.css. */
+  .option-a {
+    --color-bg: #FBF3E4; --color-surface: #FFFFFF; --color-text: #3B2416; --color-text-muted: #7A5C48;
+    --color-primary: #B3262E; --color-primary-contrast: #FFFFFF; --color-accent: #2F6B3F;
+    --font-display: "Fredoka", "Nunito", sans-serif; --font-body: "Nunito", sans-serif;
+    --radius: 16px; --border: none; --shadow: 0 6px 18px rgba(59, 36, 22, .15);
+  }
+  .option-b {
+    --color-bg: #0F1B33; --color-surface: #18294A; --color-text: #F5F1E6; --color-text-muted: #A9B4C9;
+    --color-primary: #E3B04B; --color-primary-contrast: #0F1B33; --color-accent: #7FB7E6;
+    --font-display: "Playfair Display", Georgia, serif; --font-body: "Inter", sans-serif;
+    --radius: 16px; --border: none; --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  }
+  .option-c {
+    --color-bg: #FFF6D6; --color-surface: #FFFFFF; --color-text: #1E1E1E; --color-text-muted: #5A5A5A;
+    --color-primary: #D7263D; --color-primary-contrast: #FFFFFF; --color-accent: #F4B400;
+    --font-display: "Lilita One", "Nunito", sans-serif; --font-body: "Nunito", sans-serif;
+    --radius: 12px; --border: 3px solid #1E1E1E; --shadow: 4px 4px 0 #1E1E1E;
+  }
+
+  .option {
+    background: var(--color-bg); color: var(--color-text); font-family: var(--font-body);
+    border-radius: 20px; padding: 24px 16px; font-size: 18px; line-height: 1.5;
+  }
+  .option h2 { font-family: var(--font-display); font-size: 32px; line-height: 1.15; margin: 0 0 4px; }
+  .mood { color: var(--color-text-muted); margin: 0 0 20px; }
+  .label { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--color-text-muted); margin: 24px 0 8px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .swatches li { font-size: 13px; line-height: 1.3; }
+  .chip { display: block; height: 44px; border-radius: 8px; border: 1px solid rgba(128, 128, 128, .45); margin-bottom: 4px; }
+  .swatches code { font-family: ui-monospace, Consolas, monospace; }
+
+  .type-title { font-family: var(--font-display); font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
+  .type-body { margin: 0; }
+
+  .screen {
+    width: 360px; max-width: 100%; margin: 0 auto; padding: 24px 16px;
+    background: var(--color-surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .screen h3 { font-family: var(--font-display); font-size: 32px; line-height: 1.15; margin: 0 0 16px; }
+  .screen p { margin: 0 0 16px; }
+  .screen input {
+    width: 100%; font: inherit; font-size: 16px; padding: 12px 16px; margin-bottom: 16px;
+    color: var(--color-text); background: var(--color-bg); border: var(--border); border-radius: var(--radius);
+  }
+  .option-a .screen input, .option-b .screen input { border: 2px solid var(--color-text-muted); }
+  .screen button {
+    width: 100%; font: inherit; font-weight: 700; padding: 12px 16px; cursor: pointer;
+    color: var(--color-primary-contrast); background: var(--color-primary);
+    border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .accent-bar { height: 8px; border-radius: 4px; background: var(--color-accent); margin-bottom: 16px; }
+  .option.chosen { outline: 4px solid var(--color-primary); outline-offset: 4px; }
+  .chosen-badge {
+    display: inline-block; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    color: var(--color-primary-contrast); background: var(--color-primary);
+  }
+  .note { font-size: 15px; color: var(--color-text-muted); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<h1>ChristmEscape — pistes de DA</h1>
+
+<div class="options">
+
+<section class="option option-a">
+  <h2>A — Chalet douillet</h2>
+  <p class="mood">bois, plaid, feu de cheminée</p>
+  <p class="label">Palette</p>
+  <ul class="swatches">
+    <li><span class="chip" style="background:#FBF3E4"></span>Fond<br><code>#FBF3E4</code></li>
+    <li><span class="chip" style="background:#FFFFFF"></span>Surface<br><code>#FFFFFF</code></li>
+    <li><span class="chip" style="background:#3B2416"></span>Texte<br><code>#3B2416</code></li>
+    <li><span class="chip" style="background:#7A5C48"></span>Texte secondaire<br><code>#7A5C48</code></li>
+    <li><span class="chip" style="background:#B3262E"></span>Principale<br><code>#B3262E</code></li>
+    <li><span class="chip" style="background:#FFFFFF"></span>Texte sur principale<br><code>#FFFFFF</code></li>
+    <li><span class="chip" style="background:#2F6B3F"></span>Accent<br><code>#2F6B3F</code></li>
+  </ul>
+  <p class="label">Typographies — Fredoka 600, Nunito 400/700</p>
+  <p class="type-title">Doudou est coincé !</p>
+  <p class="type-body">Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses.</p>
+  <p class="label">Écran d'énigme</p>
+  <div class="screen">
+    <div class="accent-bar"></div>
+    <h3>Une voix dans la suie</h3>
+    <p>Énigme 1 — à venir</p>
+    <input type="text" placeholder="Ta réponse" aria-label="Ta réponse">
+    <button type="button">Valider</button>
+  </div>
+</section>
+
+<section class="option option-b chosen">
+  <p class="chosen-badge">Piste retenue</p>
+  <h2>B — Nuit étoilée</h2>
+  <p class="mood">ciel d'hiver, or, neige</p>
+  <p class="label">Palette</p>
+  <ul class="swatches">
+    <li><span class="chip" style="background:#0F1B33"></span>Fond<br><code>#0F1B33</code></li>
+    <li><span class="chip" style="background:#18294A"></span>Surface<br><code>#18294A</code></li>
+    <li><span class="chip" style="background:#F5F1E6"></span>Texte<br><code>#F5F1E6</code></li>
+    <li><span class="chip" style="background:#A9B4C9"></span>Texte secondaire<br><code>#A9B4C9</code></li>
+    <li><span class="chip" style="background:#E3B04B"></span>Principale<br><code>#E3B04B</code></li>
+    <li><span class="chip" style="background:#0F1B33"></span>Texte sur principale<br><code>#0F1B33</code></li>
+    <li><span class="chip" style="background:#7FB7E6"></span>Accent<br><code>#7FB7E6</code></li>
+    <li><span class="chip" style="background:#7BD88F"></span>Bonne réponse<br><code>#7BD88F</code></li>
+    <li><span class="chip" style="background:#FF8A80"></span>Mauvaise réponse<br><code>#FF8A80</code></li>
+  </ul>
+  <p class="label">Illustrations de Noël</p>
+  <ul class="swatches">
+    <li><span class="chip" style="background:#B3262E"></span>Rouge<br><code>#B3262E</code></li>
+    <li><span class="chip" style="background:#E3B04B"></span>Or<br><code>#E3B04B</code></li>
+    <li><span class="chip" style="background:#2F6B3F"></span>Vert sapin<br><code>#2F6B3F</code></li>
+  </ul>
+  <p class="note">Cadeaux, sapin, rubans, boules : images et décors seulement, jamais pour du texte ni des boutons.</p>
+  <p class="label">Typographies — Playfair Display 700, Inter 400/600</p>
+  <p class="type-title">Doudou est coincé !</p>
+  <p class="type-body">Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses.</p>
+  <p class="label">Écran d'énigme</p>
+  <div class="screen">
+    <div class="accent-bar"></div>
+    <h3>Une voix dans la suie</h3>
+    <p>Énigme 1 — à venir</p>
+    <input type="text" placeholder="Ta réponse" aria-label="Ta réponse">
+    <button type="button">Valider</button>
+  </div>
+</section>
+
+<section class="option option-c">
+  <h2>C — Raclette pop</h2>
+  <p class="mood">cartoon, fromage, gros contours</p>
+  <p class="label">Palette</p>
+  <ul class="swatches">
+    <li><span class="chip" style="background:#FFF6D6"></span>Fond<br><code>#FFF6D6</code></li>
+    <li><span class="chip" style="background:#FFFFFF"></span>Surface<br><code>#FFFFFF</code></li>
+    <li><span class="chip" style="background:#1E1E1E"></span>Texte<br><code>#1E1E1E</code></li>
+    <li><span class="chip" style="background:#5A5A5A"></span>Texte secondaire<br><code>#5A5A5A</code></li>
+    <li><span class="chip" style="background:#D7263D"></span>Principale<br><code>#D7263D</code></li>
+    <li><span class="chip" style="background:#FFFFFF"></span>Texte sur principale<br><code>#FFFFFF</code></li>
+    <li><span class="chip" style="background:#F4B400"></span>Accent<br><code>#F4B400</code></li>
+  </ul>
+  <p class="label">Typographies — Lilita One 400, Nunito 400/700</p>
+  <p class="type-title">Doudou est coincé !</p>
+  <p class="type-body">Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses.</p>
+  <p class="label">Écran d'énigme</p>
+  <div class="screen">
+    <div class="accent-bar"></div>
+    <h3>Une voix dans la suie</h3>
+    <p>Énigme 1 — à venir</p>
+    <input type="text" placeholder="Ta réponse" aria-label="Ta réponse">
+    <button type="button">Valider</button>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
