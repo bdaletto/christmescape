@@ -554,9 +554,14 @@ h2 {
 
 /* ---------- final reveal ---------- */
 
+/* Doudou is out of the flue on the final screen. */
+body[data-camera="final"] .scene .boots {
+  display: none;
+}
+
 .final-title {
   position: fixed;
-  top: 9vh;
+  top: 11vh;
   left: 0;
   right: 0;
   z-index: 3;
@@ -564,11 +569,18 @@ h2 {
   text-align: center;
 }
 
+@media (max-width: 767.98px) {
+  .final-title {
+    top: 9vh;
+    font-size: var(--font-size-title);
+  }
+}
+
 .reveal {
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: 4;
+  z-index: 6;
   width: min(560px, 86vw);
   transform: translate(-50%, -50%);
 }

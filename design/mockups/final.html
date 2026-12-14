@@ -3,44 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Écran final</title>
+<title>Écran final (3 temps)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="mockups.css">
 </head>
-<body>
-<main class="screen">
-  <div class="slot slot-square" role="img" aria-label="Doudou libéré (image à venir)">Doudou libéré (image à venir)</div>
-  <h1 data-text-id="final.title">Doudou est libre !</h1>
+<body data-camera="final" data-done="5">
+<div class="scene" data-doudou-label="Doudou libéré (image à venir)"></div>
 
-  <!-- Doudou speaks -->
-  <div class="dialogue">
-    <div class="dialogue-stage">
-      <div class="slot slot-portrait" role="img" aria-label="Doudou — ravi (portrait à venir)">Doudou — ravi (portrait à venir)</div>
-      <div class="slot slot-portrait listener" role="img" aria-label="Pipoune — émue (portrait à venir)">Pipoune — émue (portrait à venir)</div>
+<!-- 1. Doudou lands in the hearth and speaks -->
+<div data-view data-view-label="1. Doudou parle" data-doudou-label="Doudou libéré (image à venir)">
+  <div class="garland" data-total="5"></div>
+  <h1 class="game-title final-title" data-text-id="final.title">Doudou est libre&nbsp;!</h1>
+  <div class="vn-dim"></div>
+  <section class="vn" aria-live="polite">
+    <div class="vn-stage">
+      <div class="portrait speaker" data-who="doudou" role="img" aria-label="Doudou — ravi (portrait à venir)">Doudou — ravi (portrait à venir)</div>
+      <div class="portrait listener" data-who="pipoune" role="img" aria-label="Pipoune — émue (portrait à venir)">Pipoune — émue (portrait à venir)</div>
     </div>
-    <span class="dialogue-name">Doudou</span>
-    <div class="dialogue-box">
+    <div class="vn-box">
+      <span class="vn-name">Doudou</span>
       <p data-text-id="final.text">Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet pendant que Mimoune renifle sa barbe pleine de fromage : « Merci, Pipoune. Et merci Mimoune. Ça, c'est pour toi. Joyeux Noël ! »</p>
-      <span class="dialogue-next" aria-hidden="true">▸</span>
+      <span class="vn-next" aria-hidden="true">▸</span>
+    </div>
+  </section>
+</div>
+
+<!-- 2. The gift opens: rays, confetti, the picture of the real gift -->
+<div data-view data-view-label="2. Le cadeau" data-confetti data-doudou-label="Doudou libéré (image à venir)">
+  <div class="vn-dim"></div>
+  <div class="reveal">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="glass">
+      <div class="gift-slot" role="img" aria-label="Le cadeau de Pipoune" data-text-id="final.image-alt">Image du cadeau (à venir)</div>
     </div>
   </div>
+</div>
 
-  <div class="slot slot-gift" role="img" aria-label="Le cadeau de Pipoune" data-text-id="final.image-alt">Image du cadeau (à venir)</div>
-
-  <!-- Pipoune answers: her lines are written later with Benjamin -->
-  <div class="dialogue">
-    <div class="dialogue-stage">
-      <div class="slot slot-portrait" role="img" aria-label="Pipoune — émue (portrait à venir)">Pipoune — émue (portrait à venir)</div>
-      <div class="slot slot-portrait listener" role="img" aria-label="Doudou — ravi (portrait à venir)">Doudou — ravi (portrait à venir)</div>
+<!-- 3. Pipoune answers: her lines are written later with Benjamin -->
+<div data-view data-view-label="3. Pipoune répond" data-doudou-label="Doudou libéré (image à venir)">
+  <div class="vn-dim"></div>
+  <div class="reveal small">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="glass">
+      <div class="gift-slot" role="img" aria-label="Le cadeau de Pipoune">Image du cadeau (à venir)</div>
     </div>
-    <span class="dialogue-name">Pipoune</span>
-    <div class="dialogue-box">
+  </div>
+  <section class="vn" aria-live="polite">
+    <div class="vn-stage">
+      <div class="portrait speaker" data-who="pipoune" role="img" aria-label="Pipoune — émue (portrait à venir)">Pipoune — émue (portrait à venir)</div>
+      <div class="portrait listener" data-who="doudou" role="img" aria-label="Doudou — ravi (portrait à venir)">Doudou — ravi (portrait à venir)</div>
+    </div>
+    <div class="vn-box">
+      <span class="vn-name">Pipoune</span>
       <p>Réplique de Pipoune — à venir</p>
-      <span class="dialogue-next" aria-hidden="true">▸</span>
+      <span class="vn-next" aria-hidden="true">▸</span>
     </div>
-  </div>
-</main>
+  </section>
+</div>
+
+<script src="scene.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
