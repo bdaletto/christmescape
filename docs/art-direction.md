@@ -103,10 +103,12 @@ Aucun texte, aucune lettre, aucun filigrane. Format carré, 1024 × 1024.
 ### Père Noël Doudou, coincé dans la cheminée
 
 Une image par état du Déroulé de `docs/scenario.md`, toujours le même cadrage : la cheminée vue en coupe, de face, pour que la série s'enchaîne comme une animation.
+Chaque image se compose de trois blocs collés à la suite : le style commun, la base de Doudou ci-dessous, puis le bloc de l'état voulu, qui donne sa position dans le conduit.
 Base commune de Doudou, à coller après le style commun :
 
 ```text
 Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes noires, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
+Situation : Doudou est descendu par le conduit de la cheminée et il y est resté coincé, son ventre rond bloqué entre les briques ; il ne tient pas debout dans l'âtre, il est suspendu dans le conduit, sauf si le bloc d'état dit qu'il en est tombé.
 Décor : une cheminée de salon douillet vue en coupe, de face, le conduit en briques ouvert pour qu'on voie l'intérieur, l'âtre en bas.
 Fond : transparent, seulement la cheminée et le personnage.
 ```
