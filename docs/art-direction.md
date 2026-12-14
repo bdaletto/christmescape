@@ -84,7 +84,7 @@ Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 
 ## Prompts IA
 
-Prompts à coller dans ton outil d'IA, en anglais (les générateurs y répondent mieux), chacun avec son résumé en français au-dessus.
+Prompts à coller dans ton outil de génération d'images, chacun avec son résumé au-dessus.
 Joins tes photos de référence dans l'outil lui-même, pour les visages de Doudou et de Pipoune : elles restent en dehors du repo, seule l'image générée y entre, sous le nom indiqué.
 Garde la même conversation, ou la même image de style, pour toute la série : Doudou doit rester le même d'une image à l'autre.
 
@@ -93,11 +93,11 @@ Garde la même conversation, ou la même image de style, pour toute la série : 
 À coller au début de chaque prompt.
 
 ```text
-Style: warm storybook illustration, soft painterly shading, gentle rounded shapes, cosy and funny, not realistic.
-Night-time Christmas mood: deep midnight blue (#0F1B33) and night navy (#18294A) surroundings, warm golden firelight and fairy lights (#E3B04B), snow and stars in pale blue (#7FB7E6) and cream (#F5F1E6).
-Christmas touches in red (#B3262E), gold (#E3B04B) and fir green (#2F6B3F): presents, ribbons, baubles, holly.
-Characters are stylised cartoon versions of the people in the reference photos, friendly faces, no photorealism.
-No text, no letters, no watermark. Square format, 1024 x 1024.
+Style : illustration de livre d'images, chaleureuse, peinture douce, formes rondes et tendres, ambiance cosy et drôle, pas réaliste.
+Ambiance de nuit de Noël : environnement bleu nuit profond (#0F1B33) et bleu marine (#18294A), lumière dorée et chaude du feu et des guirlandes (#E3B04B), neige et étoiles en bleu pâle (#7FB7E6) et crème (#F5F1E6).
+Touches de Noël en rouge (#B3262E), or (#E3B04B) et vert sapin (#2F6B3F) : cadeaux, rubans, boules, houx.
+Les personnages sont des versions dessin animé stylisées des personnes des photos de référence, visages sympathiques, pas de photoréalisme.
+Aucun texte, aucune lettre, aucun filigrane. Format carré, 1024 × 1024.
 ```
 
 ### Père Noël Doudou, coincé dans la cheminée
@@ -106,51 +106,51 @@ Une image par état du Déroulé de `docs/scenario.md`, toujours le même cadrag
 Base commune de Doudou, à coller après le style commun :
 
 ```text
-Character: "Santa Doudou", a chubby, cheerful man dressed as Santa Claus (red suit with white fur trim, black belt with a golden buckle, black boots, Santa hat), based on the man in the reference photo, a little round from eating too much raclette cheese.
-Setting: a cutaway view of a cosy living-room chimney seen from the front, the brick flue cut open so we can see inside it, the hearth at the bottom.
-Background: transparent, only the chimney and the character.
+Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes noires, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
+Décor : une cheminée de salon douillet vue en coupe, de face, le conduit en briques ouvert pour qu'on voie l'intérieur, l'âtre en bas.
+Fond : transparent, seulement la cheminée et le personnage.
 ```
 
 Résumé : état initial, Doudou coincé en haut du conduit, couvert de suie, on ne voit que ses bottes qui pendent et un nuage de suie.
 
 ```text
-Doudou is stuck high up inside the flue, completely wedged in: his face is hidden in a big cloud of black soot, both arms pinned against the bricks, his round belly blocking the flue, only his boots dangling below. Puffs of soot, a muffled "mmmpf" mood.
-File: design/assets/doudou-0.png
+Doudou est coincé tout en haut du conduit, complètement bloqué : son visage est caché dans un gros nuage de suie noire, les deux bras plaqués contre les briques, son ventre rond bouche le conduit, seules ses bottes pendent en dessous. Des bouffées de suie, une ambiance de « mmmpf » étouffé.
+Fichier : design/assets/doudou-0.png
 ```
 
 Résumé : étape 1 réussie, la suie est dégagée, on voit enfin son visage, il parle.
 
 ```text
-Same position, still stuck high in the flue, but the soot has cleared from his face: he is talking, a little embarrassed, sheepish smile, cheeks smudged with soot. Arms still pinned, belly still blocking, boots dangling.
-File: design/assets/doudou-1.png
+Même position, toujours coincé en haut du conduit, mais la suie a quitté son visage : il parle, un peu gêné, sourire penaud, joues tachées de suie. Les bras toujours plaqués, le ventre bloque toujours, les bottes pendent.
+Fichier : design/assets/doudou-1.png
 ```
 
 Résumé : étape 2 réussie, le bras droit est libre, il fait coucou.
 
 ```text
-Same position, still stuck in the flue, face clear, his right arm now free and waving happily. Left arm still pinned against the bricks, belly still blocking, boots dangling.
-File: design/assets/doudou-2.png
+Même position, toujours coincé dans le conduit, visage dégagé, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué contre les briques, le ventre bloque toujours, les bottes pendent.
+Fichier : design/assets/doudou-2.png
 ```
 
 Résumé : étape 3 réussie, le bras gauche est libre aussi et serre le sac de cadeaux.
 
 ```text
-Same position, still stuck in the flue, both arms now free; his left hand proudly holds a red sack of presents tied with a golden ribbon, safe from the soot. His round belly still blocks the flue, boots dangling.
-File: design/assets/doudou-3.png
+Même position, toujours coincé dans le conduit, les deux bras sont maintenant libres ; sa main gauche tient fièrement un sac de cadeaux rouge noué d'un ruban doré, à l'abri de la suie. Son ventre rond bouche toujours le conduit, les bottes pendent.
+Fichier : design/assets/doudou-3.png
 ```
 
 Résumé : étape 4 réussie, le ventre est passé, Doudou a glissé d'un grand cran et ses bottes touchent presque l'âtre.
 
 ```text
-Doudou has slid a big step down the flue, his belly finally through, relieved expression, both arms free, holding the sack of presents. Only his boots are caught at the last bend just above the hearth. A few raclette potatoes and a cheese wedge falling with the soot.
-File: design/assets/doudou-4.png
+Doudou a glissé d'un grand cran dans le conduit, son ventre est enfin passé, air soulagé, les deux bras libres, il tient le sac de cadeaux. Seules ses bottes restent accrochées au dernier coude, juste au-dessus de l'âtre. Quelques pommes de terre et un morceau de fromage à raclette tombent avec la suie.
+Fichier : design/assets/doudou-4.png
 ```
 
 Résumé : étape 5 réussie (ou étape 4 si le jeu n'a que 4 énigmes), Doudou est tombé dans l'âtre, couvert de suie mais libre et ravi, son cadeau à la main.
 
 ```text
-Doudou has tumbled out of the flue and sits in the hearth, covered in soot but free and beaming, Santa hat askew, holding out a small present wrapped in red paper with a golden bow, the sack of presents beside him. Soft golden firelight glow around him.
-File: design/assets/doudou-5.png
+Doudou est tombé du conduit et s'est retrouvé assis dans l'âtre, couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée du feu autour de lui.
+Fichier : design/assets/doudou-5.png
 ```
 
 ### Pipoune
@@ -158,9 +158,9 @@ File: design/assets/doudou-5.png
 Résumé : portrait de Pipoune, futée et amusée, dans le même style.
 
 ```text
-Character: "Pipoune", the woman in the reference photo, as a stylised storybook portrait: clever, amused, warm smile, cosy Christmas jumper in fir green (#2F6B3F) with a red and gold pattern. Head and shoulders, facing slightly to the side, as if looking at the chimney.
-Background: transparent.
-File: design/assets/pipoune.png
+Personnage : « Pipoune », la femme de la photo de référence, en portrait stylisé de livre d'images : futée, amusée, sourire chaleureux, pull de Noël douillet vert sapin (#2F6B3F) à motifs rouges et or. Tête et épaules, légèrement de trois quarts, comme si elle regardait la cheminée.
+Fond : transparent.
+Fichier : design/assets/pipoune.png
 ```
 
 ### Mimoune
@@ -168,9 +168,9 @@ File: design/assets/pipoune.png
 Résumé : Mimoune, la chatte noire, assise, l'air de savoir des choses, pas impressionnée par Doudou.
 
 ```text
-Character: "Mimoune", a sleek black cat with bright golden-yellow eyes, sitting upright, tail curled around her paws, a knowing, slightly unimpressed look, a tiny smudge of soot on her nose, a small red ribbon with a golden bell around her neck. Full body, facing us.
-Background: transparent.
-File: design/assets/mimoune.png
+Personnage : « Mimoune », une chatte noire au pelage lisse et aux yeux jaune doré brillants, assise bien droite, la queue enroulée autour des pattes, un regard entendu, un peu blasé, une petite trace de suie sur le nez, un petit ruban rouge avec un grelot doré autour du cou. En pied, de face.
+Fond : transparent.
+Fichier : design/assets/mimoune.png
 ```
 
 ### Le salon
@@ -178,6 +178,6 @@ File: design/assets/mimoune.png
 Résumé : le salon douillet la nuit de Noël, sans personnage : la cheminée au centre, le sapin à côté, la neige derrière la fenêtre.
 
 ```text
-Scene: a cosy living room on Christmas night, no characters. The fireplace in the centre with a soft fire and two stockings, a decorated Christmas tree beside it (fir green, red and gold baubles, warm fairy lights, a golden star on top), wrapped presents under the tree in red, gold and green, a window showing falling snow and a starry midnight-blue sky. Leave calm space in the upper part for interface text.
-File: design/assets/living-room.webp (export the generated image to WebP)
+Scène : un salon douillet la nuit de Noël, sans personnage. La cheminée au centre avec un feu doux et deux chaussettes, un sapin décoré à côté (vert sapin, boules rouges et or, guirlandes lumineuses chaudes, une étoile dorée au sommet), des cadeaux emballés sous le sapin en rouge, or et vert, une fenêtre où l'on voit tomber la neige et un ciel bleu nuit étoilé. Laisser un espace calme dans le haut de l'image pour le texte de l'interface.
+Fichier : design/assets/living-room.webp (exporter l'image générée en WebP)
 ```
