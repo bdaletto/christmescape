@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Énigme (4 états)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="mockups.css">
+</head>
+<body data-camera="puzzle">
+<div class="scene" data-doudou-label="Doudou — étape 0 (image à venir)"></div>
+
+<!-- 1. Input -->
+<div data-view data-view-label="1. Saisie" data-done="0" data-doudou-label="Doudou — étape 0 (image à venir)">
+  <div class="garland" data-total="5"><p class="progress-text" data-text-id="ui.progress">Doudou libéré : 0 sur 5</p></div>
+  <main class="panel glass ui">
+    <h2 data-text-id="step1.title">Une voix dans la suie</h2>
+    <p data-text-id="step1.intro">Le conduit est plein de suie et on ne comprend rien à ce que raconte Doudou. Débouche-le pour l'entendre.</p>
+    <div class="stack">
+      <div class="puzzle-box">Énigme 1 — à venir</div>
+      <input class="field" type="text" placeholder="Ta réponse" data-text-id="ui.answer-placeholder" aria-label="Ta réponse">
+      <button class="btn btn-block" type="button" data-text-id="ui.submit">Valider</button>
+      <div class="hint-row">
+        <div class="badge" role="img" aria-label="Mimoune (portrait à venir)" title="Mimoune (portrait à venir)"></div>
+        <button class="btn btn-ghost" type="button" data-text-id="ui.hint">Demander à Mimoune</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 2. Hint shown: Mimoune speaks, her badge gives way to her dialogue portrait -->
+<div data-view data-view-label="2. Indice affiché" data-done="0" data-doudou-label="Doudou — étape 0 (image à venir)">
+  <div class="garland" data-total="5"><p class="progress-text" data-text-id="ui.progress">Doudou libéré : 0 sur 5</p></div>
+  <main class="panel glass ui">
+    <h2 data-text-id="step1.title">Une voix dans la suie</h2>
+    <p data-text-id="step1.intro">Le conduit est plein de suie et on ne comprend rien à ce que raconte Doudou. Débouche-le pour l'entendre.</p>
+    <div class="stack">
+      <div class="puzzle-box">Énigme 1 — à venir</div>
+      <input class="field" type="text" placeholder="Ta réponse" data-text-id="ui.answer-placeholder" aria-label="Ta réponse">
+      <button class="btn btn-block" type="button" data-text-id="ui.submit">Valider</button>
+      <button class="btn btn-ghost" type="button" data-text-id="ui.hint">Demander à Mimoune</button>
+    </div>
+  </main>
+  <div class="vn-dim"></div>
+  <section class="vn" aria-live="polite">
+    <div class="vn-stage">
+      <div class="portrait speaker" data-who="mimoune" role="img" aria-label="Mimoune — malicieuse (portrait à venir)">Mimoune — malicieuse (portrait à venir)</div>
+      <div class="portrait listener" data-who="pipoune" role="img" aria-label="Pipoune — amusée (portrait à venir)">Pipoune — amusée (portrait à venir)</div>
+    </div>
+    <div class="vn-box">
+      <span class="vn-name">Mimoune</span>
+      <p data-text-id="ui.hint-label">Mimoune te souffle (indice 1)</p>
+      <p>Indice 1 — à venir</p>
+      <span class="vn-next" aria-hidden="true">▸</span>
+    </div>
+  </section>
+</div>
+
+<!-- 3. Wrong answer -->
+<div data-view data-view-label="3. Mauvaise réponse" data-done="0" data-doudou-label="Doudou — étape 0 (image à venir)">
+  <div class="garland" data-total="5"><p class="progress-text" data-text-id="ui.progress">Doudou libéré : 0 sur 5</p></div>
+  <main class="panel glass ui">
+    <h2 data-text-id="step1.title">Une voix dans la suie</h2>
+    <p data-text-id="step1.intro">Le conduit est plein de suie et on ne comprend rien à ce que raconte Doudou. Débouche-le pour l'entendre.</p>
+    <div class="stack">
+      <div class="puzzle-box">Énigme 1 — à venir</div>
+      <input class="field is-error" type="text" value="raclette" placeholder="Ta réponse" data-text-id="ui.answer-placeholder" aria-label="Ta réponse" aria-invalid="true">
+      <p class="wrong" data-text-id="ui.wrong">Ce n'est pas ça… Doudou soupire dans la cheminée. Essaie encore&nbsp;!</p>
+      <button class="btn btn-block" type="button" data-text-id="ui.submit">Valider</button>
+      <div class="hint-row">
+        <div class="badge" role="img" aria-label="Mimoune (portrait à venir)" title="Mimoune (portrait à venir)"></div>
+        <button class="btn btn-ghost" type="button" data-text-id="ui.hint">Demander à Mimoune</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 4. Right answer: a bulb lights up and Doudou speaks -->
+<div data-view data-view-label="4. Bonne réponse" data-done="1" data-doudou-label="Doudou — étape 1 (image à venir)">
+  <div class="garland" data-total="5"><p class="progress-text" data-text-id="ui.progress">Doudou libéré : 1 sur 5</p></div>
+  <div class="vn-dim"></div>
+  <section class="vn" aria-live="polite">
+    <div class="vn-stage">
+      <div class="portrait speaker" data-who="doudou" role="img" aria-label="Doudou — ravi (portrait à venir)">Doudou — ravi (portrait à venir)</div>
+      <div class="portrait listener" data-who="pipoune" role="img" aria-label="Pipoune — amusée (portrait à venir)">Pipoune — amusée (portrait à venir)</div>
+    </div>
+    <div class="vn-box">
+      <span class="vn-name">Doudou</span>
+      <p data-text-id="step1.success">« Ah, je t'entends ! Bon. J'ai peut-être pris une petite raclette avant de partir. Trois. Quatre, avec la dernière tranche. »</p>
+      <div class="vn-actions"><button class="btn" type="button" data-text-id="ui.next">Continuer</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

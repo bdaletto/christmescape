@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="mockups.css">
+</head>
+<body data-camera="home">
+<div class="scene"></div>
+
+<!-- First visit -->
+<div data-view data-view-label="Première visite">
+<main class="hero ui">
+  <h1 class="game-title" data-text-id="intro.title">Doudou est coincé&nbsp;!</h1>
+  <div class="glass">
+    <p data-text-id="intro.text">Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses.</p>
+  </div>
+  <div class="hero-actions">
+    <button class="btn btn-hero" type="button" data-text-id="ui.start">Sauver Doudou</button>
+  </div>
+</main>
+</div>
+
+<!-- Resume: the player comes back with one step done -->
+<div data-view data-view-label="Reprise" data-done="1">
+<div class="garland" data-total="5">
+  <p class="progress-text" data-text-id="ui.progress">Doudou libéré : 1 sur 5</p>
+</div>
+<main class="hero ui">
+  <h1 class="game-title" data-text-id="intro.title">Doudou est coincé&nbsp;!</h1>
+  <div class="glass">
+    <p data-text-id="ui.resume">Te revoilà ! Doudou t'attend toujours dans la cheminée.</p>
+  </div>
+  <div class="hero-actions">
+    <button class="btn btn-hero" type="button" data-text-id="ui.continue">Reprendre la mission</button>
+  </div>
+</main>
+</div>
+
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

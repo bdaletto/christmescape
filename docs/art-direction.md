@@ -183,3 +183,119 @@ Résumé : le salon douillet la nuit de Noël, sans personnage : la cheminée au
 Scène : un salon douillet la nuit de Noël, sans personnage. La cheminée au centre avec un feu doux et deux chaussettes, un sapin décoré à côté (vert sapin, boules rouges et or, guirlandes lumineuses chaudes, une étoile dorée au sommet), des cadeaux emballés sous le sapin en rouge, or et vert, une fenêtre où l'on voit tomber la neige et un ciel bleu nuit étoilé. Laisser un espace calme dans le haut de l'image pour le texte de l'interface.
 Fichier : design/assets/living-room.webp (exporter l'image générée en WebP)
 ```
+
+### Portraits de dialogue
+
+Les portraits des dialogues façon visual novel (decision-log du 2026-12-14 17:29) : un buste par personnage et par émotion, posé au-dessus du cadre de dialogue, celui qui parle à gauche, l'interlocuteur assombri à droite.
+Les images de Doudou dans la cheminée restent pour la progression.
+Chaque portrait se compose de quatre blocs collés à la suite : le style commun, le cadrage des portraits, la base du personnage, puis le bloc de l'émotion.
+Garde la même conversation pour toutes les émotions d'un personnage : son visage et sa tenue ne doivent pas changer d'une image à l'autre.
+
+Cadrage des portraits, à coller après le style commun :
+
+```text
+Cadrage : portrait de dialogue de visual novel, le personnage seul, en buste (de la tête à la taille), de face ou légèrement de trois quarts, centré, la tête dans le tiers haut de l'image.
+Format : vertical 2:3, 1024 × 1536 ; ce format remplace le format carré du style commun.
+Fond : transparent, sans décor ni ombre portée.
+```
+
+#### Doudou
+
+Base de Doudou, à coller après le cadrage :
+
+```text
+Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette, le costume et la barbe tachés de suie.
+```
+
+Résumé : étouffé, au début, quand on l'entend à peine dans la suie.
+
+```text
+Émotion : étouffé, le visage à moitié caché par un petit nuage de suie, les joues gonflées, les yeux plissés, une main devant la bouche, l'air de crier « mmmpf ».
+Fichier : design/assets/portraits/doudou-etouffe.png
+```
+
+Résumé : penaud, quand il avoue ses raclettes.
+
+```text
+Émotion : penaud, sourire gêné, sourcils relevés, une main qui se gratte la nuque, le regard qui fuit un peu sur le côté.
+Fichier : design/assets/portraits/doudou-penaud.png
+```
+
+Résumé : de mauvaise foi, « c'était une petite raclette ».
+
+```text
+Émotion : de mauvaise foi, le menton levé, les yeux mi-clos, l'index levé comme pour expliquer quelque chose d'évident, un petit sourire en coin.
+Fichier : design/assets/portraits/doudou-mauvaise-foi.png
+```
+
+Résumé : ravi, quand une partie de lui est libérée et à la fin.
+
+```text
+Émotion : ravi, grand sourire, les yeux brillants, les deux bras ouverts, le bonnet un peu de travers.
+Fichier : design/assets/portraits/doudou-ravi.png
+```
+
+#### Pipoune
+
+Base de Pipoune, à coller après le cadrage :
+
+```text
+Personnage : « Pipoune », la femme de la photo de référence, futée et chaleureuse, pull de Noël douillet vert sapin (#2F6B3F) à motifs rouges et or.
+```
+
+Résumé : amusée, son air habituel face à Doudou.
+
+```text
+Émotion : amusée, sourire en coin, un sourcil levé, les bras croisés, l'air de bien rire de la situation.
+Fichier : design/assets/portraits/pipoune-amusee.png
+```
+
+Résumé : pensive, quand elle cherche la solution d'une énigme.
+
+```text
+Émotion : pensive, le regard levé, une main sous le menton, les lèvres pincées, concentrée.
+Fichier : design/assets/portraits/pipoune-pensive.png
+```
+
+Résumé : exaspérée, mais tendrement, devant la mauvaise foi de Doudou.
+
+```text
+Émotion : exaspérée mais tendre, les yeux levés au ciel, un petit soupir, une main sur la hanche, un sourire qui se devine malgré tout.
+Fichier : design/assets/portraits/pipoune-exasperee.png
+```
+
+Résumé : émue, quand Doudou lui offre son cadeau.
+
+```text
+Émotion : émue, les mains jointes contre la poitrine, les yeux brillants, un grand sourire attendri.
+Fichier : design/assets/portraits/pipoune-emue.png
+```
+
+#### Mimoune
+
+Base de Mimoune, à coller après le cadrage :
+
+```text
+Personnage : « Mimoune », une chatte noire au pelage lisse et aux yeux jaune doré brillants, un petit ruban rouge avec un grelot doré autour du cou, une petite trace de suie sur le nez ; cadrée de la tête aux pattes avant, assise.
+```
+
+Résumé : blasée, pas impressionnée par Doudou.
+
+```text
+Émotion : blasée, les yeux mi-clos, les oreilles un peu de côté, l'air de s'ennuyer poliment.
+Fichier : design/assets/portraits/mimoune-blasee.png
+```
+
+Résumé : malicieuse, quand elle souffle un indice.
+
+```text
+Émotion : malicieuse, les yeux plissés, la tête légèrement penchée, une patte levée comme pour faire signe, l'air de savoir quelque chose.
+Fichier : design/assets/portraits/mimoune-malicieuse.png
+```
+
+Résumé : fière, quand Pipoune a trouvé.
+
+```text
+Émotion : fière, le menton levé, la poitrine bombée, la queue dressée, les yeux fermés de satisfaction.
+Fichier : design/assets/portraits/mimoune-fiere.png
+```

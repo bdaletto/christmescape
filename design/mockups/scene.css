@@ -1,0 +1,230 @@
+/* ChristmEscape mockups: the immersive Christmas scene shared by every screen.
+   The drawing's colours live here, and only here, as --decor-* variables
+   (decision-log 2026-12-14 18:11); the interface keeps the tokens of design/tokens.css. */
+@import url("../tokens.css");
+
+:root {
+  --decor-sky-top: #050B22;
+  --decor-sky-mid: #0F1B40;
+  --decor-sky-low: #2A3D78;
+  --decor-moon: #FFF4D6;
+  --decor-star: #FFF8E7;
+  --decor-snow: #EEF4FF;
+  --decor-snow-shade: #BFD0EE;
+  --decor-snow-deep: #9DB4DE;
+  --decor-hill-far: #22346A;
+  --decor-hill-mid: #34508F;
+  --decor-pine-dark: #143A2A;
+  --decor-pine: #1F5238;
+  --decor-pine-light: #2F6B3F;
+  --decor-house: #F4E9D4;
+  --decor-house-shade: #D9C6A5;
+  --decor-wall: #5B2534;
+  --decor-wall-stripe: #6B2D3E;
+  --decor-attic: #2A1420;
+  --decor-wood: #8A5A35;
+  --decor-wood-dark: #5E3B20;
+  --decor-floor: #7A4A2A;
+  --decor-floor-line: #5C3519;
+  --decor-roof: #9E2330;
+  --decor-roof-dark: #761824;
+  --decor-brick: #A8482F;
+  --decor-brick-dark: #7E3322;
+  --decor-flue: #1B0E0B;
+  --decor-stone: #CDB894;
+  --decor-fire-hot: #FFE38A;
+  --decor-fire: #FFA53D;
+  --decor-fire-deep: #E8452C;
+  --decor-glow: #FFB75E;
+  --decor-window: #FFD98A;
+  --decor-red: #B3262E;
+  --decor-red-light: #E04A4F;
+  --decor-gold: #E3B04B;
+  --decor-gold-light: #FFD77A;
+  --decor-green: #2F6B3F;
+  --decor-green-light: #4C9A5E;
+  --decor-white: #FFFFFF;
+  --decor-black: #101014;
+  --decor-cat-eye: #F2C230;
+  --decor-soot: #3A3A44;
+  --decor-carrot: #F08A24;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--decor-sky-top);
+}
+
+.scene svg,
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene canvas {
+  pointer-events: none;
+}
+
+.scene .layer {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+/* Twinkling stars and sparkles. */
+.scene .star {
+  fill: var(--decor-star);
+  animation: twinkle var(--d, 3s) ease-in-out var(--t, 0s) infinite;
+}
+
+.scene .sparkle {
+  fill: var(--decor-gold-light);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle var(--d, 4s) ease-in-out var(--t, 0s) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+
+/* Fairy lights. */
+.scene .bulb {
+  animation: bulb var(--d, 2.4s) ease-in-out var(--t, 0s) infinite;
+}
+
+@keyframes bulb {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Fire, glow and smoke. */
+.scene .flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame var(--d, 0.9s) ease-in-out var(--t, 0s) infinite alternate;
+}
+
+@keyframes flame {
+  0% { transform: scaleY(0.88) skewX(-4deg); }
+  50% { transform: scaleY(1.08) skewX(3deg); }
+  100% { transform: scaleY(0.95) skewX(-2deg); }
+}
+
+.scene .glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 2.2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+.scene .puff {
+  fill: var(--decor-soot);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff var(--d, 6s) ease-out var(--t, 0s) infinite;
+  opacity: 0;
+}
+
+@keyframes puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  15% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate(var(--x, 30px), -170px) scale(1.8); }
+}
+
+/* Doudou's boots swing, the cat blinks, the sleigh's sack wobbles. */
+.scene .boots {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: swing 2.6s ease-in-out infinite;
+}
+
+@keyframes swing {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.scene .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.scene .tail {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: tail 3.4s ease-in-out infinite;
+}
+
+@keyframes tail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-12deg); }
+}
+
+.scene .shooting {
+  stroke: var(--decor-star);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: shoot 1.4s ease-out forwards;
+}
+
+@keyframes shoot {
+  0% { opacity: 0; stroke-dashoffset: 220; }
+  20% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: -220; }
+}
+
+/* The slot where the AI image of Doudou will go. */
+.scene .doudou-slot rect.frame {
+  fill: none;
+  stroke: var(--decor-gold-light);
+  stroke-width: 3;
+  stroke-dasharray: 12 9;
+  animation: march 1.6s linear infinite;
+}
+
+@keyframes march {
+  to { stroke-dashoffset: -21; }
+}
+
+.scene .doudou-slot .chip {
+  fill: var(--decor-black);
+  opacity: 0.78;
+}
+
+.scene .doudou-slot text {
+  fill: var(--decor-gold-light);
+  font-family: var(--font-body);
+  font-size: var(--font-size-input);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene *::before,
+  .scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
