@@ -1,0 +1,263 @@
+/* ChristmEscape mockups: shared styles. Colours, fonts and font sizes come only from the tokens. */
+@import url("../tokens.css");
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+}
+
+/* Screen: full width on a phone, a centred card from 768 px. */
+.screen {
+  padding: var(--space-3);
+}
+
+.screen + .screen {
+  border-top: 2px dashed var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .screen {
+    max-width: 640px;
+    margin: var(--space-5) auto;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .screen + .screen {
+    border-top: none;
+  }
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-size: var(--font-size-title);
+  line-height: 1.2;
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+@media (min-width: 768px) {
+  h1 {
+    font-size: var(--font-size-title-lg);
+  }
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+/* Buttons and field: touch targets of 44 px at least, field at 16 px so iOS does not zoom. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-text);
+  border: 2px solid var(--color-accent);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-text-muted);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-input);
+}
+
+.field.is-error {
+  border-color: var(--color-error);
+}
+
+.stack > * + * {
+  margin-top: var(--space-3);
+}
+
+/* Progress: the doudou image, a bar of 5 segments, then ui.progress. */
+.progress {
+  margin: var(--space-3) 0;
+}
+
+.progress-bar {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.progress-bar span {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  border: 1px solid var(--color-text-muted);
+}
+
+.progress-bar span.done {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.progress-text {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* Image and portrait slots: the real images come in a later session. */
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  border: 2px dashed var(--color-text-muted);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.slot-square {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.slot-gift {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+
+.slot-banner {
+  aspect-ratio: 16 / 7;
+  width: 100%;
+}
+
+.slot-portrait {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+}
+
+/* Mimoune's badge: her mini portrait beside the hint button, while she is not speaking. */
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.badge {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: var(--space-1);
+  border-radius: 50%;
+  line-height: 1.1;
+}
+
+/* Visual novel dialogue: the speaker's portrait on the left, the listener dimmed on the right. */
+.dialogue {
+  margin: var(--space-4) 0;
+}
+
+.dialogue-stage {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.dialogue-stage .slot-portrait {
+  width: 45%;
+  max-width: 200px;
+}
+
+.dialogue-stage .listener {
+  filter: brightness(0.45);
+}
+
+@media (max-width: 767.98px) {
+  .dialogue-stage .listener {
+    display: none;
+  }
+}
+
+.dialogue-name {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  margin: var(--space-2) 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: 600;
+}
+
+.dialogue-box {
+  position: relative;
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.dialogue-box p {
+  margin: 0;
+}
+
+.dialogue-box p + p {
+  margin-top: var(--space-2);
+}
+
+.dialogue-next {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  color: var(--color-primary);
+}
+
+/* Index of the mockups. */
+.mockup-list {
+  padding-left: var(--space-4);
+}
+
+.mockup-list li + li {
+  margin-top: var(--space-2);
+}
