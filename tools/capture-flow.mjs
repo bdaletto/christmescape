@@ -2,7 +2,7 @@
 // Usage: node tools/capture-flow.mjs <url> <out.png> [--size WxH] [--click "<text>"]... [--type "<text>"]...
 //          [--wait <ms>] [--reduced-motion]
 // --click and --type run in the order of the command line; --wait applies before the screenshot.
-// Exit 1 when a --click finds nothing named that way.
+// Exit 1 when a --click finds nothing named exactly that way, or a --type finds no field.
 import { chromium } from 'playwright-core';
 
 const [url, out, ...rest] = process.argv.slice(2);
@@ -28,9 +28,10 @@ try {
   await page.evaluate(() => document.fonts.ready);
   for (const [kind, text] of steps) {
     if (kind === '--click') {
-      let target = page.getByRole('button', { name: text });
-      if (!(await target.count())) target = page.getByRole('link', { name: text });
-      if (!(await target.count())) target = page.getByText(text);
+      // exact: the whole name, case included ("coincé" must not click the title)
+      let target = page.getByRole('button', { name: text, exact: true });
+      if (!(await target.count())) target = page.getByRole('link', { name: text, exact: true });
+      if (!(await target.count())) target = page.getByText(text, { exact: true });
       if (!(await target.count())) {
         console.error(`capture-flow: nothing to click named "${text}"`);
         process.exitCode = 1;
@@ -40,7 +41,12 @@ try {
     } else {
       const focused = await page.evaluate(() => document.activeElement?.matches('input, textarea') ?? false);
       if (focused) await page.keyboard.type(text);
-      else await page.locator('input').first().fill(text);
+      else if (await page.locator('input').count()) await page.locator('input').first().fill(text);
+      else {
+        console.error(`capture-flow: no field to type "${text}"`);
+        process.exitCode = 1;
+        break;
+      }
     }
   }
   if (!process.exitCode) {

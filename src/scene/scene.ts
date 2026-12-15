@@ -385,10 +385,11 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   const ctx = canvas.getContext('2d')
   if (ctx) {
     type Flake = { x: number; y: number; z: number; r: number; v: number; sway: number; a: number }
-    let flakes: Flake[] = [], W = 0, H = 0, dpr = 1, colour = 'white'
+    let flakes: Flake[] = [], W = 0, H = 0, dpr = 1, colour = 'transparent'
     const resize = () => {
       dpr = Math.min(devicePixelRatio || 1, 2)
-      colour = getComputedStyle(canvas).getPropertyValue('--decor-snow').trim() || 'white' // read once, not every frame
+      // read once, not every frame; only the --decor-snow token gives the snow its colour
+      colour = getComputedStyle(canvas).getPropertyValue('--decor-snow').trim() || 'transparent'
       W = canvas.clientWidth; H = canvas.clientHeight
       canvas.width = W * dpr; canvas.height = H * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

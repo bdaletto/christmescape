@@ -54,8 +54,11 @@ for (const [where, src] of sources) {
     if (/['"]#\d['"]|'#' \+/.test(src.slice(m.index - 2, m.index + 6))) continue; // URL hash, not a colour
     problems.push(`${where}: hex colour ${m[0]}`);
   }
-  for (const m of src.matchAll(/(?<![-\w])(color|background|background-color|fill|stroke|font-family|font-size)\s*:\s*([^;}"`]+)/g)) {
+  // CSS properties, and their JavaScript names (style objects, canvas), set with ':' or '='
+  for (const m of src.matchAll(/(?<![-\w])(color|background|background-color|fill|stroke|font-family|font-size|fontFamily|fontSize|backgroundColor|fillStyle|strokeStyle)\s*[:=][^\S\n]*([^;}"`\n]+)/g)) {
     const v = m[2].trim();
+    // a JavaScript property set from a variable (ctx.fillStyle = colour) holds no literal value
+    if (/^[a-z]+[A-Z]/.test(m[1]) && /^[A-Za-z_$][\w$.]*$/.test(v)) continue;
     if (!v.includes('var(--') && !keywords.includes(v)) problems.push(`${where}: ${m[1]}: ${v}`);
   }
 }

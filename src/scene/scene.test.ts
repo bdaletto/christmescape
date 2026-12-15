@@ -1,7 +1,30 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { mountScene } from './scene.ts'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+test('destroy stops the camera glide, the snow and the shooting star', () => {
+  // requestAnimationFrame and performance listed so the snow, the glide and the shooting star all run on fake time
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] })
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home' })
+  const svg = host.querySelector('svg')!
+  const home = svg.getAttribute('viewBox')
+  expect(vi.getTimerCount()).toBeGreaterThan(0)
+
+  scene.setCamera('puzzle')
+  vi.advanceTimersByTime(100)
+  const gliding = svg.getAttribute('viewBox')
+  expect(gliding).not.toBe(home) // the glide has started
+
+  scene.destroy()
+  vi.advanceTimersByTime(10_000)
+  expect(svg.getAttribute('viewBox')).toBe(gliding)
+  expect(vi.getTimerCount()).toBe(0)
+})
 
 test('mount, destroy and mount again leave one scene and no listener behind', () => {
   // Math.random drives the snow and a few colours (as in the mock-ups); fixed here to compare the SVG
