@@ -82,6 +82,11 @@
   animation: twinkle var(--d, 3s) ease-in-out var(--t, 0s) infinite;
 }
 
+.scene .star.still {
+  animation: none;
+  opacity: 0.7;
+}
+
 .scene .sparkle {
   fill: var(--decor-gold-light);
   transform-box: fill-box;

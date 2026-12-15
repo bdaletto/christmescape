@@ -69,7 +69,7 @@ Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 ## Formes
 
 - **Rayon** : boutons et champs en pilule (rayon de 999 px) ; panneaux en verre à 24 px (1,5 fois `--radius`) ; cadres d'énigme à 16 px (`--radius`).
-- **Verre** : les panneaux posés sur la scène ont un fond translucide flouté et un contour de 1 px en `--color-primary` à 38 % ; sur téléphone, le panneau d'énigme prend 86 % de `--color-bg`, pour que le message d'erreur reste lisible sur la neige.
+- **Verre** : les panneaux posés sur la scène ont un fond translucide flouté et un contour de 1 px en `--color-primary` à 38 % ; sur téléphone, les panneaux sont opaques (`--color-bg`, sans flou derrière) : le message d'erreur reste lisible sur la neige, et le flou n'est pas recalculé à chaque image de la scène.
 - **Contours** : les champs ont un contour de 2 px en `--color-text-muted` pour rester visibles sur la surface.
 - **Ombres** : douce et diffuse, `0 8px 24px rgba(0, 0, 0, 0.35)` (`--shadow`).
 - **Espacements** : 4, 8, 16, 24 et 40 px (`--space-1` à `--space-5`).

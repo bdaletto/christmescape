@@ -62,6 +62,13 @@ p {
   .game-title {
     font-size: calc(var(--font-size-title) * 1.35);
   }
+
+  /* No blur on phones: it is recomputed every frame of the animated scene. */
+  .glass {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 h2 {
@@ -280,9 +287,10 @@ h2 {
     margin-top: 54vh;
     padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
     border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
-    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    /* Opaque on phones: a blur behind the panel is recomputed every frame of the animated scene. */
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .hero .glass {
@@ -348,8 +356,10 @@ h2 {
     padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
     border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
     border-bottom: none;
-    /* Over the light snow, the glass is too pale for --color-error: as dark as .hero. */
-    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+    /* Opaque on phones: readable over the light snow, and no blur recomputed every frame. */
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .panel::before {
