@@ -100,23 +100,25 @@ Les personnages sont des versions dessin animé stylisées des personnes des pho
 Aucun texte, aucune lettre, aucun filigrane. Format carré, 1024 × 1024.
 ```
 
-### Père Noël Doudou, coincé dans la cheminée
+### Père Noël Doudou, coincé dans le conduit
 
-Une image par état du Déroulé de `docs/scenario.md`, toujours le même cadrage : la cheminée vue en coupe, de face, pour que la série s'enchaîne comme une animation.
+Une image par état du Déroulé de `docs/scenario.md`, toujours le même cadrage, de face, pour que la série s'enchaîne comme une animation.
+L'image montre Doudou seul : la cheminée, le conduit et l'âtre sont dessinés par la scène des maquettes (`design/mockups/scene.js`), et l'image se pose dans l'emplacement carré de 308 px centré sur le conduit.
+Quand une image de Doudou est posée, la scène masque ses bottes dessinées (règle pour le moteur du jeu), pour qu'elles ne doublent pas celles de l'image.
 Chaque image se compose de trois blocs collés à la suite : le style commun, la base de Doudou ci-dessous, puis le bloc de l'état voulu, qui donne sa position dans le conduit.
 Base commune de Doudou, à coller après le style commun :
 
 ```text
 Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes noires, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
-Situation : Doudou est descendu par le conduit de la cheminée et il y est resté coincé, son ventre rond bloqué entre les briques ; il ne tient pas debout dans l'âtre, il est suspendu dans le conduit, sauf si le bloc d'état dit qu'il en est tombé.
-Décor : une cheminée de salon douillet vue en coupe, de face, le conduit en briques ouvert pour qu'on voie l'intérieur, l'âtre en bas.
-Fond : transparent, seulement la cheminée et le personnage.
+Situation : Doudou est resté coincé en descendant un conduit étroit, son ventre rond bloqué, les bras serrés contre le corps ; il ne tient pas debout, il est suspendu, sauf si le bloc d'état dit qu'il est tombé.
+Décor : aucun. Pas de cheminée, pas de briques, pas de sol : le personnage seul, cadré de face, centré.
+Fond : transparent, seulement le personnage et les objets qu'il tient.
 ```
 
 Résumé : état initial, Doudou coincé en haut du conduit, couvert de suie, on ne voit que ses bottes qui pendent et un nuage de suie.
 
 ```text
-Doudou est coincé tout en haut du conduit, complètement bloqué : son visage est caché dans un gros nuage de suie noire, les deux bras plaqués contre les briques, son ventre rond bouche le conduit, seules ses bottes pendent en dessous. Des bouffées de suie, une ambiance de « mmmpf » étouffé.
+Doudou est coincé tout en haut du conduit, complètement bloqué : son visage est caché dans un gros nuage de suie noire, les deux bras plaqués le long du corps, son ventre rond le bloque, seules ses bottes pendent en dessous. Des bouffées de suie, une ambiance de « mmmpf » étouffé.
 Fichier : design/assets/doudou-0.png
 ```
 
@@ -130,7 +132,7 @@ Fichier : design/assets/doudou-1.png
 Résumé : étape 2 réussie, le bras droit est libre, il fait coucou.
 
 ```text
-Même position, toujours coincé dans le conduit, visage dégagé, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué contre les briques, le ventre bloque toujours, les bottes pendent.
+Même position, toujours coincé dans le conduit, visage dégagé, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué le long du corps, le ventre bloque toujours, les bottes pendent.
 Fichier : design/assets/doudou-2.png
 ```
 
@@ -151,7 +153,7 @@ Fichier : design/assets/doudou-4.png
 Résumé : étape 5 réussie (ou étape 4 si le jeu n'a que 4 énigmes), Doudou est tombé dans l'âtre, couvert de suie mais libre et ravi, son cadeau à la main.
 
 ```text
-Doudou est tombé du conduit et s'est retrouvé assis dans l'âtre, couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée du feu autour de lui.
+Doudou est tombé du conduit et s'est retrouvé assis par terre, en bas (l'âtre est dessiné par la scène), couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée autour de lui.
 Fichier : design/assets/doudou-5.png
 ```
 
@@ -187,7 +189,7 @@ Fichier : design/assets/living-room.webp (exporter l'image générée en WebP)
 ### Portraits de dialogue
 
 Les portraits des dialogues façon visual novel (decision-log du 2026-12-14 17:29) : un buste par personnage et par émotion, posé au-dessus du cadre de dialogue, celui qui parle à gauche, l'interlocuteur assombri à droite.
-Les images de Doudou dans la cheminée restent pour la progression.
+Les images de Doudou coincé dans le conduit restent pour la progression.
 Chaque portrait se compose de quatre blocs collés à la suite : le style commun, le cadrage des portraits, la base du personnage, puis le bloc de l'émotion.
 Garde la même conversation pour toutes les émotions d'un personnage : son visage et sa tenue ne doivent pas changer d'une image à l'autre.
 
