@@ -713,3 +713,13 @@ body[data-camera="final"] .scene .boots {
     transition: none !important;
   }
 }
+
+/* Read by screen readers, not shown (the full copy of a typed line). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -55,16 +55,21 @@
     timers.splice(0).forEach(clearTimeout);
     if (reduced) return;
     let delay = 350;
-    // screen readers get the whole line once typed, not one letter at a time
-    const live = [...root.querySelectorAll('[aria-live]')];
-    live.forEach(l => l.setAttribute('aria-live', 'off'));
+    // screen readers read a hidden full copy of the box once, not the typed lines letter by letter
+    root.querySelectorAll('.vn-box').forEach(box => {
+      const lines = [...box.querySelectorAll('p')];
+      lines.forEach(p => { p.dataset.full ??= p.textContent; p.setAttribute('aria-hidden', 'true'); });
+      let copy = box.querySelector(':scope > .sr-only');
+      if (!copy) { copy = document.createElement('span'); copy.className = 'sr-only'; box.append(copy); }
+      copy.textContent = '';
+      timers.push(setTimeout(() => { copy.textContent = lines.map(p => p.dataset.full).join(' '); }, 100));
+    });
     root.querySelectorAll('.vn-box p').forEach(p => {
-      const full = p.dataset.full ?? (p.dataset.full = p.textContent);
+      const full = p.dataset.full;
       p.textContent = '';
       [...full].forEach((ch, i) => timers.push(setTimeout(() => { p.textContent += ch; }, delay + i * 16)));
       delay += full.length * 16 + 250;
     });
-    timers.push(setTimeout(() => live.forEach(l => l.setAttribute('aria-live', 'polite')), delay));
   };
 
   /* ---------- confetti ---------- */
