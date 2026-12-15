@@ -62,6 +62,13 @@ p {
   .game-title {
     font-size: calc(var(--font-size-title) * 1.35);
   }
+
+  /* No blur on phones: it is recomputed every frame of the animated scene. */
+  .glass {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 h2 {
