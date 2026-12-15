@@ -5,5 +5,8 @@ temp/
 node_modules/
 dist/
 
+# Generated from docs/scenario.md by tools/build-texts.mjs
+src/content/texts.json
+
 # Agent worktrees (one per session)
 .claude/worktrees/
