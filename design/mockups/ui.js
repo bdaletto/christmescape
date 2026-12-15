@@ -55,22 +55,35 @@
     timers.splice(0).forEach(clearTimeout);
     if (reduced) return;
     let delay = 350;
+    // screen readers get the whole line once typed, not one letter at a time
+    const live = [...root.querySelectorAll('[aria-live]')];
+    live.forEach(l => l.setAttribute('aria-live', 'off'));
     root.querySelectorAll('.vn-box p').forEach(p => {
       const full = p.dataset.full ?? (p.dataset.full = p.textContent);
       p.textContent = '';
       [...full].forEach((ch, i) => timers.push(setTimeout(() => { p.textContent += ch; }, delay + i * 16)));
       delay += full.length * 16 + 250;
     });
+    timers.push(setTimeout(() => live.forEach(l => l.setAttribute('aria-live', 'polite')), delay));
   };
 
   /* ---------- confetti ---------- */
 
+  let confettiRaf = 0;
+  const stopConfetti = () => {
+    cancelAnimationFrame(confettiRaf);
+    const cv = document.getElementById('confetti');
+    if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+  };
   const confetti = () => {
+    stopConfetti();
     if (reduced) return;
     let cv = document.getElementById('confetti');
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.append(cv); }
     const ctx = cv.getContext('2d');
-    const W = cv.width = innerWidth, H = cv.height = innerHeight;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const colours = [css('--color-primary'), css('--decor-red-light'), css('--decor-green-light'), css('--color-text'), css('--color-accent')].filter(Boolean);
     const bits = Array.from({ length: 170 }, () => {
       const a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 10;
@@ -84,9 +97,9 @@
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.fillStyle = b.c;
         ctx.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2); ctx.restore();
       }
-      if (now - t0 < 5000) requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
+      if (now - t0 < 5000) confettiRaf = requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
     };
-    requestAnimationFrame(step);
+    confettiRaf = requestAnimationFrame(step);
   };
 
   /* ---------- views and the picker ---------- */
@@ -95,6 +108,7 @@
   // a view without its own label shows the scene's label again
   const setSlot = label => { const s = document.querySelector('.scene'); s?.setDoudouLabel?.(label ?? s.dataset.doudouLabel); };
   const show = n => {
+    stopConfetti();
     views.forEach((v, i) => { v.hidden = i !== n; });
     const v = views[n];
     if (!v) return;

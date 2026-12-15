@@ -322,7 +322,15 @@
       }
       if (!reduced) requestAnimationFrame(draw);
     };
-    resize(); addEventListener('resize', resize);
+    resize();
+    let lastW = innerWidth, lastH = innerHeight;
+    addEventListener('resize', () => {
+      // a phone's address bar showing or hiding changes only the height a little: keep the flakes
+      if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return;
+      lastW = innerWidth; lastH = innerHeight;
+      resize();
+      if (reduced) draw(performance.now()); // no loop to redraw the still snow
+    });
     requestAnimationFrame(draw);
   };
 
