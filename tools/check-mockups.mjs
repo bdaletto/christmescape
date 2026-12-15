@@ -1,6 +1,7 @@
 // Mock-up contract check (story-design-3 T10, versioned by story-design-4 T4):
 // every data-text-id shows its text from docs/scenario.md, and values come from the tokens.
 // Hex colours are allowed only in the --decor-* variables of scene.css (the drawn scene's palette).
+// The game's sources in src/ follow the same colour and font rules (game-engine-2).
 // Usage: node tools/check-mockups.mjs   (exit 1 on any problem)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,12 +31,22 @@ for (const f of ['home.html', 'puzzle.html', 'final.html']) {
     if (shown !== want) problems.push(`${f}: ${id} shows "${shown}" instead of "${want}"`);
   }
 }
+const withoutDecor = src => src.replace(/--decor-[\w-]+\s*:\s*#[0-9a-fA-F]{3,8}\s*;/g, '');
+// The game (game-engine-2): every .css, .ts and .tsx of src/, same rule; src/content/texts.json is generated, not read.
+const gameFiles = fs.readdirSync(path.join(repo, 'src'), { recursive: true })
+  .map(f => path.join('src', f).replace(/\\/g, '/'))
+  .filter(f => /\.(css|ts|tsx)$/.test(f))
+  .sort();
 const sources = [
   ['mockups.css', read('mockups.css')],
-  ['scene.css', read('scene.css').replace(/--decor-[\w-]+\s*:\s*#[0-9a-fA-F]{3,8}\s*;/g, '')],
+  ['scene.css', withoutDecor(read('scene.css'))],
   ['scene.js', read('scene.js')],
   ['ui.js', read('ui.js')],
   ['html', ['index.html', 'home.html', 'puzzle.html', 'final.html'].map(read).join('\n')],
+  ...gameFiles.map(f => {
+    const src = fs.readFileSync(path.join(repo, f), 'utf8');
+    return [f, f === 'src/scene/scene.css' ? withoutDecor(src) : src];
+  }),
 ];
 const keywords = ['transparent', 'inherit', 'none', 'currentColor', '0'];
 for (const [where, src] of sources) {
@@ -49,5 +60,6 @@ for (const [where, src] of sources) {
   }
 }
 console.log(`${checked} text ids checked`);
+console.log(`${gameFiles.length} game files checked`);
 console.log(problems.length ? problems.join('\n') : 'ok: no problem found');
 process.exitCode = problems.length ? 1 : 0;
