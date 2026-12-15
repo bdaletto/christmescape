@@ -1,3 +1,5 @@
+import { Scene } from './scene/Scene.tsx'
+
 export default function App() {
-  return null
+  return <Scene camera="home" />
 }

@@ -1,0 +1,463 @@
+/* ChristmEscape: the immersive scene, ported from design/mockups/scene.js (decision-log 2026-12-14 18:11).
+   A cutaway house on a snowy night, drawn in SVG, with stars, snow, fire and parallax.
+   The world is drawn in a 1600 x 900 frame; the camera picks the part that fits the screen.
+   The SVG is fixed markup built from numbers only; the one variable text (Doudou's label) goes through textContent. */
+
+export type CameraName = 'home' | 'puzzle' | 'final'
+export interface DoudouSlot { label: string; image?: string } // image: URL of an image already imported by Vite
+export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot }
+export interface SceneHandle {
+  setCamera(camera: CameraName): void
+  setBoots(show: boolean): void
+  setDoudou(slot?: DoudouSlot): void // undefined: no slot
+  destroy(): void // removes listeners, loops and the DOM
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+const f = (name: string, extra = '') => `style="fill:var(--decor-${name});${extra}"`
+const st = (name: string, w = 3) => `style="fill:none;stroke:var(--decor-${name});stroke-width:${w}"`
+const rnd = (a: number, b: number) => a + Math.random() * (b - a)
+const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)]
+
+// A seeded random, so the stars and lights stay put from one load to the next; reset to 7 by each mountScene.
+let seed = 7
+const srnd = (a: number, b: number) => { seed = (seed * 16807) % 2147483647; return a + ((seed - 1) / 2147483646) * (b - a) }
+
+/* ---------- pieces ---------- */
+
+const pine = (x: number, y: number, h: number, shade = 'pine', lights = false) => {
+  const w = h * 0.62
+  let s = `<g><rect x="${x - h * 0.05}" y="${y - h * 0.12}" width="${h * 0.1}" height="${h * 0.14}" ${f('wood-dark')}/>`
+  for (let i = 0; i < 3; i++) {
+    const top = y - h + i * h * 0.26, bot = y - h * 0.1 - (2 - i) * h * 0.08, half = w * (0.32 + i * 0.18)
+    s += `<path d="M${x} ${top} L${x + half} ${bot} Q${x} ${bot + h * 0.06} ${x - half} ${bot} Z" ${f(shade)}/>`
+    s += `<path d="M${x} ${top} L${x + half * 0.45} ${top + (bot - top) * 0.45} Q${x} ${top + (bot - top) * 0.5} ${x - half * 0.45} ${top + (bot - top) * 0.45} Z" ${f('snow')} opacity="0.9"/>`
+  }
+  if (lights) {
+    for (let i = 0; i < 9; i++) {
+      const t = srnd(0.2, 0.9), yy = y - h + t * h * 0.85, xx = x + srnd(-1, 1) * w * 0.42 * t
+      s += `<circle class="bulb" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(h / 70).toFixed(1)}" ${f(pick(['gold-light', 'red-light', 'green-light']), `--t:${srnd(0, 2).toFixed(2)}s;--d:${srnd(1.6, 3).toFixed(2)}s`)}/>`
+    }
+  }
+  return s + '</g>'
+}
+
+const farHouse = (x: number, y: number, s: number) => `<g>
+    <rect x="${x}" y="${y - 26 * s}" width="${40 * s}" height="${26 * s}" ${f('hill-mid')}/>
+    <path d="M${x - 5 * s} ${y - 26 * s} L${x + 20 * s} ${y - 44 * s} L${x + 45 * s} ${y - 26 * s} Z" ${f('snow-shade')}/>
+    <rect x="${x + 8 * s}" y="${y - 18 * s}" width="${8 * s}" height="${8 * s}" class="bulb" ${f('window', `--d:${srnd(3, 6).toFixed(1)}s`)}/>
+    <rect x="${x + 24 * s}" y="${y - 18 * s}" width="${8 * s}" height="${8 * s}" ${f('window')}/>
+  </g>`
+
+const bricks = (x: number, y: number, w: number, h: number, size = 22) => {
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${f('brick')}/>`
+  for (let row = 0, yy = y; yy < y + h; row++, yy += size / 2) {
+    s += `<line x1="${x}" y1="${yy}" x2="${x + w}" y2="${yy}" ${st('brick-dark', 1.5)}/>`
+    for (let xx = x + (row % 2 ? size / 2 : 0); xx < x + w; xx += size) {
+      s += `<line x1="${xx}" y1="${yy}" x2="${xx}" y2="${Math.min(yy + size / 2, y + h)}" ${st('brick-dark', 1.5)}/>`
+    }
+  }
+  return s
+}
+
+const gift = (x: number, y: number, w: number, h: number, box: string, ribbon: string) => `<g>
+    <rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="2" ${f(box)}/>
+    <rect x="${x + w / 2 - 3}" y="${y - h}" width="6" height="${h}" ${f(ribbon)}/>
+    <rect x="${x}" y="${y - h * 0.62}" width="${w}" height="5" ${f(ribbon)}/>
+    <path d="M${x + w / 2} ${y - h} q-12 -12 -14 -2 q4 6 14 2 q10 4 14 -2 q-2 -10 -14 2Z" ${f(ribbon)}/>
+  </g>`
+
+const garlandLine = (x1: number, x2: number, y: number, sag: number, n: number) => {
+  let s = `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + sag * 2} ${x2} ${y}" ${st('pine-light', 3)}/>`
+  for (let i = 1; i < n; i++) {
+    const t = i / n, xx = x1 + (x2 - x1) * t, yy = y + 4 * sag * t * (1 - t)
+    s += `<circle class="bulb" cx="${xx.toFixed(1)}" cy="${(yy + 5).toFixed(1)}" r="4.5" ${f(['red-light', 'gold-light', 'green-light'][i % 3], `--t:${(i * 0.37 % 2).toFixed(2)}s`)}/>`
+  }
+  return s
+}
+
+/* ---------- the world ---------- */
+
+const sky = () => {
+  let s = `<defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--decor-sky-top)"/>
+        <stop offset="0.55" style="stop-color:var(--decor-sky-mid)"/>
+        <stop offset="1" style="stop-color:var(--decor-sky-low)"/>
+      </linearGradient>
+      <radialGradient id="moonGlow"><stop offset="0" style="stop-color:var(--decor-moon);stop-opacity:0.55"/><stop offset="1" style="stop-color:var(--decor-moon);stop-opacity:0"/></radialGradient>
+      <radialGradient id="fireGlow"><stop offset="0" style="stop-color:var(--decor-glow);stop-opacity:0.75"/><stop offset="0.6" style="stop-color:var(--decor-fire);stop-opacity:0.18"/><stop offset="1" style="stop-color:var(--decor-fire);stop-opacity:0"/></radialGradient>
+      <radialGradient id="lampGlow"><stop offset="0" style="stop-color:var(--decor-gold-light);stop-opacity:0.6"/><stop offset="1" style="stop-color:var(--decor-gold-light);stop-opacity:0"/></radialGradient>
+      <linearGradient id="flue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--decor-black)"/><stop offset="1" style="stop-color:var(--decor-flue)"/></linearGradient>
+      <clipPath id="windowClip"><rect x="934" y="392" width="56" height="96" rx="28"/></clipPath>
+    </defs>
+    <rect x="-1400" y="-900" width="4400" height="1700" fill="url(#sky)"/>
+    <g class="layer" data-depth="0.08">`
+  for (let i = 0; i < 170; i++) {
+    const x = srnd(-1300, 2900), y = srnd(-850, 470), r = srnd(0.6, 2.2)
+    const t = srnd(0, 4).toFixed(2), d = srnd(2, 5).toFixed(2)
+    // only one star in six twinkles: 170 animated circles cost too much on a phone
+    s += i % 6 ? `<circle class="star still" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}"/>`
+      : `<circle class="star" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" style="--t:${t}s;--d:${d}s"/>`
+  }
+  for (const [x, y, r] of [[1180, 70, 16], [380, 250, 11], [1450, 300, 12], [-120, 120, 14], [1880, 60, 13], [640, -120, 10]]) {
+    s += `<path class="sparkle" d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" style="--t:${srnd(0, 3).toFixed(2)}s;--d:${srnd(3, 5).toFixed(2)}s"/>`
+  }
+  s += `<circle cx="1250" cy="70" r="150" fill="url(#moonGlow)"/>
+      <circle cx="1250" cy="70" r="52" ${f('moon')}/>
+      <circle cx="1232" cy="56" r="9" ${f('snow-shade')} opacity="0.5"/>
+      <circle cx="1268" cy="88" r="6" ${f('snow-shade')} opacity="0.45"/>
+      <circle cx="1262" cy="48" r="4" ${f('snow-shade')} opacity="0.4"/>
+      <g id="shooting"></g>
+    </g>`
+  return s
+}
+
+const hills = () => {
+  let s = `<g class="layer" data-depth="0.18">
+      <path d="M-1400 560 C-900 470 -500 540 -100 500 C300 460 520 545 820 520 C1120 495 1320 455 1650 505 C1950 545 2300 470 3000 520 L3000 1700 L-1400 1700Z" ${f('hill-far')}/>`
+  for (const [x, s2] of [[60, 1], [150, 0.8], [1330, 1], [1420, 0.9], [1520, 0.7], [-260, 0.9], [1800, 1]]) s += farHouse(x, 520, s2)
+  for (let i = 0; i < 26; i++) { const x = srnd(-1300, 2900); s += pine(x, srnd(520, 560), srnd(30, 55), 'pine-dark') }
+  s += `</g><g class="layer" data-depth="0.32">
+      <path d="M-1400 650 C-800 590 -300 660 200 625 C520 600 700 655 1000 642 C1300 630 1520 600 1900 632 C2300 660 2600 620 3000 640 L3000 1700 L-1400 1700Z" ${f('snow-deep')}/>`
+  for (let i = 0; i < 14; i++) { const x = pick([srnd(-1300, 420), srnd(1180, 2900)]); s += pine(x, srnd(640, 660), srnd(70, 110), 'pine') }
+  s += `</g>`
+  return s
+}
+
+const house = () => {
+  let s = `<g class="layer" data-depth="0.5">
+      <path d="M-1400 700 C-400 680 300 712 800 700 C1300 690 1900 716 3000 700 L3000 1700 L-1400 1700Z" ${f('snow-shade')}/>
+      <ellipse cx="800" cy="712" rx="330" ry="22" ${f('snow-deep')}/>
+      <!-- walls in section, the room, the attic -->
+      <rect x="556" y="298" width="488" height="406" ${f('house')}/>
+      <rect x="556" y="298" width="488" height="406" ${f('house-shade')} opacity="0.35"/>
+      <rect x="586" y="330" width="428" height="344" ${f('wall')}/>`
+  for (let x = 600; x < 1014; x += 28) s += `<rect x="${x}" y="330" width="9" height="344" ${f('wall-stripe')}/>`
+  s += `<rect x="586" y="330" width="428" height="10" ${f('wood-dark')}/>
+      <rect x="586" y="640" width="428" height="34" ${f('floor')}/>`
+  for (let x = 600; x < 1014; x += 46) s += `<line x1="${x}" y1="640" x2="${x - 8}" y2="674" ${st('floor-line', 2)}/>`
+  s += `<rect x="586" y="636" width="428" height="6" ${f('wood-dark')}/>
+      <ellipse cx="800" cy="664" rx="150" ry="11" ${f('red')}/>
+      <ellipse cx="800" cy="664" rx="132" ry="7" ${st('gold', 2)}/>
+      <!-- roof, its snow, the attic under it -->
+      <path d="M556 298 L800 134 L1044 298 Z" ${f('attic')}/>
+      <path d="M520 312 L800 112 L1080 312 L1060 318 L800 140 L540 318 Z" ${f('roof')}/>
+      <path d="M520 312 L800 112 L1080 312" ${st('roof-dark', 8)}/>
+      <path d="M512 306 L800 100 L1088 306 L1076 312 Q1060 326 1050 312 Q1030 300 1018 314 Q1004 324 996 308 L800 128 L604 308 Q596 324 582 314 Q570 300 550 312 Q540 326 524 312 Z" ${f('snow')}/>
+      <rect x="556" y="292" width="488" height="10" ${f('wood')}/>
+      <!-- attic window -->
+      <circle cx="800" cy="236" r="26" ${f('window')} opacity="0.85"/>
+      <path d="M774 236 H826 M800 210 V262" ${st('wood-dark', 4)}/>
+      <circle cx="800" cy="236" r="26" ${st('wood-dark', 5)}/>`
+
+  // The chimney stack, through the roof
+  s += bricks(752, 40, 96, 140) + `<rect x="740" y="28" width="120" height="18" rx="3" ${f('brick-dark')}/>
+      <path d="M736 30 Q760 12 790 24 Q815 10 840 22 Q860 16 866 32 Z" ${f('snow')}/>`
+  for (let i = 0; i < 5; i++) {
+    s += `<circle class="puff" cx="${800 + srnd(-14, 14)}" cy="22" r="${srnd(13, 20).toFixed(0)}" style="--t:${(i * 1.25).toFixed(2)}s;--d:6.2s;--x:${srnd(10, 60).toFixed(0)}px"/>`
+  }
+
+  // The flue inside the room, cut open, with Doudou's boots dangling
+  s += bricks(740, 330, 120, 190) + `<rect x="760" y="330" width="80" height="190" fill="url(#flue)"/>
+      <g class="boots">
+        <rect x="770" y="330" width="60" height="60" rx="10" ${f('red')}/>
+        <rect x="770" y="378" width="60" height="12" ${f('white')}/>
+        <rect x="776" y="388" width="20" height="40" ${f('red')}/>
+        <rect x="804" y="388" width="20" height="40" ${f('red')}/>
+        <rect x="772" y="420" width="28" height="12" ${f('white')}/>
+        <rect x="800" y="420" width="28" height="12" ${f('white')}/>
+        <path d="M772 432 h26 v26 q0 6 -6 6 h-26 q-8 0 -6 -8 q2 -6 12 -6 Z" ${f('black')}/>
+        <path d="M802 432 h26 v24 q8 2 10 8 q1 2 -4 2 h-32 Z" ${f('black')}/>
+      </g>`
+  for (let i = 0; i < 4; i++) s += `<circle class="puff" cx="${800 + srnd(-24, 24)}" cy="${470 + srnd(-6, 20)}" r="${srnd(8, 14).toFixed(0)}" style="--t:${(i * 1.1).toFixed(2)}s;--d:4.5s;--x:${srnd(-40, 40).toFixed(0)}px"/>`
+
+  // The fireplace: chimney breast, mantel, firebox, fire
+  s += bricks(690, 520, 220, 120) + `
+      <rect x="676" y="512" width="248" height="16" rx="3" ${f('wood')}/>
+      <rect x="676" y="524" width="248" height="5" ${f('wood-dark')}/>
+      <path d="M728 640 V578 Q800 532 872 578 V640 Z" ${f('black')}/>
+      <ellipse class="glow" cx="800" cy="610" rx="150" ry="95" fill="url(#fireGlow)"/>
+      <ellipse cx="800" cy="632" rx="52" ry="8" ${f('wood-dark')}/>
+      <rect x="760" y="622" width="80" height="12" rx="6" ${f('wood')} transform="rotate(-8 800 628)"/>
+      <rect x="760" y="622" width="80" height="12" rx="6" ${f('wood-dark')} transform="rotate(9 800 628)"/>
+      <path class="flame" d="M800 628 C770 620 772 588 790 572 C788 590 800 592 802 578 C812 594 832 606 824 622 C820 630 808 632 800 628Z" ${f('fire-deep', '--d:0.8s')}/>
+      <path class="flame" d="M800 628 C782 622 784 598 796 586 C796 600 806 602 806 590 C816 604 822 616 814 624 C810 630 804 630 800 628Z" ${f('fire', '--d:0.7s;--t:0.2s')}/>
+      <path class="flame" d="M800 628 C790 624 792 610 798 602 C800 610 806 610 806 604 C812 612 812 622 806 626Z" ${f('fire-hot', '--d:0.6s;--t:0.1s')}/>
+      <rect x="706" y="638" width="188" height="10" rx="2" ${f('stone')}/>`
+  // Stockings on the mantel
+  for (const [x, c] of [[716, 'red'], [866, 'green']] as const) {
+    s += `<path d="M${x} 528 h22 v34 q0 14 -14 14 h-20 q-10 0 -8 -9 q2 -7 12 -7 h8 Z" ${f(c)}/><rect x="${x - 2}" y="526" width="26" height="10" rx="3" ${f('white')}/>`
+  }
+  s += garlandLine(684, 916, 514, 10, 9)
+
+  // The tree, its lights, its star, the gifts
+  s += `<g>
+      <rect x="638" y="606" width="16" height="30" ${f('wood-dark')}/>
+      <path d="M646 404 L700 500 Q646 510 592 500 Z" ${f('pine-light')}/>
+      <path d="M646 456 L710 566 Q646 578 582 566 Z" ${f('pine')}/>
+      <path d="M646 510 L718 616 Q646 630 574 616 Z" ${f('pine-light')}/>
+      <path d="M606 488 Q646 500 690 484 M596 552 Q646 566 700 548 M588 604 Q646 618 708 600" ${st('gold', 3)}/>`
+  for (let i = 0; i < 16; i++) {
+    const t = srnd(0.12, 0.95), y = 410 + t * 200, half = 18 + t * 52
+    s += `<circle class="bulb" cx="${(646 + srnd(-1, 1) * half * 0.85).toFixed(1)}" cy="${y.toFixed(1)}" r="${srnd(4, 6.5).toFixed(1)}" ${f(pick(['red-light', 'gold-light', 'white', 'red']), `--t:${srnd(0, 2.5).toFixed(2)}s;--d:${srnd(1.5, 3.2).toFixed(2)}s`)}/>`
+  }
+  s += `<path class="sparkle" style="--d:3s" d="M646 380 L652 396 L668 398 L655 408 L660 424 L646 414 L632 424 L637 408 L624 398 L640 396 Z" ${f('gold-light')}/>
+    </g>` + gift(594, 640, 34, 26, 'red', 'gold') + gift(632, 640, 26, 20, 'green', 'red') + gift(664, 640, 30, 32, 'gold', 'red-light')
+
+  // The window, the night and the snow outside
+  s += `<rect x="928" y="386" width="68" height="108" rx="34" ${f('wood')}/>
+      <g clip-path="url(#windowClip)">
+        <rect x="934" y="392" width="56" height="96" ${f('sky-mid')}/>
+        <path d="M934 470 Q962 458 990 468 V488 H934 Z" ${f('snow-shade')}/>
+        <circle cx="948" cy="410" r="2" ${f('star')}/><circle cx="972" cy="426" r="1.6" ${f('star')}/><circle cx="958" cy="444" r="1.8" ${f('star')}/>
+      </g>
+      <path d="M962 392 V488 M934 440 H990" ${st('wood', 4)}/>
+      <rect x="922" y="490" width="80" height="10" rx="3" ${f('wood-dark')}/>
+      <path d="M922 490 q10 -8 20 -2 q12 -8 22 0 q12 -8 20 0 q10 -6 18 2 Z" ${f('snow')}/>`
+
+  // Mimoune, the black cat, by the hearth
+  s += `<g>
+      <path class="tail" d="M968 632 q40 -4 34 -40 q-2 -10 -8 -6 q4 30 -28 34 Z" ${f('black')}/>
+      <ellipse cx="958" cy="612" rx="26" ry="30" ${f('black')}/>
+      <circle cx="950" cy="574" r="20" ${f('black')}/>
+      <path d="M934 566 L936 544 L950 558 Z M952 556 L966 544 L968 566 Z" ${f('black')}/>
+      <ellipse class="eye" cx="943" cy="574" rx="4.5" ry="5" ${f('cat-eye')}/>
+      <ellipse class="eye" cx="958" cy="574" rx="4.5" ry="5" ${f('cat-eye')}/>
+      <path d="M944 588 q6 4 12 0" ${st('red', 3)}/>
+      <circle cx="950" cy="594" r="3.5" ${f('gold')}/>
+    </g>`
+
+  // A lamp on the wall, a frame, the ceiling garland
+  s += `<circle class="glow" cx="900" cy="372" r="46" fill="url(#lampGlow)"/>
+      <rect x="892" y="360" width="16" height="22" rx="4" ${f('gold')}/>
+      <rect x="600" y="360" width="56" height="40" rx="3" ${f('gold')}/>
+      <rect x="606" y="366" width="44" height="28" ${f('sky-mid')}/>
+      <path d="M606 394 L620 378 L630 388 L638 380 L650 394 Z" ${f('snow-shade')}/>
+      ${garlandLine(588, 1012, 346, 14, 15)}`
+
+  // The sleigh on the roof
+  s += `<g transform="rotate(-34 640 224)">
+      <path d="M600 230 h80 q14 0 14 -16 v-14 h10 v18 q0 24 -26 24 h-78 q-10 0 -10 -12 Z" ${f('red')}/>
+      <path d="M592 246 h110 q14 0 18 -10" ${st('gold', 4)}/>
+      <ellipse cx="640" cy="206" rx="26" ry="16" ${f('wood')}/>
+      <rect x="628" y="186" width="14" height="14" ${f('green-light')}/><rect x="644" y="190" width="12" height="12" ${f('gold-light')}/>
+    </g>`
+  return s + '</g>'
+}
+
+const yard = () => {
+  let s = `<g class="layer" data-depth="0.75">`
+  // snowman on the left
+  s += `<g>
+      <ellipse cx="380" cy="700" rx="46" ry="12" ${f('snow-deep')}/>
+      <circle cx="380" cy="670" r="38" ${f('snow')}/>
+      <circle cx="380" cy="616" r="27" ${f('snow')}/>
+      <circle cx="380" cy="576" r="20" ${f('snow')}/>
+      <rect x="364" y="545" width="32" height="8" ${f('black')}/><rect x="369" y="527" width="22" height="22" ${f('black')}/>
+      <rect x="369" y="540" width="22" height="5" ${f('red')}/>
+      <circle cx="373" cy="572" r="2.6" ${f('black')}/><circle cx="387" cy="572" r="2.6" ${f('black')}/>
+      <path d="M380 578 l18 4 l-18 3 Z" ${f('carrot')}/>
+      <path d="M360 594 q20 10 40 0 l2 8 q-22 10 -44 0 Z" ${f('red')}/>
+      <path d="M392 600 v26 h10 v-26 Z" ${f('red')}/>
+      <path d="M354 614 L318 590 M406 614 L440 588" ${st('wood-dark', 4)}/>
+      <circle cx="380" cy="612" r="3" ${f('black')}/><circle cx="380" cy="628" r="3" ${f('black')}/>
+    </g>`
+  // trees with lights, a lamp post, a fence
+  s += pine(220, 706, 190, 'pine', true) + pine(470, 704, 130, 'pine-light', true) + pine(1170, 704, 150, 'pine-light', true) + pine(1420, 708, 210, 'pine', true)
+  s += `<circle class="glow" cx="1290" cy="560" r="60" fill="url(#lampGlow)"/>
+      <rect x="1286" y="566" width="8" height="140" ${f('black')}/>
+      <path d="M1276 548 h28 l-4 20 h-20 Z" ${f('black')}/><rect x="1280" y="552" width="20" height="14" ${f('window')}/>
+      <path d="M1274 548 q16 -12 32 0" ${f('snow')}/>`
+  for (let x = 1040; x < 1250; x += 26) s += `<rect x="${x}" y="664" width="9" height="42" rx="3" ${f('white')}/><path d="M${x} 664 q4.5 -8 9 0" ${f('snow')}/>`
+  s += `<rect x="1040" y="676" width="210" height="6" ${f('red')}/>`
+  // gifts in the snow
+  s += gift(1080, 716, 30, 24, 'red', 'gold') + gift(1114, 716, 22, 18, 'gold', 'green')
+  return s + '</g>'
+}
+
+const foreground = () => `<g class="layer" data-depth="1.1">
+    <path d="M-1400 790 C-600 750 0 800 500 780 C900 765 1200 810 1700 785 C2200 760 2600 800 3000 780 L3000 1800 L-1400 1800Z" ${f('snow')}/>
+    <path d="M-1400 800 C-600 762 0 812 500 792" ${st('snow-shade', 4)} opacity="0.7"/>
+    ${pine(-40, 860, 330, 'pine-dark', true)}${pine(1660, 870, 360, 'pine-dark', true)}
+  </g>`
+
+/* ---------- camera ---------- */
+
+interface Shot { fx: number; fy: number; fw: number; fh: number; sx: number; sy: number; aw: number; ah: number }
+// focus point (fx, fy) of the world shown at screen fraction (sx, sy); region fw x fh must fit in (aw, ah) of the screen
+const CAMERAS: Record<CameraName, { d: Shot; m: Shot }> = {
+  home: { d: { fx: 800, fy: 400, fw: 900, fh: 760, sx: 0.66, sy: 0.56, aw: 0.62, ah: 0.95 }, m: { fx: 800, fy: 370, fw: 560, fh: 700, sx: 0.5, sy: 0.3, aw: 1, ah: 0.55 } },
+  puzzle: { d: { fx: 800, fy: 420, fw: 620, fh: 700, sx: 0.36, sy: 0.53, aw: 0.6, ah: 0.86 }, m: { fx: 800, fy: 400, fw: 540, fh: 660, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
+  final: { d: { fx: 800, fy: 470, fw: 700, fh: 560, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 460, fh: 560, sx: 0.5, sy: 0.33, aw: 1, ah: 0.56 } },
+}
+
+/** The viewBox [x, y, w, h] that frames `camera` on this svg. */
+const viewBoxFor = (svg: SVGSVGElement, camera: CameraName) => {
+  const W = svg.clientWidth || innerWidth, H = svg.clientHeight || innerHeight
+  const c = W < 768 ? CAMERAS[camera].m : CAMERAS[camera].d
+  const s = Math.min((W * c.aw) / c.fw, (H * c.ah) / c.fh)
+  const vw = W / s, vh = H / s
+  return [c.fx - c.sx * vw, c.fy - c.sy * vh, vw, vh]
+}
+const setViewBox = (svg: SVGSVGElement, box: number[]) => svg.setAttribute('viewBox', box.map(n => n.toFixed(1)).join(' '))
+
+const svgEl = (tag: string, attrs: Record<string, string | number>) => {
+  const el = document.createElementNS(SVG_NS, tag)
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v))
+  return el
+}
+
+/* ---------- assembly ---------- */
+
+export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandle {
+  seed = 7
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let destroyed = false
+  let camera = options.camera
+  const listeners: [string, EventListener][] = []
+  const listen = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => {
+    addEventListener(type, fn)
+    listeners.push([type, fn as EventListener])
+  }
+  let snowFrame = 0, cameraFrame = 0, shootTimer: ReturnType<typeof setTimeout> | undefined
+
+  host.innerHTML = `<svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      ${sky()}${hills()}${house()}${yard()}${foreground()}
+    </svg><canvas></canvas>`
+  const svg = host.querySelector('svg')!
+  const canvas = host.querySelector('canvas')!
+  let layers = [...svg.querySelectorAll<SVGGElement>('.layer')]
+
+  /* Doudou's slot: a dashed frame, his label in a chip, or his image in the frame. */
+  const sizeChip = () => {
+    const g = svg.querySelector('.doudou-slot')
+    const text = g?.querySelector('text'), chip = g?.querySelector('.chip')
+    if (!text || !chip) return
+    // jsdom has no getComputedTextLength
+    const w = typeof text.getComputedTextLength === 'function' ? text.getComputedTextLength() + 28 : 200
+    chip.setAttribute('width', String(w))
+    chip.setAttribute('x', String(800 - w / 2))
+  }
+  const setDoudou = (slot?: DoudouSlot) => {
+    svg.querySelector('.doudou-slot')?.remove()
+    svg.setAttribute('aria-hidden', slot ? 'false' : 'true')
+    if (slot) {
+      const g = svgEl('g', { class: 'doudou-slot layer', 'data-depth': 0.5, role: 'img', 'aria-label': slot.label })
+      if (slot.image) g.append(svgEl('image', { href: slot.image, x: 646, y: 324, width: 308, height: 308, preserveAspectRatio: 'xMidYMid slice' }))
+      g.append(svgEl('rect', { class: 'frame', x: 646, y: 324, width: 308, height: 308, rx: 18 }))
+      if (!slot.image) {
+        const text = svgEl('text', { x: 800, y: 316, 'text-anchor': 'middle' })
+        text.textContent = slot.label
+        g.append(svgEl('rect', { class: 'chip', y: 296, height: 30, rx: 15 }), text)
+      }
+      // same place as in the mock-ups: just under the foreground layer
+      svg.insertBefore(g, svg.querySelector('.layer[data-depth="1.1"]'))
+      sizeChip()
+    }
+    layers = [...svg.querySelectorAll<SVGGElement>('.layer')]
+  }
+  setDoudou(options.doudou)
+  document.fonts?.ready.then(() => { if (!destroyed) sizeChip() })
+
+  const setBoots = (show: boolean) => svg.querySelector('.boots')?.classList.toggle('is-hidden', !show)
+  setBoots(options.boots ?? true)
+
+  /* Camera: framed at once, then glides 600 ms (ease-out) on each change. */
+  setViewBox(svg, viewBoxFor(svg, camera))
+  listen('resize', () => { cancelAnimationFrame(cameraFrame); setViewBox(svg, viewBoxFor(svg, camera)) })
+  const setCamera = (next: CameraName) => {
+    camera = next
+    cancelAnimationFrame(cameraFrame)
+    const to = viewBoxFor(svg, next)
+    const from = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
+    if (reduced || from.length !== 4 || from.some(Number.isNaN)) { setViewBox(svg, to); return }
+    const start = performance.now()
+    const step = (now: number) => {
+      const p = Math.min((now - start) / 600, 1), e = 1 - (1 - p) ** 3
+      setViewBox(svg, from.map((a, i) => a + (to[i] - a) * e))
+      if (p < 1) cameraFrame = requestAnimationFrame(step)
+    }
+    cameraFrame = requestAnimationFrame(step)
+  }
+
+  /* Snow on a canvas; no 2D context, no snow. */
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    type Flake = { x: number; y: number; z: number; r: number; v: number; sway: number; a: number }
+    let flakes: Flake[] = [], W = 0, H = 0, dpr = 1, colour = 'white'
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2)
+      colour = getComputedStyle(canvas).getPropertyValue('--decor-snow').trim() || 'white' // read once, not every frame
+      W = canvas.clientWidth; H = canvas.clientHeight
+      canvas.width = W * dpr; canvas.height = H * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const n = Math.round((W * H) / 5200)
+      flakes = Array.from({ length: n }, () => {
+        const z = Math.random()
+        return { x: rnd(0, W), y: rnd(0, H), z, r: 0.8 + z * z * 3.6, v: 14 + z * 46, sway: rnd(0, Math.PI * 2), a: 0.35 + z * 0.6 }
+      })
+    }
+    let last = performance.now()
+    const draw = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05); last = now
+      ctx.clearRect(0, 0, W, H)
+      ctx.fillStyle = colour
+      for (const p of flakes) {
+        if (!reduced) {
+          p.y += p.v * dt; p.sway += dt * (0.6 + p.z); p.x += Math.sin(p.sway) * (8 + p.z * 14) * dt
+          if (p.y > H + 6) { p.y = -6; p.x = rnd(0, W) }
+          if (p.x > W + 6) p.x = -6; else if (p.x < -6) p.x = W + 6
+        }
+        ctx.globalAlpha = p.a
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill()
+      }
+      if (!reduced) snowFrame = requestAnimationFrame(draw)
+    }
+    resize()
+    let lastW = innerWidth, lastH = innerHeight
+    listen('resize', () => {
+      // a phone's address bar showing or hiding changes only the height a little: keep the flakes
+      if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return
+      lastW = innerWidth; lastH = innerHeight
+      resize()
+      if (reduced) draw(performance.now()) // no loop to redraw the still snow
+    })
+    snowFrame = requestAnimationFrame(draw)
+  }
+
+  if (!reduced) {
+    // parallax: each layer follows the pointer by its depth
+    listen('pointermove', e => {
+      if (innerWidth < 768) return
+      const dx = e.clientX / innerWidth - 0.5, dy = e.clientY / innerHeight - 0.5
+      for (const l of layers) {
+        const d = +(l.dataset.depth ?? 0)
+        l.style.transform = `translate(${(-dx * d * 34).toFixed(1)}px, ${(-dy * d * 14).toFixed(1)}px)`
+      }
+    })
+    // a shooting star now and then
+    const sh = svg.querySelector('#shooting')!
+    const shoot = () => {
+      const x = rnd(-200, 1700), y = rnd(-300, 150)
+      sh.replaceChildren(svgEl('line', { class: 'shooting', x1: x, y1: y, x2: x + 180, y2: y + 70, 'stroke-dasharray': 220, 'stroke-dashoffset': 220 }))
+      shootTimer = setTimeout(shoot, rnd(5000, 9000))
+    }
+    shootTimer = setTimeout(shoot, 2500)
+  }
+
+  return {
+    setCamera,
+    setBoots,
+    setDoudou,
+    destroy() {
+      destroyed = true
+      for (const [type, fn] of listeners) removeEventListener(type, fn)
+      listeners.length = 0
+      cancelAnimationFrame(snowFrame)
+      cancelAnimationFrame(cameraFrame)
+      clearTimeout(shootTimer)
+      host.replaceChildren()
+    },
+  }
+}
