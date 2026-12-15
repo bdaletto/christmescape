@@ -1,7 +1,7 @@
 /* ChristmEscape mockups: the interface behaviour (decision-log 2026-12-14 18:11).
    - views: each [data-view] is one state of the screen; a picker outside the game switches them
      (#2 in the address opens the second one). A view may set data-done (bulbs lit),
-     data-doudou-label (the label of Doudou's slot in the scene) and data-confetti.
+     data-doudou-label (Doudou's label, when it differs from the scene's) and data-confetti.
    - .garland: the progress, 5 bulbs on a cord; .badge and .portrait get a drawn silhouette.
    - dialogue lines are typed out; confetti bursts on the gift. Load after scene.js. */
 (() => {
@@ -92,14 +92,8 @@
   /* ---------- views and the picker ---------- */
 
   const views = [...document.querySelectorAll('[data-view]')];
-  const setSlot = label => {
-    const g = document.querySelector('.scene .doudou-slot');
-    if (!g || !label) return;
-    g.setAttribute('aria-label', label);
-    g.querySelector('text').textContent = label;
-    const chip = g.querySelector('.chip'), w = label.length * 8.6 + 28;
-    chip.setAttribute('width', w); chip.setAttribute('x', 800 - w / 2);
-  };
+  // a view without its own label shows the scene's label again
+  const setSlot = label => { const s = document.querySelector('.scene'); s?.setDoudouLabel?.(label ?? s.dataset.doudouLabel); };
   const show = n => {
     views.forEach((v, i) => { v.hidden = i !== n; });
     const v = views[n];
