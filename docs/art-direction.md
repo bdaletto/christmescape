@@ -117,7 +117,7 @@ Chaque image se compose de trois blocs collés à la suite : le style commun, la
 Base commune de Doudou, à coller après le style commun :
 
 ```text
-Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes noires, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
+Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes rouges, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
 Situation : Doudou est resté coincé en descendant un conduit étroit, son ventre rond bloqué, les bras serrés contre le corps ; il ne tient pas debout, il est suspendu, sauf si le bloc d'état dit qu'il est tombé.
 Décor : aucun. Pas de cheminée, pas de briques, pas de sol : le personnage seul, cadré de face, centré.
 Fond : transparent, seulement le personnage et les objets qu'il tient.
@@ -140,7 +140,7 @@ Fichier : design/assets/doudou-1.png
 Résumé : étape 2 réussie, le bras droit est libre, il fait coucou.
 
 ```text
-Même position, toujours coincé dans le conduit, visage dégagé, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué le long du corps, le ventre bloque toujours, les bottes pendent.
+Même position, toujours coincé dans le conduit, le visage encore un peu taché de suie, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué le long du corps, le ventre bloque toujours, les bottes pendent.
 Fichier : design/assets/doudou-2.png
 ```
 
@@ -224,7 +224,7 @@ Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Pèr
 Résumé : étouffé, au début, quand on l'entend à peine dans la suie.
 
 ```text
-Émotion : étouffé, le visage bien visible mais taché de suie, sans nuage devant, la bouche pleine de suie, les joues gonflées, les yeux plissés, une main devant la bouche, l'air de crier « mmmpf ».
+Émotion : étouffé, le visage bien visible mais taché de suie, sans nuage devant, la bouche pleine de suie, les joues gonflées, les yeux plissés, une main près de la bouche, l'air de crier « mmmpf ».
 Fichier : design/assets/portraits/doudou-etouffe.png
 ```
 
