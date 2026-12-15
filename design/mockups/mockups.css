@@ -361,6 +361,8 @@ h2 {
     padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
     border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
     border-bottom: none;
+    /* Over the light snow, the glass is too pale for --color-error: as dark as .hero. */
+    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
   }
 
   .panel::before {
