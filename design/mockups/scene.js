@@ -87,7 +87,10 @@
     <g class="layer" data-depth="0.08">`;
     for (let i = 0; i < 170; i++) {
       const x = srnd(-1300, 2900), y = srnd(-850, 470), r = srnd(0.6, 2.2);
-      s += `<circle class="star" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" style="--t:${srnd(0, 4).toFixed(2)}s;--d:${srnd(2, 5).toFixed(2)}s"/>`;
+      const t = srnd(0, 4).toFixed(2), d = srnd(2, 5).toFixed(2);
+      // only one star in six twinkles: 170 animated circles cost too much on a phone
+      s += i % 6 ? `<circle class="star still" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}"/>`
+        : `<circle class="star" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" style="--t:${t}s;--d:${d}s"/>`;
     }
     for (const [x, y, r] of [[1180, 70, 16], [380, 250, 11], [1450, 300, 12], [-120, 120, 14], [1880, 60, 13], [640, -120, 10]]) {
       s += `<path class="sparkle" d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" style="--t:${srnd(0, 3).toFixed(2)}s;--d:${srnd(3, 5).toFixed(2)}s"/>`;
@@ -293,9 +296,10 @@
 
   const snow = canvas => {
     const ctx = canvas.getContext('2d');
-    let flakes = [], W = 0, H = 0, dpr = 1;
+    let flakes = [], W = 0, H = 0, dpr = 1, colour = 'white';
     const resize = () => {
       dpr = Math.min(devicePixelRatio || 1, 2);
+      colour = getComputedStyle(canvas).getPropertyValue('--decor-snow').trim() || 'white'; // read once, not every frame
       W = canvas.clientWidth; H = canvas.clientHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -309,7 +313,7 @@
     const draw = now => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--decor-snow').trim() || 'white';
+      ctx.fillStyle = colour;
       for (const p of flakes) {
         if (!reduced) {
           p.y += p.v * dt; p.sway += dt * (0.6 + p.z); p.x += Math.sin(p.sway) * (8 + p.z * 14) * dt;
