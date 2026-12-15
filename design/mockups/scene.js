@@ -287,7 +287,6 @@
     const s = Math.min((W * c.aw) / c.fw, (H * c.ah) / c.fh);
     const vw = W / s, vh = H / s;
     svg.setAttribute('viewBox', `${(c.fx - c.sx * vw).toFixed(1)} ${(c.fy - c.sy * vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
-    return s;
   };
 
   /* ---------- snow ---------- */
@@ -322,7 +321,15 @@
       }
       if (!reduced) requestAnimationFrame(draw);
     };
-    resize(); addEventListener('resize', resize);
+    resize();
+    let lastW = innerWidth, lastH = innerHeight;
+    addEventListener('resize', () => {
+      // a phone's address bar showing or hiding changes only the height a little: keep the flakes
+      if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return;
+      lastW = innerWidth; lastH = innerHeight;
+      resize();
+      if (reduced) draw(performance.now()); // no loop to redraw the still snow
+    });
     requestAnimationFrame(draw);
   };
 
@@ -331,15 +338,27 @@
   const build = host => {
     const cam = CAMERAS[document.body.dataset.camera] || CAMERAS.puzzle;
     const label = host.dataset.doudouLabel;
-    const slot = label ? `<g class="doudou-slot layer" data-depth="0.5" role="img" aria-label="${label}">
+    const slot = label ? `<g class="doudou-slot layer" data-depth="0.5" role="img">
         <rect class="frame" x="646" y="324" width="308" height="308" rx="18"/>
-        <rect class="chip" x="${800 - label.length * 4.3 - 14}" y="296" width="${label.length * 8.6 + 28}" height="30" rx="15"/>
-        <text x="800" y="316" text-anchor="middle">${label}</text>
+        <rect class="chip" y="296" height="30" rx="15"/>
+        <text x="800" y="316" text-anchor="middle"></text>
       </g>` : '';
     host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="${label ? 'false' : 'true'}">
         ${sky()}${hills()}${house()}${yard()}${slot}${foreground()}
       </svg><canvas></canvas>`;
     const svg = host.querySelector('svg');
+    // Doudou's label: the one place that writes it and sizes its chip (ui.js calls it per view).
+    host.setDoudouLabel = text => {
+      const g = svg.querySelector('.doudou-slot');
+      if (!g || !text) return;
+      g.setAttribute('aria-label', text);
+      const t = g.querySelector('text'), chip = g.querySelector('.chip');
+      t.textContent = text;
+      const w = t.getComputedTextLength() + 28;
+      chip.setAttribute('width', w); chip.setAttribute('x', 800 - w / 2);
+    };
+    host.setDoudouLabel(label);
+    document.fonts.ready.then(() => host.setDoudouLabel(svg.querySelector('.doudou-slot')?.getAttribute('aria-label')));
     const layers = [...svg.querySelectorAll('.layer')];
     frame(svg, cam);
     addEventListener('resize', () => frame(svg, cam));

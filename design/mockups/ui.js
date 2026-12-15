@@ -1,7 +1,7 @@
 /* ChristmEscape mockups: the interface behaviour (decision-log 2026-12-14 18:11).
    - views: each [data-view] is one state of the screen; a picker outside the game switches them
      (#2 in the address opens the second one). A view may set data-done (bulbs lit),
-     data-doudou-label (the label of Doudou's slot in the scene) and data-confetti.
+     data-doudou-label (Doudou's label, when it differs from the scene's) and data-confetti.
    - .garland: the progress, 5 bulbs on a cord; .badge and .portrait get a drawn silhouette.
    - dialogue lines are typed out; confetti bursts on the gift. Load after scene.js. */
 (() => {
@@ -55,8 +55,17 @@
     timers.splice(0).forEach(clearTimeout);
     if (reduced) return;
     let delay = 350;
+    // screen readers read a hidden full copy of the box once, not the typed lines letter by letter
+    root.querySelectorAll('.vn-box').forEach(box => {
+      const lines = [...box.querySelectorAll('p')];
+      lines.forEach(p => { p.dataset.full ??= p.textContent; p.setAttribute('aria-hidden', 'true'); });
+      let copy = box.querySelector(':scope > .sr-only');
+      if (!copy) { copy = document.createElement('span'); copy.className = 'sr-only'; box.append(copy); }
+      copy.textContent = '';
+      timers.push(setTimeout(() => { copy.textContent = lines.map(p => p.dataset.full).join(' '); }, 100));
+    });
     root.querySelectorAll('.vn-box p').forEach(p => {
-      const full = p.dataset.full ?? (p.dataset.full = p.textContent);
+      const full = p.dataset.full;
       p.textContent = '';
       [...full].forEach((ch, i) => timers.push(setTimeout(() => { p.textContent += ch; }, delay + i * 16)));
       delay += full.length * 16 + 250;
@@ -65,12 +74,21 @@
 
   /* ---------- confetti ---------- */
 
+  let confettiRaf = 0;
+  const stopConfetti = () => {
+    cancelAnimationFrame(confettiRaf);
+    const cv = document.getElementById('confetti');
+    if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+  };
   const confetti = () => {
+    stopConfetti();
     if (reduced) return;
     let cv = document.getElementById('confetti');
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.append(cv); }
     const ctx = cv.getContext('2d');
-    const W = cv.width = innerWidth, H = cv.height = innerHeight;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const colours = [css('--color-primary'), css('--decor-red-light'), css('--decor-green-light'), css('--color-text'), css('--color-accent')].filter(Boolean);
     const bits = Array.from({ length: 170 }, () => {
       const a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 10;
@@ -84,23 +102,18 @@
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.fillStyle = b.c;
         ctx.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2); ctx.restore();
       }
-      if (now - t0 < 5000) requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
+      if (now - t0 < 5000) confettiRaf = requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
     };
-    requestAnimationFrame(step);
+    confettiRaf = requestAnimationFrame(step);
   };
 
   /* ---------- views and the picker ---------- */
 
   const views = [...document.querySelectorAll('[data-view]')];
-  const setSlot = label => {
-    const g = document.querySelector('.scene .doudou-slot');
-    if (!g || !label) return;
-    g.setAttribute('aria-label', label);
-    g.querySelector('text').textContent = label;
-    const chip = g.querySelector('.chip'), w = label.length * 8.6 + 28;
-    chip.setAttribute('width', w); chip.setAttribute('x', 800 - w / 2);
-  };
+  // a view without its own label shows the scene's label again
+  const setSlot = label => { const s = document.querySelector('.scene'); s?.setDoudouLabel?.(label ?? s.dataset.doudouLabel); };
   const show = n => {
+    stopConfetti();
     views.forEach((v, i) => { v.hidden = i !== n; });
     const v = views[n];
     if (!v) return;
@@ -126,8 +139,4 @@
   const fromHash = () => Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), Math.max(views.length - 1, 0));
   addEventListener('hashchange', () => show(fromHash()));
   if (views.length) show(fromHash());
-  else {
-    const done = document.body.dataset.done;
-    if (done !== undefined) garlands.forEach(g => g.set(+done));
-  }
 })();

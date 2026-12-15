@@ -21,7 +21,7 @@ Ces couleurs restent dans les images et les décors ; elles ne deviennent pas de
 | `--color-surface` | `#18294A` | cartes, champs |
 | `--color-text` | `#F5F1E6` | texte courant |
 | `--color-text-muted` | `#A9B4C9` | texte secondaire, libellés |
-| `--color-primary` | `#E3B04B` | boutons principaux, barre de progression, liens, titres d'indice |
+| `--color-primary` | `#E3B04B` | boutons principaux, ampoules allumées de la guirlande, liens, titres d'indice |
 | `--color-primary-contrast` | `#0F1B33` | texte sur `--color-primary` |
 | `--color-accent` | `#7FB7E6` | fonds, bordures, décors (neige, étoiles) ; jamais seul comme couleur de texte |
 | `--color-success` | `#7BD88F` | bonne réponse |
@@ -49,30 +49,38 @@ Contrastes (WCAG 2.2, critère 1.4.3, au moins 4,5:1) :
 Ces trois couleurs servent aux images et aux décors seulement : jamais pour du texte ni des boutons (le rouge et le vert sont trop sombres sur le bleu nuit pour être lus).
 Elles ne sont pas dans `design/tokens.css`.
 
+### Décor dessiné
+
+Le décor (ciel, maison, salon, cheminée, sapin, neige, guirlande) est dessiné en SVG par `design/mockups/scene.js`.
+Ses couleurs sont les variables `--decor-*` de `design/mockups/scene.css`, et seulement elles : aucune couleur en dur ailleurs dans les maquettes (`tools/check-mockups.mjs` le vérifie).
+
 ## Typographies
 
 | Rôle | Famille | Graisse | Taille |
 | :--- | :--- | :--- | :--- |
+| Titre du jeu (`.game-title`) | Playfair Display, italique | 700 | 43 px sur mobile, 62 px à partir de 768 px (1,35 et 1,55 fois les titres) |
 | Titres | Playfair Display (`--font-display`) | 700 | 32 px sur mobile, 40 px à partir de 768 px |
 | Texte courant | Inter (`--font-body`) | 400, 600 pour l'emphase et les boutons | 18 px |
 | Champ de saisie | Inter | 400 | 16 px, jamais moins (sinon iOS zoome sur le champ) |
 
-Polices Google Fonts : `https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap`.
+Polices Google Fonts, italique comprise : `https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap`.
 Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 
 ## Formes
 
-- **Rayon** : 16 px sur les cartes, les champs et les boutons (`--radius`).
-- **Contours** : aucun sur les cartes (`--border: none`) ; les champs ont un contour de 2 px en `--color-text-muted` pour rester visibles sur la surface.
+- **Rayon** : boutons et champs en pilule (rayon de 999 px) ; panneaux en verre à 24 px (1,5 fois `--radius`) ; cadres d'énigme à 16 px (`--radius`).
+- **Verre** : les panneaux posés sur la scène ont un fond translucide flouté et un contour de 1 px en `--color-primary` à 38 % ; sur téléphone, le panneau d'énigme prend 86 % de `--color-bg`, pour que le message d'erreur reste lisible sur la neige.
+- **Contours** : les champs ont un contour de 2 px en `--color-text-muted` pour rester visibles sur la surface.
 - **Ombres** : douce et diffuse, `0 8px 24px rgba(0, 0, 0, 0.35)` (`--shadow`).
 - **Espacements** : 4, 8, 16, 24 et 40 px (`--space-1` à `--space-5`).
+- **Progression** : une guirlande de 5 ampoules en haut de l'écran, qui s'allument une à une, avec le texte « Doudou libéré : N sur 5 » ; pas de barre.
 
 ## Images
 
 - **Libres de droits** : téléchargées par Benjamin ; chacune a sa source, sa licence et l'attribution demandée dans `design/assets/CREDITS.md`, créé par la première session qui ajoute une image.
 - **Personnages** : Père Noël Doudou, Pipoune et Mimoune sont générés par IA par Benjamin, stylisés, à partir de ses photos de référence ; aucune photo réelle n'entre dans le repo.
 - **Style** : illustration de livre d'images, douce et lumineuse, de nuit ; lumière chaude du feu et des guirlandes contre le bleu nuit ; neige et étoiles en bleu clair et crème ; touches de Noël en rouge, or et vert sapin.
-- **Formats** : PNG à fond transparent pour les personnages ; WebP pour les décors ; 1024 × 1024 à la génération.
+- **Formats** : PNG à fond transparent pour les personnages, 1024 × 1024 à la génération ; aucun décor en image, il est dessiné (voir Décor dessiné).
 
 ## Ce qu'on évite
 
@@ -100,37 +108,39 @@ Les personnages sont des versions dessin animé stylisées des personnes des pho
 Aucun texte, aucune lettre, aucun filigrane. Format carré, 1024 × 1024.
 ```
 
-### Père Noël Doudou, coincé dans la cheminée
+### Père Noël Doudou, coincé dans le conduit
 
-Une image par état du Déroulé de `docs/scenario.md`, toujours le même cadrage : la cheminée vue en coupe, de face, pour que la série s'enchaîne comme une animation.
+Une image par état du Déroulé de `docs/scenario.md`, toujours le même cadrage, de face, pour que la série s'enchaîne comme une animation.
+L'image montre Doudou seul : la cheminée, le conduit et l'âtre sont dessinés par la scène des maquettes (`design/mockups/scene.js`), et l'image se pose dans l'emplacement carré de 308 px centré sur le conduit.
+Quand une image de Doudou est posée, la scène masque ses bottes dessinées (règle pour le moteur du jeu), pour qu'elles ne doublent pas celles de l'image.
 Chaque image se compose de trois blocs collés à la suite : le style commun, la base de Doudou ci-dessous, puis le bloc de l'état voulu, qui donne sa position dans le conduit.
 Base commune de Doudou, à coller après le style commun :
 
 ```text
-Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes noires, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
-Situation : Doudou est descendu par le conduit de la cheminée et il y est resté coincé, son ventre rond bloqué entre les briques ; il ne tient pas debout dans l'âtre, il est suspendu dans le conduit, sauf si le bloc d'état dit qu'il en est tombé.
-Décor : une cheminée de salon douillet vue en coupe, de face, le conduit en briques ouvert pour qu'on voie l'intérieur, l'âtre en bas.
-Fond : transparent, seulement la cheminée et le personnage.
+Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Père Noël (costume rouge bordé de fourrure blanche, ceinture noire à boucle dorée, bottes rouges, bonnet de Père Noël), d'après l'homme de la photo de référence, un peu rond d'avoir mangé trop de raclette.
+Situation : Doudou est resté coincé en descendant un conduit étroit, son ventre rond bloqué, les bras serrés contre le corps ; il ne tient pas debout, il est suspendu, sauf si le bloc d'état dit qu'il est tombé.
+Décor : aucun. Pas de cheminée, pas de briques, pas de sol : le personnage seul, cadré de face, centré.
+Fond : transparent, seulement le personnage et les objets qu'il tient.
 ```
 
-Résumé : état initial, Doudou coincé en haut du conduit, couvert de suie, on ne voit que ses bottes qui pendent et un nuage de suie.
+Résumé : état initial, Doudou coincé en haut du conduit, le visage bien visible mais taché de suie, la bouche pleine de suie : on ne le comprend pas.
 
 ```text
-Doudou est coincé tout en haut du conduit, complètement bloqué : son visage est caché dans un gros nuage de suie noire, les deux bras plaqués contre les briques, son ventre rond bouche le conduit, seules ses bottes pendent en dessous. Des bouffées de suie, une ambiance de « mmmpf » étouffé.
+Doudou est coincé tout en haut du conduit, complètement bloqué. Son visage est entièrement visible et reconnaissable, seulement taché de suie : des traces noires sur le nez, les joues et la barbe, la bouche pleine de suie, les joues gonflées, l'air de crier « mmmpf » sans qu'on le comprenne. Aucun nuage devant son visage. Les deux bras plaqués le long du corps, son ventre rond le bloque, seules ses bottes pendent en dessous. Quelques petites bouffées de suie autour de lui, jamais devant le visage.
 Fichier : design/assets/doudou-0.png
 ```
 
-Résumé : étape 1 réussie, la suie est dégagée, on voit enfin son visage, il parle.
+Résumé : étape 1 réussie, il a recraché la suie, il parle enfin.
 
 ```text
-Même position, toujours coincé en haut du conduit, mais la suie a quitté son visage : il parle, un peu gêné, sourire penaud, joues tachées de suie. Les bras toujours plaqués, le ventre bloque toujours, les bottes pendent.
+Même position, toujours coincé en haut du conduit, mais sa bouche est libérée de la suie : il parle, un peu gêné, sourire penaud, le visage encore un peu taché de suie. Les bras toujours plaqués, le ventre bloque toujours, les bottes pendent.
 Fichier : design/assets/doudou-1.png
 ```
 
 Résumé : étape 2 réussie, le bras droit est libre, il fait coucou.
 
 ```text
-Même position, toujours coincé dans le conduit, visage dégagé, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué contre les briques, le ventre bloque toujours, les bottes pendent.
+Même position, toujours coincé dans le conduit, le visage encore un peu taché de suie, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué le long du corps, le ventre bloque toujours, les bottes pendent.
 Fichier : design/assets/doudou-2.png
 ```
 
@@ -151,13 +161,15 @@ Fichier : design/assets/doudou-4.png
 Résumé : étape 5 réussie (ou étape 4 si le jeu n'a que 4 énigmes), Doudou est tombé dans l'âtre, couvert de suie mais libre et ravi, son cadeau à la main.
 
 ```text
-Doudou est tombé du conduit et s'est retrouvé assis dans l'âtre, couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée du feu autour de lui.
+Doudou est tombé du conduit et s'est retrouvé assis par terre, en bas (l'âtre est dessiné par la scène), couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée autour de lui.
 Fichier : design/assets/doudou-5.png
 ```
 
 ### Pipoune
 
 Résumé : portrait de Pipoune, futée et amusée, dans le même style.
+
+Sans emplacement dans le jeu : les portraits de dialogue le remplacent (decision-log du 2026-12-15 09:32).
 
 ```text
 Personnage : « Pipoune », la femme de la photo de référence, en portrait stylisé de livre d'images : futée, amusée, sourire chaleureux, pull de Noël douillet vert sapin (#2F6B3F) à motifs rouges et or. Tête et épaules, légèrement de trois quarts, comme si elle regardait la cheminée.
@@ -177,6 +189,8 @@ Fichier : design/assets/mimoune.png
 
 ### Le salon
 
+Sans emplacement dans le jeu : décor dessiné en SVG (decision-log du 2026-12-14 20:09).
+
 Résumé : le salon douillet la nuit de Noël, sans personnage : la cheminée au centre, le sapin à côté, la neige derrière la fenêtre.
 
 ```text
@@ -187,7 +201,7 @@ Fichier : design/assets/living-room.webp (exporter l'image générée en WebP)
 ### Portraits de dialogue
 
 Les portraits des dialogues façon visual novel (decision-log du 2026-12-14 17:29) : un buste par personnage et par émotion, posé au-dessus du cadre de dialogue, celui qui parle à gauche, l'interlocuteur assombri à droite.
-Les images de Doudou dans la cheminée restent pour la progression.
+Les images de Doudou coincé dans le conduit restent pour la progression.
 Chaque portrait se compose de quatre blocs collés à la suite : le style commun, le cadrage des portraits, la base du personnage, puis le bloc de l'émotion.
 Garde la même conversation pour toutes les émotions d'un personnage : son visage et sa tenue ne doivent pas changer d'une image à l'autre.
 
@@ -210,7 +224,7 @@ Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Pèr
 Résumé : étouffé, au début, quand on l'entend à peine dans la suie.
 
 ```text
-Émotion : étouffé, le visage à moitié caché par un petit nuage de suie, les joues gonflées, les yeux plissés, une main devant la bouche, l'air de crier « mmmpf ».
+Émotion : étouffé, le visage bien visible mais taché de suie, sans nuage devant, la bouche pleine de suie, les joues gonflées, les yeux plissés, une main près de la bouche, l'air de crier « mmmpf ».
 Fichier : design/assets/portraits/doudou-etouffe.png
 ```
 
