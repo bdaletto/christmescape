@@ -123,17 +123,17 @@ Décor : aucun. Pas de cheminée, pas de briques, pas de sol : le personnage seu
 Fond : transparent, seulement le personnage et les objets qu'il tient.
 ```
 
-Résumé : état initial, Doudou coincé en haut du conduit, couvert de suie, on ne voit que ses bottes qui pendent et un nuage de suie.
+Résumé : état initial, Doudou coincé en haut du conduit, le visage bien visible mais taché de suie, la bouche pleine de suie : on ne le comprend pas.
 
 ```text
-Doudou est coincé tout en haut du conduit, complètement bloqué : son visage est caché dans un gros nuage de suie noire, les deux bras plaqués le long du corps, son ventre rond le bloque, seules ses bottes pendent en dessous. Des bouffées de suie, une ambiance de « mmmpf » étouffé.
+Doudou est coincé tout en haut du conduit, complètement bloqué. Son visage est entièrement visible et reconnaissable, seulement taché de suie : des traces noires sur le nez, les joues et la barbe, la bouche pleine de suie, les joues gonflées, l'air de crier « mmmpf » sans qu'on le comprenne. Aucun nuage devant son visage. Les deux bras plaqués le long du corps, son ventre rond le bloque, seules ses bottes pendent en dessous. Quelques petites bouffées de suie autour de lui, jamais devant le visage.
 Fichier : design/assets/doudou-0.png
 ```
 
-Résumé : étape 1 réussie, la suie est dégagée, on voit enfin son visage, il parle.
+Résumé : étape 1 réussie, il a recraché la suie, il parle enfin.
 
 ```text
-Même position, toujours coincé en haut du conduit, mais la suie a quitté son visage : il parle, un peu gêné, sourire penaud, joues tachées de suie. Les bras toujours plaqués, le ventre bloque toujours, les bottes pendent.
+Même position, toujours coincé en haut du conduit, mais sa bouche est libérée de la suie : il parle, un peu gêné, sourire penaud, le visage encore un peu taché de suie. Les bras toujours plaqués, le ventre bloque toujours, les bottes pendent.
 Fichier : design/assets/doudou-1.png
 ```
 
@@ -224,7 +224,7 @@ Personnage : « Père Noël Doudou », un homme dodu et jovial déguisé en Pèr
 Résumé : étouffé, au début, quand on l'entend à peine dans la suie.
 
 ```text
-Émotion : étouffé, le visage à moitié caché par un petit nuage de suie, les joues gonflées, les yeux plissés, une main devant la bouche, l'air de crier « mmmpf ».
+Émotion : étouffé, le visage bien visible mais taché de suie, sans nuage devant, la bouche pleine de suie, les joues gonflées, les yeux plissés, une main devant la bouche, l'air de crier « mmmpf ».
 Fichier : design/assets/portraits/doudou-etouffe.png
 ```
 
