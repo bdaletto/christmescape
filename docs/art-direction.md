@@ -21,7 +21,7 @@ Ces couleurs restent dans les images et les décors ; elles ne deviennent pas de
 | `--color-surface` | `#18294A` | cartes, champs |
 | `--color-text` | `#F5F1E6` | texte courant |
 | `--color-text-muted` | `#A9B4C9` | texte secondaire, libellés |
-| `--color-primary` | `#E3B04B` | boutons principaux, barre de progression, liens, titres d'indice |
+| `--color-primary` | `#E3B04B` | boutons principaux, ampoules allumées de la guirlande, liens, titres d'indice |
 | `--color-primary-contrast` | `#0F1B33` | texte sur `--color-primary` |
 | `--color-accent` | `#7FB7E6` | fonds, bordures, décors (neige, étoiles) ; jamais seul comme couleur de texte |
 | `--color-success` | `#7BD88F` | bonne réponse |
@@ -49,30 +49,38 @@ Contrastes (WCAG 2.2, critère 1.4.3, au moins 4,5:1) :
 Ces trois couleurs servent aux images et aux décors seulement : jamais pour du texte ni des boutons (le rouge et le vert sont trop sombres sur le bleu nuit pour être lus).
 Elles ne sont pas dans `design/tokens.css`.
 
+### Décor dessiné
+
+Le décor (ciel, maison, salon, cheminée, sapin, neige, guirlande) est dessiné en SVG par `design/mockups/scene.js`.
+Ses couleurs sont les variables `--decor-*` de `design/mockups/scene.css`, et seulement elles : aucune couleur en dur ailleurs dans les maquettes (`tools/check-mockups.mjs` le vérifie).
+
 ## Typographies
 
 | Rôle | Famille | Graisse | Taille |
 | :--- | :--- | :--- | :--- |
+| Titre du jeu (`.game-title`) | Playfair Display, italique | 700 | 43 px sur mobile, 62 px à partir de 768 px (1,35 et 1,55 fois les titres) |
 | Titres | Playfair Display (`--font-display`) | 700 | 32 px sur mobile, 40 px à partir de 768 px |
 | Texte courant | Inter (`--font-body`) | 400, 600 pour l'emphase et les boutons | 18 px |
 | Champ de saisie | Inter | 400 | 16 px, jamais moins (sinon iOS zoome sur le champ) |
 
-Polices Google Fonts : `https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap`.
+Polices Google Fonts, italique comprise : `https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap`.
 Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 
 ## Formes
 
-- **Rayon** : 16 px sur les cartes, les champs et les boutons (`--radius`).
-- **Contours** : aucun sur les cartes (`--border: none`) ; les champs ont un contour de 2 px en `--color-text-muted` pour rester visibles sur la surface.
+- **Rayon** : boutons et champs en pilule (rayon de 999 px) ; panneaux en verre à 24 px (1,5 fois `--radius`) ; cadres d'énigme à 16 px (`--radius`).
+- **Verre** : les panneaux posés sur la scène ont un fond translucide flouté et un contour de 1 px en `--color-primary` à 38 % ; sur téléphone, le panneau d'énigme prend 86 % de `--color-bg`, pour que le message d'erreur reste lisible sur la neige.
+- **Contours** : les champs ont un contour de 2 px en `--color-text-muted` pour rester visibles sur la surface.
 - **Ombres** : douce et diffuse, `0 8px 24px rgba(0, 0, 0, 0.35)` (`--shadow`).
 - **Espacements** : 4, 8, 16, 24 et 40 px (`--space-1` à `--space-5`).
+- **Progression** : une guirlande de 5 ampoules en haut de l'écran, qui s'allument une à une, avec le texte « Doudou libéré : N sur 5 » ; pas de barre.
 
 ## Images
 
 - **Libres de droits** : téléchargées par Benjamin ; chacune a sa source, sa licence et l'attribution demandée dans `design/assets/CREDITS.md`, créé par la première session qui ajoute une image.
 - **Personnages** : Père Noël Doudou, Pipoune et Mimoune sont générés par IA par Benjamin, stylisés, à partir de ses photos de référence ; aucune photo réelle n'entre dans le repo.
 - **Style** : illustration de livre d'images, douce et lumineuse, de nuit ; lumière chaude du feu et des guirlandes contre le bleu nuit ; neige et étoiles en bleu clair et crème ; touches de Noël en rouge, or et vert sapin.
-- **Formats** : PNG à fond transparent pour les personnages ; WebP pour les décors ; 1024 × 1024 à la génération.
+- **Formats** : PNG à fond transparent pour les personnages, 1024 × 1024 à la génération ; aucun décor en image, il est dessiné (voir Décor dessiné).
 
 ## Ce qu'on évite
 
@@ -161,6 +169,8 @@ Fichier : design/assets/doudou-5.png
 
 Résumé : portrait de Pipoune, futée et amusée, dans le même style.
 
+Sans emplacement dans le jeu : les portraits de dialogue le remplacent (decision-log du 2026-12-15 09:32).
+
 ```text
 Personnage : « Pipoune », la femme de la photo de référence, en portrait stylisé de livre d'images : futée, amusée, sourire chaleureux, pull de Noël douillet vert sapin (#2F6B3F) à motifs rouges et or. Tête et épaules, légèrement de trois quarts, comme si elle regardait la cheminée.
 Fond : transparent.
@@ -178,6 +188,8 @@ Fichier : design/assets/mimoune.png
 ```
 
 ### Le salon
+
+Sans emplacement dans le jeu : décor dessiné en SVG (decision-log du 2026-12-14 20:09).
 
 Résumé : le salon douillet la nuit de Noël, sans personnage : la cheminée au centre, le sapin à côté, la neige derrière la fenêtre.
 

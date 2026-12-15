@@ -1,5 +1,7 @@
 /* ChristmEscape design tokens: option B, Nuit étoilée (docs/art-direction.md).
-   Contract of the React engine, which imports this file as it is. */
+   Contract of the React engine, which imports this file as it is.
+   This file: the interface. The drawn scene's colours: --decor-* in design/mockups/scene.css.
+   Reference components: design/mockups/mockups.css. */
 :root {
   --color-bg: #0F1B33;
   --color-surface: #18294A;
@@ -20,7 +22,6 @@
   --font-size-input: 16px; /* never less: iOS zooms on smaller inputs */
 
   --radius: 16px;
-  --border: none;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   --space-1: 4px;
