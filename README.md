@@ -10,6 +10,8 @@ docs/art-direction.md   la direction artistique et les prompts des images
 design/tokens.css       les variables de l'interface
 design/mockups/         les maquettes validées (ouvrir index.html dans Chrome)
 tools/check-mockups.mjs le contrôle des textes et des couleurs (maquettes et jeu) : node tools/check-mockups.mjs
+tools/capture-flow.mjs  une capture après des clics et une saisie (Edge installé) :
+                        node tools/capture-flow.mjs <url> <out.png> --size 390x844 --click "Sauver Doudou" --wait 1000
 ```
 
 Commandes (Node 24) :
