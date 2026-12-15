@@ -1,0 +1,23 @@
+import { expect, test, vi } from 'vitest'
+import { t } from './texts.ts'
+
+test('a plain text comes from docs/scenario.md', () => {
+  expect(t('intro.title')).toBe('Doudou est coincé !')
+  expect(t('ui.start')).toBe('Sauver Doudou')
+})
+
+test('variables are replaced', () => {
+  expect(t('ui.progress', { done: 1, total: 5 })).toBe('Doudou libéré : 1 sur 5')
+})
+
+test('a variable without a value stays as is', () => {
+  expect(t('ui.hint-label', {})).toBe('Mimoune te souffle (indice {n})')
+  expect(t('ui.progress', { done: 1 })).toBe('Doudou libéré : 1 sur {total}')
+})
+
+test('an unknown id returns the id and logs an error', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  expect(t('nope.missing')).toBe('nope.missing')
+  expect(error).toHaveBeenCalledWith('t: unknown text id nope.missing')
+  error.mockRestore()
+})

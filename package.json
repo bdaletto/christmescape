@@ -4,10 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node tools/build-texts.mjs",
     "dev": "vite",
+    "prebuild": "node tools/build-texts.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "pretest": "node tools/build-texts.mjs",
     "test": "vitest run"
   },
   "dependencies": {
