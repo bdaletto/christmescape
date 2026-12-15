@@ -287,7 +287,6 @@
     const s = Math.min((W * c.aw) / c.fw, (H * c.ah) / c.fh);
     const vw = W / s, vh = H / s;
     svg.setAttribute('viewBox', `${(c.fx - c.sx * vw).toFixed(1)} ${(c.fy - c.sy * vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
-    return s;
   };
 
   /* ---------- snow ---------- */

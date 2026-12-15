@@ -134,8 +134,4 @@
   const fromHash = () => Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), Math.max(views.length - 1, 0));
   addEventListener('hashchange', () => show(fromHash()));
   if (views.length) show(fromHash());
-  else {
-    const done = document.body.dataset.done;
-    if (done !== undefined) garlands.forEach(g => g.set(+done));
-  }
 })();

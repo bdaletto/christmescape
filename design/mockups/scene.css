@@ -147,7 +147,7 @@
   100% { opacity: 0; transform: translate(var(--x, 30px), -170px) scale(1.8); }
 }
 
-/* Doudou's boots swing, the cat blinks, the sleigh's sack wobbles. */
+/* Doudou's boots swing, the cat blinks and swings its tail. */
 .scene .boots {
   transform-box: fill-box;
   transform-origin: 50% 0;
