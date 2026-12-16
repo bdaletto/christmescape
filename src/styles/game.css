@@ -198,6 +198,69 @@ h2 {
   margin-top: var(--space-3);
 }
 
+/* ---------- progress: a garland of 5 bulbs ---------- */
+
+.garland {
+  position: fixed;
+  top: var(--space-2);
+  left: 50%;
+  z-index: 4;
+  width: min(460px, 92vw);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.garland svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.garland .cord {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-text) 55%, transparent);
+  stroke-width: 2.5;
+}
+
+.garland .cap {
+  fill: var(--color-text-muted);
+}
+
+.garland .off {
+  fill: color-mix(in srgb, var(--color-surface) 80%, var(--color-text) 20%);
+  stroke: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+  stroke-width: 1.5;
+}
+
+.garland .on {
+  fill: var(--color-primary);
+  filter: drop-shadow(0 0 8px var(--color-primary)) drop-shadow(0 0 18px var(--color-primary));
+  animation: lit 2.2s ease-in-out infinite;
+}
+
+@keyframes lit {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+.progress-text {
+  display: inline-block;
+  margin: calc(var(--space-1) * -1) 0 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* in mockups.css this phone rule sits in the "mockup chrome" media query, which the game does not take */
+@media (max-width: 767.98px) {
+  .garland {
+    top: var(--space-1);
+  }
+}
+
 /* ---------- home ---------- */
 
 .hero {
