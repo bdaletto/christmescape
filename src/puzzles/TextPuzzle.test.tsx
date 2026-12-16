@@ -1,0 +1,53 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { t } from '../content/texts.ts'
+import { TextPuzzle } from './TextPuzzle.tsx'
+
+afterEach(cleanup)
+
+const setup = (check: (c: string) => Promise<boolean>) => {
+  render(<TextPuzzle stepId="step1" config={{ prompt: 'Énoncé' }} check={check} />)
+  return {
+    field: screen.getByRole('textbox', { name: t('ui.answer-placeholder') }) as HTMLInputElement,
+    submit: screen.getByRole('button', { name: t('ui.submit') }) as HTMLButtonElement,
+  }
+}
+
+test('Valider is inactive while the answer is empty or only punctuation', () => {
+  const { field, submit } = setup(vi.fn())
+  expect(submit.disabled).toBe(true)
+  fireEvent.change(field, { target: { value: ' !? ' } })
+  expect(submit.disabled).toBe(true)
+  fireEvent.change(field, { target: { value: 'a' } })
+  expect(submit.disabled).toBe(false)
+  expect(field.getAttribute('autocomplete')).toBe('off')
+  expect(field.getAttribute('enterkeyhint')).toBe('done')
+})
+
+test('a wrong answer marks the field, keeps the value, and typing clears the error', async () => {
+  const { field, submit } = setup(vi.fn().mockResolvedValue(false))
+  fireEvent.change(field, { target: { value: 'raclette' } })
+  fireEvent.click(submit)
+  expect((await screen.findByRole('alert')).textContent).toBe(t('ui.wrong'))
+  expect(field.className).toBe('field is-error')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(field.value).toBe('raclette')
+  fireEvent.change(field, { target: { value: 'raclett' } })
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(field.className).toBe('field')
+})
+
+test('Enter submits, and a double submit checks once', async () => {
+  let resolve!: (ok: boolean) => void
+  const check = vi.fn(() => new Promise<boolean>(r => { resolve = r }))
+  const { field, submit } = setup(check)
+  fireEvent.change(field, { target: { value: 'test' } })
+  fireEvent.keyDown(field, { key: 'Enter' })
+  fireEvent.click(submit)
+  fireEvent.keyDown(field, { key: 'Enter' })
+  expect(check).toHaveBeenCalledOnce()
+  expect(check).toHaveBeenCalledWith('test')
+  expect(submit.disabled).toBe(true)
+  await act(async () => resolve(false))
+  expect(submit.disabled).toBe(false)
+})

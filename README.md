@@ -12,6 +12,8 @@ design/mockups/         les maquettes validées (ouvrir index.html dans Chrome)
 tools/check-mockups.mjs le contrôle des textes et des couleurs (maquettes et jeu) : node tools/check-mockups.mjs
 tools/capture-flow.mjs  une capture après des clics et une saisie (Edge installé) :
                         node tools/capture-flow.mjs <url> <out.png> --size 390x844 --click "Sauver Doudou" --wait 1000
+                        --reload recharge la page en gardant le stockage (la reprise) : ... --click "Valider" --reload
+tools/hash-answer.mjs   l'empreinte d'une réponse, à mettre dans src/content/steps.ts : node tools/hash-answer.mjs step1 "réponse"
 ```
 
 Commandes (Node 24) :

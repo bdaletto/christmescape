@@ -1,7 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
 import { t } from '../content/texts.ts'
 import { Home } from './Home.tsx'
+
+afterEach(cleanup)
+
+test('Home in resume shows the garland, the resume text and "Reprendre la mission"', () => {
+  const onStart = vi.fn()
+  const { container } = render(<Home onStart={onStart} resume={{ done: 1, total: 5 }} />)
+  expect(container.querySelectorAll('.garland .on')).toHaveLength(1)
+  expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
+  expect(container.querySelector('.glass p')?.textContent).toBe(t('ui.resume'))
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(onStart).toHaveBeenCalledOnce()
+})
 
 test('Home shows the title, the intro and the start button, which calls onStart', () => {
   const onStart = vi.fn()

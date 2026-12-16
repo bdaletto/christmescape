@@ -1,0 +1,34 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { clear, load, save } from './progress.ts'
+
+const KEY = 'christmescape.progress'
+const EMPTY = { v: 1, done: 0, hints: {} }
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  localStorage.clear()
+})
+
+test('save then load gives the progress back, clear empties it', () => {
+  save({ v: 1, done: 2, hints: { step3: 1 } })
+  expect(load()).toEqual({ v: 1, done: 2, hints: { step3: 1 } })
+  clear()
+  expect(load()).toEqual(EMPTY)
+})
+
+test('a missing or invalid progress loads as empty', () => {
+  expect(load()).toEqual(EMPTY)
+  for (const raw of ['not json', '{"v":2,"done":1,"hints":{}}', '{"v":1,"done":6,"hints":{}}', '{"v":1,"done":-1}', '{"v":1,"done":1.5}', 'null']) {
+    localStorage.setItem(KEY, raw)
+    expect(load()).toEqual(EMPTY)
+  }
+})
+
+test('a storage that throws: load gives empty, save and clear do not throw', () => {
+  for (const method of ['getItem', 'setItem', 'removeItem'] as const) {
+    vi.spyOn(Storage.prototype, method).mockImplementation(() => { throw new DOMException('denied', 'SecurityError') })
+  }
+  expect(load()).toEqual(EMPTY)
+  expect(() => save({ v: 1, done: 1, hints: {} })).not.toThrow()
+  expect(() => clear()).not.toThrow()
+})
