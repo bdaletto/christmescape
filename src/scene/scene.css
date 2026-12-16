@@ -69,89 +69,26 @@
   pointer-events: none;
 }
 
-.scene .layer {
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  will-change: transform;
-}
-
-/* Twinkling stars and sparkles. */
-.scene .star {
-  fill: var(--decor-star);
-  animation: twinkle var(--d, 3s) ease-in-out var(--t, 0s) infinite;
-}
-
+/* The layers are moved by the scene's loop (parallax); what twinkles, flickers or smokes is drawn on the canvases (effects.ts). */
 .scene .star.still {
-  animation: none;
+  fill: var(--decor-star);
   opacity: 0.7;
 }
 
-.scene .sparkle {
-  fill: var(--decor-gold-light);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sparkle var(--d, 4s) ease-in-out var(--t, 0s) infinite;
+/* Each depth of the decor: one still SVG in a div that the parallax moves by transform (composited, no repaint). */
+.scene .depth {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
 }
 
-@keyframes twinkle {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
+/* A shifted depth still shows the world past its edges, as the single SVG did. */
+.scene .depth svg {
+  overflow: visible;
 }
 
-@keyframes sparkle {
-  0%, 100% { opacity: 0.4; transform: scale(0.7) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
-}
-
-/* Fairy lights. */
-.scene .bulb {
-  animation: bulb var(--d, 2.4s) ease-in-out var(--t, 0s) infinite;
-}
-
-@keyframes bulb {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-/* Fire, glow and smoke. */
-.scene .flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: flame var(--d, 0.9s) ease-in-out var(--t, 0s) infinite alternate;
-}
-
-@keyframes flame {
-  0% { transform: scaleY(0.88) skewX(-4deg); }
-  50% { transform: scaleY(1.08) skewX(3deg); }
-  100% { transform: scaleY(0.95) skewX(-2deg); }
-}
-
-.scene .glow {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: glow 2.2s ease-in-out infinite;
-}
-
-@keyframes glow {
-  0%, 100% { opacity: 0.75; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.06); }
-}
-
-.scene .puff {
-  fill: var(--decor-soot);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: puff var(--d, 6s) ease-out var(--t, 0s) infinite;
-  opacity: 0;
-}
-
-@keyframes puff {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  15% { opacity: 0.55; }
-  100% { opacity: 0; transform: translate(var(--x, 30px), -170px) scale(1.8); }
-}
-
-/* Doudou's boots swing, the cat blinks and swings its tail. */
-.scene .boots {
+/* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
+.scene .sprite .boots {
   transform-box: fill-box;
   transform-origin: 50% 0;
   animation: swing 2.6s ease-in-out infinite;
@@ -167,7 +104,7 @@
   50% { transform: rotate(6deg); }
 }
 
-.scene .eye {
+.scene .sprite .eye {
   transform-box: fill-box;
   transform-origin: center;
   animation: blink 5s infinite;
@@ -178,7 +115,7 @@
   95% { transform: scaleY(0.1); }
 }
 
-.scene .tail {
+.scene .sprite .tail {
   transform-box: fill-box;
   transform-origin: 0 100%;
   animation: tail 3.4s ease-in-out infinite;
@@ -189,31 +126,12 @@
   50% { transform: rotate(-12deg); }
 }
 
-.scene .shooting {
-  stroke: var(--decor-star);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  opacity: 0;
-  animation: shoot 1.4s ease-out forwards;
-}
-
-@keyframes shoot {
-  0% { opacity: 0; stroke-dashoffset: 220; }
-  20% { opacity: 1; }
-  100% { opacity: 0; stroke-dashoffset: -220; }
-}
-
 /* The slot where the AI image of Doudou will go. */
 .scene .doudou-slot rect.frame {
   fill: none;
   stroke: var(--decor-gold-light);
   stroke-width: 3;
   stroke-dasharray: 12 9;
-  animation: march 1.6s linear infinite;
-}
-
-@keyframes march {
-  to { stroke-dashoffset: -21; }
 }
 
 .scene .doudou-slot .chip {

@@ -14,6 +14,9 @@ tools/capture-flow.mjs  une capture après des clics et une saisie (Edge install
                         node tools/capture-flow.mjs <url> <out.png> --size 390x844 --click "Sauver Doudou" --wait 1000
                         --reload recharge la page en gardant le stockage (la reprise) : ... --click "Valider" --reload
 tools/hash-answer.mjs   l'empreinte d'une réponse, à mettre dans src/content/steps.ts : node tools/hash-answer.mjs step1 "réponse"
+tools/measure-fps.mjs   les images/s au CPU ralenti 4× (Edge installé), pour comparer un avant et un après :
+                        node tools/measure-fps.mjs <url> 390x844 10 --click "Sauver Doudou"
+                        (--pointer : la souris tourne pendant la mesure, pour la parallaxe)
 ```
 
 Commandes (Node 24) :

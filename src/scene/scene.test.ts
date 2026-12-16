@@ -1,4 +1,7 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
+import { project } from './effects.ts'
 import { mountScene } from './scene.ts'
 
 afterEach(() => {
@@ -6,7 +9,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-test('destroy stops the camera glide, the snow and the shooting star', () => {
+test('destroy stops the camera glide, the effects loop and the shooting star', () => {
   // requestAnimationFrame and performance listed so the snow, the glide and the shooting star all run on fake time
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] })
   const host = document.createElement('div')
@@ -34,17 +37,17 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(1)
-  expect(host.querySelectorAll('canvas')).toHaveLength(1)
-  const firstSvg = host.querySelector('svg')!.outerHTML
+  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(5) // effects at 0.08, 0.18, 0.5, 0.75, 1.1
+  const firstSvg = host.innerHTML
   first.destroy()
   expect(host.childElementCount).toBe(0)
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(1)
-  expect(host.querySelectorAll('canvas')).toHaveLength(1)
-  expect(host.querySelector('svg')!.outerHTML).toBe(firstSvg)
+  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(5) // effects at 0.08, 0.18, 0.5, 0.75, 1.1
+  expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
   expect(host.querySelectorAll('svg, canvas')).toHaveLength(0)
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
@@ -83,5 +86,73 @@ test('boots and Doudou slot follow their setters', () => {
   expect(host.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
   scene.setBoots(true)
   expect(host.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false)
+  scene.destroy()
+})
+
+test('nothing animated is left in the SVG: the moving lights are canvas effects', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
+  expect(host.querySelectorAll('svg .star:not(.still), svg .sparkle, svg .bulb, svg .glow, svg .flame, svg .puff, svg .shooting')).toHaveLength(0)
+  expect(host.querySelectorAll('svg .star.still').length).toBeGreaterThan(100)
+  scene.destroy()
+})
+
+test('effects land where the viewBox puts the world', () => {
+  // a 800 x 450 canvas framed on the whole 1600 x 900 world: half scale, no offset
+  expect(project([0, 0, 1600, 900], 800, 450)).toEqual({ s: 0.5, ox: 0, oy: 0 })
+  // the camera moved right and down by 100: the world shifts left and up by 50 px
+  expect(project([100, 100, 1600, 900], 800, 450)).toEqual({ s: 0.5, ox: -50, oy: -50 })
+  // a taller canvas: slice keeps the height, centres the width
+  const { s, ox } = project([0, 0, 1600, 900], 400, 450)
+  expect(s).toBe(0.5)
+  expect(ox).toBe(-200)
+})
+
+test('the decor is never animated: only sprites keep a CSS animation, and each depth has its own SVG', () => {
+
+  const css = readFileSync('src/scene/scene.css', 'utf8') // vitest runs from the repo's root
+  const animated = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, , body]) => /animation\s*:/.test(body) && !/animation\s*:\s*none/.test(body))
+    .map(([, selector]) => selector.trim())
+  expect(animated.length).toBeGreaterThan(0)
+  for (const selector of animated) expect(selector).toMatch(/\.sprite /)
+
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
+  const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
+  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.75', '0.5', '1.1']) // Doudou's slot just under the foreground
+  for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
+  expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
+  expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
+  scene.destroy()
+})
+
+test('Doudou slot covers the house effects, and the foreground ones cover it, as in one SVG', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
+  const kids = [...host.children]
+  const slot = kids.indexOf(host.querySelector('.doudou-slot')!.closest('.depth')!)
+  const after = (depth: string) => kids.indexOf(host.querySelector(`.depth[data-depth="${depth}"]`)!) + 1
+  expect(kids[after('0.5')].tagName).toBe('CANVAS') // the house effects, under the slot
+  expect(after('0.5')).toBeLessThan(slot)
+  expect(kids[after('1.1')].tagName).toBe('CANVAS') // the foreground effects and the snow, over it
+  expect(after('1.1')).toBeGreaterThan(slot)
+  scene.destroy()
+})
+
+test('a camera change moves the depths by the new scale, without waiting for the pointer', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] })
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1440)
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(900)
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home' })
+  window.dispatchEvent(new MouseEvent('pointermove', { clientX: 0, clientY: 0 }))
+  vi.advanceTimersByTime(3000) // the parallax settles
+  const front = host.querySelector<HTMLElement>('.depth[data-depth="1.1"]')!
+  const before = front.style.transform
+  expect(before).not.toBe('translate(0.0px, 0.0px)')
+  scene.setCamera('final')
+  vi.advanceTimersByTime(1000)
+  expect(front.style.transform).not.toBe(before)
   scene.destroy()
 })
