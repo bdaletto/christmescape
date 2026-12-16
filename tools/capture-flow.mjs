@@ -1,13 +1,14 @@
 // Capture a game state reached by clicks and typing, with the installed Microsoft Edge (no browser download).
 // Usage: node tools/capture-flow.mjs <url> <out.png> [--size WxH] [--click "<text>"]... [--type "<text>"]...
-//          [--wait <ms>] [--reduced-motion]
-// --click and --type run in the order of the command line; --wait applies before the screenshot.
+//          [--reload]... [--wait <ms>] [--reduced-motion]
+// --click, --type and --reload run in the order of the command line; --wait applies before the screenshot,
+// and before each --reload (to let the page save), which reloads the page in the same browser context (storage kept).
 // Exit 1 when a --click finds nothing named exactly that way, or a --type finds no field.
 import { chromium } from 'playwright-core';
 
 const [url, out, ...rest] = process.argv.slice(2);
 if (!url || !out) {
-  console.error('usage: node tools/capture-flow.mjs <url> <out.png> [--size WxH] [--click "<text>"]... [--type "<text>"]... [--wait <ms>] [--reduced-motion]');
+  console.error('usage: node tools/capture-flow.mjs <url> <out.png> [--size WxH] [--click "<text>"]... [--type "<text>"]... [--reload]... [--wait <ms>] [--reduced-motion]');
   process.exit(1);
 }
 let width = 1440, height = 900, wait = 500, reducedMotion = 'no-preference';
@@ -18,6 +19,7 @@ for (let i = 0; i < rest.length; i++) {
   else if (arg === '--wait') wait = Number(rest[++i]);
   else if (arg === '--reduced-motion') reducedMotion = 'reduce';
   else if (arg === '--click' || arg === '--type') steps.push([arg, rest[++i]]);
+  else if (arg === '--reload') steps.push([arg]);
   else { console.error(`capture-flow: unknown argument ${arg}`); process.exit(1); }
 }
 
@@ -27,7 +29,11 @@ try {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   for (const [kind, text] of steps) {
-    if (kind === '--click') {
+    if (kind === '--reload') {
+      await page.waitForTimeout(wait);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+    } else if (kind === '--click') {
       // exact: the whole name, case included ("coincé" must not click the title)
       let target = page.getByRole('button', { name: text, exact: true });
       if (!(await target.count())) target = page.getByRole('link', { name: text, exact: true });
