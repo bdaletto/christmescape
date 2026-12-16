@@ -4,40 +4,43 @@
 
 
 C'est le soir de Noël.
-Dans le salon, un grand bruit sourd, un nuage de suie… et deux bottes rouges qui pendent du conduit de la cheminée.
-Le Père Noël Doudou est coincé : il a mangé beaucoup trop de raclette avant sa tournée, et son ventre ne passe plus.
-Il a un cadeau pour Pipoune, mais il ne peut pas le lui donner tant qu'il est coincé là-haut.
-Énigme après énigme, Pipoune, aidée de Mimoune, la chatte noire, le libère morceau par morceau, jusqu'à ce qu'il atterrisse dans l'âtre et lui offre enfin son cadeau.
+Pipoune rentre au chalet : un grand « boum », un nuage de suie… et deux bottes rouges qui pendent de la cheminée du salon.
+Le Père Noël Doudou est coincé, et il jure que c'est la faute de la raclette.
+Mais sur la table du salon, une note signée **The Devil** dit le contraire : il a piégé la cheminée de cinq mécanismes.
+Pièce après pièce, Pipoune, aidée de Mimoune, la chatte noire, déjoue ses quatre casse-têtes, et chaque mécanisme vaincu libère un morceau de Doudou.
+Puis The Devil en personne vient s'asseoir en face d'elle pour le dernier défi : s'il perd, Doudou atterrit dans l'âtre et offre enfin son cadeau.
 
 ## Personnages
 
 
-- **Père Noël Doudou** : Benjamin en Père Noël. Gourmand, un peu de mauvaise foi (« c'était une *petite* raclette »), plein de bonne volonté, et très attaché à son cadeau. Il parle à Pipoune depuis le conduit, d'abord étouffé, puis de plus en plus clairement.
+- **Père Noël Doudou** : Benjamin en Père Noël. Gourmand, un peu de mauvaise foi (« c'était une *petite* raclette »), plein de bonne volonté, et très attaché à son cadeau. Il parle à Pipoune depuis le conduit, d'abord étouffé, puis de plus en plus clairement. Il reste persuadé que c'est la raclette qui le coince.
 - **Pipoune** : la joueuse. Futée, patiente avec Doudou (la plupart du temps), seule capable de le sortir de là. Les textes la tutoient.
 - **Mimoune** : la chatte noire de la maison. Elle se faufile partout, même dans le conduit, et c'est elle qui donne les indices à Pipoune. Elle n'est pas très impressionnée par Doudou.
+- **The Devil** : le grand méchant. Un homme en costume sombre, au masque élégant qui ne laisse voir que son sourire. Théâtral et sûr de lui, il vouvoie Pipoune, et c'est un très mauvais perdant. Il a piégé la cheminée, laissé une note sur la table du salon, et attend Pipoune pour le dernier défi. Pour ses images, son masque doit ressembler à celui du narrateur de « The Devil's Plan » (« À l'épreuve du diable », l'émission Netflix) : redessiné, jamais copié d'une image de l'émission.
 
 ## Univers et ton
 
 
-- **Décor** : un salon douillet la nuit de Noël ; la cheminée au centre, le sapin à côté, la neige derrière la fenêtre.
-- **Ambiance** : chaleureuse et drôle, comme une soirée à deux ; on rit de Doudou, jamais méchamment.
-- **Humour** : la raclette (le fromage, les pommes de terre, « juste une dernière tranche »), la suie, le ventre qui ne passe pas, la mauvaise foi de Doudou.
+- **Décor** : un chalet sous la neige, la nuit de Noël. On le voit d'abord de loin, puis on s'approche et on entre ; chaque énigme se joue dans une pièce différente (le grenier, la cuisine, le cellier, la cave), et tout finit au salon, devant la cheminée et le sapin, autour de la table basse.
+- **Ambiance** : chaleureuse et drôle, comme une soirée à deux ; on rit de Doudou, jamais méchamment ; The Devil est un méchant de théâtre, plus vaniteux qu'inquiétant.
+- **Humour** : la raclette (le fromage, les pommes de terre, « juste une dernière tranche »), la suie, le ventre qui ne passe pas, la mauvaise foi de Doudou, la vanité de The Devil.
 - **On évite** : la peur, le chrono qui stresse, l'échec (on ne peut pas perdre, on peut seulement prendre son temps et demander un indice).
 
 ## Déroulé
 
 
-Chaque énigme réussie libère une partie de Doudou ; la progression du jeu montre Doudou qui sort petit à petit de la cheminée.
+Chaque mécanisme vaincu libère une partie de Doudou ; la progression du jeu montre Doudou qui sort petit à petit de la cheminée.
+Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 
-| Étape | Décor | Ce qui se passe | Énigme | Ce que la réussite débloque |
+| Étape | Endroit | Ce qui se passe | Énigme | Ce que la réussite débloque |
 | :--- | :--- | :--- | :--- | :--- |
-| intro | le salon, la cheminée, deux bottes qui pendent | un bruit sourd, de la suie, Doudou appelle à l'aide d'une voix étouffée | — | le début de la mission |
-| step1 | le conduit bouché de suie | Pipoune doit déboucher le conduit pour entendre ce que dit Doudou | E1 (à venir) | la voix de Doudou : il explique enfin ce qui s'est passé |
-| step2 | le bras droit coincé contre la paroi | Doudou ne peut plus bouger le bras droit | E2 (à venir) | le bras droit |
-| step3 | le bras gauche, avec le sac de cadeaux | le bras gauche tient le sac de cadeaux et refuse de le lâcher | E3 (à venir) | le bras gauche, et le sac en sécurité |
-| step4 | le ventre plein de raclette | le ventre bloque tout le reste | E4 (à venir) | le ventre passe : Doudou descend d'un grand cran |
-| step5 (facultative) | les bottes, coincées au dernier virage | un dernier blocage avant l'âtre | E5 (à venir) | les bottes : Doudou tombe dans l'âtre |
-| final | l'âtre, Doudou couvert de suie mais libre | Doudou se relève et offre son cadeau à Pipoune | — | le cadeau |
+| intro | le chalet de loin, puis la porte, puis le salon | un « boum », de la suie, deux bottes qui pendent ; Doudou appelle d'une voix étouffée ; une note de The Devil sur la table | — | le début de la mission |
+| step1 | le grenier | un petit train sur un pont de bois ; son cadran de vitesse verrouille le clapet qui bouche le conduit | E1 : le pont et le train (vitesse à trouver) | la voix de Doudou : il explique enfin ce qui s'est passé |
+| step2 | la cuisine | deux balances à l'écran cassé pèsent le sucre des sablés ; un cadenas attend le poids exact | E2 : les balances inexactes (poids à trouver) | le bras droit |
+| step3 | le cellier | huit meules de raclette, dont une creuse qui cache la clé ; une balance à plateaux, deux pesées | E3 : le poids plume (la meule à trouver) | le bras gauche, et le sac en sécurité |
+| step4 | la cave | le plan des tuyaux de la cheminée ; trois vannes à relier, une liaison passe par le toit | E4 : le dédale (la liaison à trouver) | le ventre passe : Doudou descend d'un grand cran |
+| step5 | le salon, à la table basse | The Devil s'assoit en face de Pipoune et la défie | duel au Go bloqueur, mode difficile | The Devil s'enfuit en courant ; les bottes se libèrent et Doudou tombe dans l'âtre |
+| final | le salon, l'âtre, Doudou couvert de suie mais libre | Doudou se relève et offre son cadeau à Pipoune | — | le cadeau |
 
 ## Textes
 
@@ -47,22 +50,35 @@ Chaque énigme réussie libère une partie de Doudou ; la progression du jeu mon
 | id | texte |
 | :--- | :--- |
 | `intro.title` | Doudou est coincé ! |
-| `intro.text` | Un grand « boum », un nuage de suie… Deux bottes rouges pendent du conduit de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Le Père Noël Doudou a un cadeau pour toi, mais il faut d'abord le sortir de là. Mimoune, assise devant l'âtre, a l'air de savoir des choses. |
-| `step1.title` | Une voix dans la suie |
-| `step1.intro` | Le conduit est plein de suie et on ne comprend rien à ce que raconte Doudou. Débouche-le pour l'entendre. |
+| `intro.text` | Un grand « boum » résonne dans le chalet. Dans le salon, un nuage de suie… et deux bottes rouges qui pendent de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Sur la table, une enveloppe noire t'attend. |
+| `intro.note` | Bonsoir, Pipoune. Votre Père Noël ne descendra pas : j'ai piégé votre cheminée de cinq mécanismes. Résolvez mes quatre casse-têtes… si vous le pouvez. Pour le cinquième, c'est moi qu'il faudra battre. — The Devil |
+| `step1.title` | Le train du grenier |
+| `step1.intro` | Au grenier, un petit train tourne sur un pont de bois. Son cadran de vitesse verrouille le clapet qui bouche le conduit. Donne-lui la bonne vitesse pour l'ouvrir. |
 | `step1.success` | « Ah, je t'entends ! Bon. J'ai peut-être pris une petite raclette avant de partir. Trois. Quatre, avec la dernière tranche. » |
-| `step2.title` | Le bras droit |
-| `step2.intro` | Doudou a le bras droit coincé contre la paroi. Il gigote, en vain. |
+| `step2.title` | Les balances de la cuisine |
+| `step2.intro` | Dans la cuisine, deux balances pèsent le sucre des sablés, mais leur écran est cassé. Le cadenas du deuxième mécanisme attend le poids exact du sucre. |
 | `step2.success` | « Mon bras droit est libre ! Je peux enfin me gratter le nez. » |
-| `step3.title` | Le bras gauche |
-| `step3.intro` | Son bras gauche serre le sac de cadeaux et refuse de le lâcher. Aide-le à le dégager sans rien faire tomber. |
+| `step3.title` | Les meules du cellier |
+| `step3.intro` | Huit meules de raclette, toutes pareilles. L'une est creuse : elle cache la clé du troisième mécanisme. Tu n'as droit qu'à deux pesées. |
 | `step3.success` | « Le sac est sauvé, et mon bras aussi ! Il ne reste plus que… le ventre. » |
-| `step4.title` | Le ventre à raclette |
-| `step4.intro` | Le ventre de Doudou bloque tout : la raclette ne passe pas. Il faut l'aider à digérer. |
-| `step4.success` | « Ça passe ! Je glisse ! Je descends ! » |
-| `step5.title` | Les bottes |
-| `step5.intro` | Doudou est presque sorti, mais ses bottes se sont prises dans le dernier virage du conduit. Un dernier effort ! |
+| `step4.title` | Les tuyaux de la cave |
+| `step4.intro` | Dans la cave, le plan des tuyaux de la cheminée. Trois vannes à relier, sans jamais repasser par le même tuyau. L'une des liaisons devra passer par le toit : laquelle ? |
+| `step4.success` | « Je glisse… je glisse… Aïe ! Mes bottes sont coincées : il reste un dernier verrou ! » |
+| `step5.title` | The Devil |
+| `step5.intro` | Quand tu reviens au salon, un homme masqué est assis à la table basse. « Bravo, Pipoune. Quatre verrous sur cinq… Le dernier, c'est moi. Une partie de Go bloqueur. Gagnez, et votre Père Noël est libre. » |
+| `devil.defeat` | « C'est impossible!!! Personne ne devrait pouvoir me battre! Je reviendrai un jour, vous verrez! » |
 | `step5.success` | « Plus rien ne me retient ! Attention, j'arriiive ! » |
+
+### Répliques de Pipoune
+
+| id | texte |
+| :--- | :--- |
+| `step1.pipoune` | « Ce n'est pas la raclette, Doudou : c'est un piège. Enfin… pas *seulement* la raclette. » |
+| `step2.pipoune` | « Gratte doucement, tu fais tomber de la suie sur le sapin. » |
+| `step3.pipoune` | « Il a caché la clé dans une raclette. Ce méchant te connaît bien. » |
+| `step4.pipoune` | « T'inquiète pas, Doudou, je sais comment te libérer ! À nous deux, « The Devil » ! » |
+| `step5.pipoune` | « Atterris sur le tapis, pas sur le chat ! » |
+| `final.pipoune` | « Tu sens la suie et le fromage… mais je t'aime. Joyeux Noël ! » |
 
 ### Interface
 
@@ -87,8 +103,30 @@ Chaque énigme réussie libère une partie de Doudou ; la progression du jeu mon
 | `final.text` | Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet pendant que Mimoune renifle sa barbe pleine de fromage : « Merci, Pipoune. Et merci Mimoune. Ça, c'est pour toi. Joyeux Noël ! » |
 | `final.image-alt` | Le cadeau de Pipoune |
 
+### Émotions des dialogues
+
+Les émotions sont celles des portraits de `docs/art-direction.md` ; `sur-de-lui` et `furieux` sont les deux portraits de The Devil, à dessiner avec ses images.
+
+| réplique | parle | émotion | en face | émotion en face |
+| :--- | :--- | :--- | :--- | :--- |
+| step1.success | doudou | penaud | pipoune | amusee |
+| step1.pipoune | pipoune | amusee | doudou | penaud |
+| step2.success | doudou | ravi | pipoune | amusee |
+| step2.pipoune | pipoune | exasperee | doudou | penaud |
+| step3.success | doudou | ravi | pipoune | amusee |
+| step3.pipoune | pipoune | amusee | doudou | mauvaise-foi |
+| step4.success | doudou | penaud | pipoune | pensive |
+| step4.pipoune | pipoune | pensive | doudou | penaud |
+| step5.intro | devil | sur-de-lui | pipoune | pensive |
+| devil.defeat | devil | furieux | pipoune | amusee |
+| step5.success | doudou | ravi | pipoune | amusee |
+| step5.pipoune | pipoune | amusee | doudou | ravi |
+| final.text | doudou | ravi | pipoune | emue |
+| final.pipoune | pipoune | emue | doudou | ravi |
+| hint | mimoune | malicieuse | pipoune | pensive |
+
 ## Hors scénario
 
-- Pas de chronomètre, pas de score, pas de défaite : on peut se tromper autant qu'on veut et demander des indices.
-- Les énigmes, leurs solutions et leurs indices ne sont pas ici : Benjamin les fournit dans des sessions dédiées.
+- Pas de chronomètre, pas de score, pas de défaite : on peut se tromper autant qu'on veut et demander des indices ; contre The Devil, une partie perdue se rejoue.
+- Les énoncés complets des énigmes, leurs solutions et les indices de Mimoune ne sont pas ici : la feature d'intégration des énigmes les écrit, à partir des énigmes choisies par Benjamin (réécrites dans l'histoire, jamais copiées telles quelles).
 - Le jeu ne se rejoue pas à plusieurs et ne garde aucune donnée en dehors de la progression du navigateur.
