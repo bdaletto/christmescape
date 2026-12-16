@@ -2,20 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { t } from '../content/texts.ts'
 import { normalize } from '../game/answer.ts'
 import { assetUrl } from '../game/assets.ts'
-import type { PuzzleProps, PuzzleType } from '../game/types.ts'
-
-/** A typed-answer puzzle: a prompt, an optional image (a file name in design/assets/). */
-export interface TextConfig {
-  prompt: string
-  image?: string
-}
-
-function parse(config: unknown): TextConfig {
-  const c = config as Partial<TextConfig> | null
-  if (typeof c?.prompt !== 'string' || !c.prompt) throw new Error('text puzzle: config needs a prompt')
-  if (c.image !== undefined && typeof c.image !== 'string') throw new Error('text puzzle: image must be a file name')
-  return { prompt: c.prompt, image: c.image }
-}
+import type { PuzzleProps } from '../game/types.ts'
+import type { TextConfig } from './textPuzzleType.ts'
 
 /** The prompt, the answer field and "Valider", as views 1 and 3 of design/mockups/puzzle.html. */
 export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
@@ -74,5 +62,3 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
     </>
   )
 }
-
-export const TextPuzzleType: PuzzleType<TextConfig> = { Component: TextPuzzle, parse }

@@ -382,6 +382,24 @@ h2 {
     width: 140px;
     height: 140px;
   }
+
+  /* The resume (« Reprise » of home.html): its longer label fits in the round button, and the
+     screen fits a 390 × 844 phone without scrolling (the mock-up overflowed both, game-engine-4 T7). */
+  .hero-resume {
+    margin-top: 49vh;
+    padding-bottom: var(--space-4);
+  }
+
+  .hero-resume .hero-actions {
+    margin-top: var(--space-4);
+  }
+
+  .hero-resume .btn-hero {
+    width: 128px;
+    height: 128px;
+    padding: var(--space-2);
+    font-size: calc(var(--font-size-title) * 0.65);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,7 +9,7 @@ export function Home({ onStart, resume }: { onStart(): void; resume?: { done: nu
   return (
     <>
       {resume && <Garland lit={resume.done} done={resume.done} total={resume.total} />}
-      <main className="hero">
+      <main className={resume ? 'hero hero-resume' : 'hero'}>
         <h1 className="game-title">{t('intro.title')}</h1>
         <div className="glass">
           <p>{t(resume ? 'ui.resume' : 'intro.text')}</p>

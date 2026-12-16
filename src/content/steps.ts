@@ -5,7 +5,8 @@ import { puzzleTypes } from '../puzzles/index.ts'
 // answerHashes: node tools/hash-answer.mjs step<n> "<answer>"
 const testStep = (n: number, answerHash: string): StepContent => ({
   id: `step${n}` as StepContent['id'],
-  puzzle: { type: 'text', config: { prompt: `Énigme de test ${n} : la réponse est « test ».` } },
+  // non-breaking spaces before ":" and inside « »: the prompt does not go through t() (game-engine-4 T7)
+  puzzle: { type: 'text', config: { prompt: `Énigme de test ${n} : la réponse est « test ».` } },
   answerHashes: [answerHash],
   hints: [1, 2, 3].map(h => `Indice de test ${h} de l'énigme ${n}.`),
 })
