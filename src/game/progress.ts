@@ -37,3 +37,12 @@ export function clear(): void {
     localStorage.removeItem(KEY)
   } catch { /* nothing to clear */ }
 }
+
+/** ?reset=1 in the address: the progress is cleared and the parameter dropped (to replay on a phone). */
+export function resetFromUrl(): void {
+  const url = new URL(location.href)
+  if (url.searchParams.get('reset') !== '1') return
+  clear()
+  url.searchParams.delete('reset')
+  history.replaceState(history.state, '', url)
+}
