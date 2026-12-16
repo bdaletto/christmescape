@@ -16,7 +16,7 @@ Puis The Devil en personne vient s'asseoir en face d'elle pour le dernier défi 
 - **Père Noël Doudou** : Benjamin en Père Noël. Gourmand, un peu de mauvaise foi (« c'était une *petite* raclette »), plein de bonne volonté, et très attaché à son cadeau. Il parle à Pipoune depuis le conduit, d'abord étouffé, puis de plus en plus clairement. Il reste persuadé que c'est la raclette qui le coince.
 - **Pipoune** : la joueuse. Futée, patiente avec Doudou (la plupart du temps), seule capable de le sortir de là. Les textes la tutoient.
 - **Mimoune** : la chatte noire de la maison. Elle se faufile partout, même dans le conduit, et c'est elle qui donne les indices à Pipoune. Elle n'est pas très impressionnée par Doudou.
-- **The Devil** : le grand méchant. Un homme en costume sombre, au masque élégant qui ne laisse voir que son sourire. Théâtral et sûr de lui, il vouvoie Pipoune, et c'est un très mauvais perdant. Il a piégé la cheminée, laissé une note sur la table du salon, et attend Pipoune pour le dernier défi.
+- **The Devil** : le grand méchant. Un homme en costume sombre, au masque élégant qui ne laisse voir que son sourire. Théâtral et sûr de lui, il vouvoie Pipoune, et c'est un très mauvais perdant. Il a piégé la cheminée, laissé une note sur la table du salon, et attend Pipoune pour le dernier défi. Pour ses images, son masque doit ressembler à celui du narrateur de « The Devil's Plan » (« À l'épreuve du diable », l'émission Netflix) : redessiné, jamais copié d'une image de l'émission.
 
 ## Univers et ton
 
