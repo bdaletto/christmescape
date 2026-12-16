@@ -38,15 +38,15 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
 
   const first = mountScene(host, { camera: 'home' })
   expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(2)
+  expect(host.querySelectorAll('canvas')).toHaveLength(5) // effects at 0.08, 0.18, 0.5, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
   expect(host.childElementCount).toBe(0)
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 7 depths, 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(2)
+  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(5) // effects at 0.08, 0.18, 0.5, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
   expect(host.querySelectorAll('svg, canvas')).toHaveLength(0)
@@ -124,5 +124,35 @@ test('the decor is never animated: only sprites keep a CSS animation, and each d
   for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
   expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
   expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
+  scene.destroy()
+})
+
+test('Doudou slot covers the house effects, and the foreground ones cover it, as in one SVG', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
+  const kids = [...host.children]
+  const slot = kids.indexOf(host.querySelector('.doudou-slot')!.closest('.depth')!)
+  const after = (depth: string) => kids.indexOf(host.querySelector(`.depth[data-depth="${depth}"]`)!) + 1
+  expect(kids[after('0.5')].tagName).toBe('CANVAS') // the house effects, under the slot
+  expect(after('0.5')).toBeLessThan(slot)
+  expect(kids[after('1.1')].tagName).toBe('CANVAS') // the foreground effects and the snow, over it
+  expect(after('1.1')).toBeGreaterThan(slot)
+  scene.destroy()
+})
+
+test('a camera change moves the depths by the new scale, without waiting for the pointer', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] })
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1440)
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(900)
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home' })
+  window.dispatchEvent(new MouseEvent('pointermove', { clientX: 0, clientY: 0 }))
+  vi.advanceTimersByTime(3000) // the parallax settles
+  const front = host.querySelector<HTMLElement>('.depth[data-depth="1.1"]')!
+  const before = front.style.transform
+  expect(before).not.toBe('translate(0.0px, 0.0px)')
+  scene.setCamera('final')
+  vi.advanceTimersByTime(1000)
+  expect(front.style.transform).not.toBe(before)
   scene.destroy()
 })

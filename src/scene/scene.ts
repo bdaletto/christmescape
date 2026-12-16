@@ -341,7 +341,8 @@ const svgEl = (tag: string, attrs: Record<string, string | number>) => {
 
 export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandle {
   seed = 7
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let reduced = motion.matches
   let destroyed = false
   let camera = options.camera
   const listeners: [string, EventListener][] = []
@@ -351,15 +352,14 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   }
   let loopFrame = 0, cameraFrame = 0, shootTimer: ReturnType<typeof setTimeout> | undefined
 
-  // back to front: the sky, its stars' canvas, one SVG per depth (each in a div moved by transform: composited,
-  // the decor is never repainted by the parallax), the front canvas (lights, fire, smoke, then snow)
+  // back to front: the sky, then one SVG per depth (each in a div moved by transform: composited, the decor is
+  // never repainted by the parallax), each followed by the canvas of its effects; the last canvas also draws the snow
   fx = []
-  host.innerHTML = `<svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky()}</svg><canvas></canvas>
+  host.innerHTML = `<svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky()}</svg>
     <svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       ${worldDefs()}${hills()}${house()}${yard()}${foreground()}
-    </svg><canvas></canvas>`
+    </svg>`
   const [svg, worldSvg] = [...host.querySelectorAll('svg')]
-  const [skyCanvas, canvas] = [...host.querySelectorAll('canvas')]
   svg.append(worldSvg.querySelector('defs')!) // the sky's SVG keeps every def; the layers refer to them by id
   /** Puts `g` (a .layer) in its own SVG, in a div of its depth, before `before`. */
   const wrap = (g: Element, before: Node) => {
@@ -372,7 +372,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     host.insertBefore(div, before)
     return div
   }
-  wrap(svg.querySelector('.layer')!, skyCanvas)
+  wrap(svg.querySelector('.layer')!, worldSvg)
   for (const g of [...worldSvg.querySelectorAll(':scope > .layer')]) wrap(g, worldSvg)
   worldSvg.remove()
   // what still moves in CSS (boots, cat) gets its own small SVG over the house: only that one is repainted
@@ -383,9 +383,14 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     sprite.append(houseDiv.querySelector(piece)!)
     houseDiv.append(sprite)
   }
+  // a canvas right after each depth that has effects, so nearer depths (and Doudou's slot) cover them as in one SVG
   const effects = fx
-  const skyFx = effects.filter(e => e.depth === 0.08), frontFx = effects.filter(e => e.depth !== 0.08)
-  const shots: Effect[] = []
+  const planes = [...new Set(effects.map(e => e.depth))].map(d => {
+    const c = document.createElement('canvas')
+    host.querySelector(`.depth[data-depth="${d}"]`)!.after(c)
+    return { depth: d, canvas: c, ctx: c.getContext('2d'), list: effects.filter(e => e.depth === d) }
+  })
+  const shots: Effect[] = [] // shooting stars, on the sky's plane
   let layers = [...host.querySelectorAll<HTMLElement>('.depth')]
 
   let W = 0, H = 0, box = [0, 0, 1600, 900]
@@ -435,17 +440,20 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   const setBoots = (show: boolean) => host.querySelector('.boots')?.classList.toggle('is-hidden', !show)
   setBoots(options.boots ?? true)
 
-  /* Canvases: the sky's (stars, sparkles, shooting stars) and the front one (lights, fire, smoke, then snow).
+  /* Canvases: one per depth with effects; the last one draws the snow on top of everything.
      No 2D context, nothing drawn. With reduced motion, one still frame, redrawn when the camera or the size changes. */
-  const skyCtx = skyCanvas.getContext('2d'), ctx = canvas.getContext('2d')
+  const snowCtx = planes.at(-1)?.ctx
   type Flake = { x: number; y: number; z: number; r: number; v: number; sway: number; a: number }
   let flakes: Flake[] = [], dpr = 1, colours = new Map<string, string>()
-  const resize = () => {
+  /** Every resize: the bitmaps follow the canvases' css size (a phone's address bar included). */
+  const size = () => {
     dpr = Math.min(devicePixelRatio || 1, 2)
-    // read once, not every frame
-    colours = readColours(canvas, effects, ['snow', 'star'])
-    W = canvas.clientWidth; H = canvas.clientHeight
-    for (const c of [skyCanvas, canvas]) { c.width = W * dpr; c.height = H * dpr }
+    colours = readColours(host, effects, ['snow', 'star'])
+    const c = planes[0]?.canvas
+    W = c?.clientWidth ?? 0; H = c?.clientHeight ?? 0
+    for (const p of planes) { p.canvas.width = W * dpr; p.canvas.height = H * dpr }
+  }
+  const makeFlakes = () => {
     const n = Math.round((W * H) / 5200)
     flakes = Array.from({ length: n }, () => {
       const z = Math.random()
@@ -453,23 +461,21 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     })
   }
   const draw = (now?: number) => {
-    if (skyCtx) {
-      skyCtx.setTransform(1, 0, 0, 1, 0, 0)
-      skyCtx.clearRect(0, 0, W * dpr, H * dpr)
-      drawEffects(skyCtx, shots.length ? [...skyFx, ...shots] : skyFx, colours, box, W, H, dpr, offset, now)
+    for (const p of planes) {
+      if (!p.ctx) continue
+      p.ctx.setTransform(1, 0, 0, 1, 0, 0)
+      p.ctx.clearRect(0, 0, W * dpr, H * dpr)
+      drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...p.list, ...shots] : p.list, colours, box, W, H, dpr, offset, now)
     }
-    if (ctx) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.clearRect(0, 0, W * dpr, H * dpr)
-      drawEffects(ctx, frontFx, colours, box, W, H, dpr, offset, now)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (snowCtx) {
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const snow = colours.get('snow') ?? 'transparent'
-      ctx.fillStyle = snow
+      snowCtx.fillStyle = snow
       for (const p of flakes) {
-        ctx.globalAlpha = p.a
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill()
+        snowCtx.globalAlpha = p.a
+        snowCtx.beginPath(); snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); snowCtx.fill()
       }
-      ctx.globalAlpha = 1
+      snowCtx.globalAlpha = 1
     }
   }
 
@@ -477,10 +483,9 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   const frameTo = (b: number[]) => {
     box = b
     for (const s of host.querySelectorAll('svg')) setViewBox(s, b)
+    for (const l of layers) place(l) // the parallax in px depends on the camera's scale
     if (reduced) draw() // no loop to follow the camera
   }
-  frameTo(viewBoxFor(svg, camera))
-  listen('resize', () => { cancelAnimationFrame(cameraFrame); frameTo(viewBoxFor(svg, camera)) })
   const setCamera = (next: CameraName) => {
     camera = next
     cancelAnimationFrame(cameraFrame)
@@ -496,49 +501,69 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     cameraFrame = requestAnimationFrame(step)
   }
 
-  resize()
+  size()
+  makeFlakes()
+  frameTo(viewBoxFor(svg, camera))
   let lastW = innerWidth, lastH = innerHeight
   listen('resize', () => {
+    cancelAnimationFrame(cameraFrame)
+    size()
     // a phone's address bar showing or hiding changes only the height a little: keep the flakes
-    if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return
-    lastW = innerWidth; lastH = innerHeight
-    resize()
-    if (reduced) draw()
+    if (innerWidth !== lastW || Math.abs(innerHeight - lastH) >= 120) { lastW = innerWidth; lastH = innerHeight; makeFlakes() }
+    frameTo(viewBoxFor(svg, camera)) // draws when reduced
   })
 
-  if (reduced) draw()
-  else {
-    listen('pointermove', e => {
-      if (innerWidth < 768) return
-      target = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]
-    })
-    let last = performance.now()
-    const loop = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05); last = now
-      // the layers ease toward the pointer, as the 0.6 s transition did; moved only when the shift changes
-      const k = 1 - Math.exp(-dt / 0.15)
-      shift = shift.map((v, i) => v + (target[i] - v) * k)
-      if (Math.abs(shift[0] - shown[0]) > 0.001 || Math.abs(shift[1] - shown[1]) > 0.001) {
-        shown = shift
-        for (const l of layers) place(l)
-      }
-      for (const p of flakes) {
-        p.y += p.v * dt; p.sway += dt * (0.6 + p.z); p.x += Math.sin(p.sway) * (8 + p.z * 14) * dt
-        if (p.y > H + 6) { p.y = -6; p.x = rnd(0, W) }
-        if (p.x > W + 6) p.x = -6; else if (p.x < -6) p.x = W + 6
-      }
-      while (shots.length && now - shots[0].t > shots[0].d * 1000) shots.shift()
-      draw(now)
-      loopFrame = requestAnimationFrame(loop)
+  listen('pointermove', e => {
+    if (reduced || innerWidth < 768) return
+    target = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]
+  })
+  let last = 0
+  const loop = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now
+    // the layers ease toward the pointer, as the 0.6 s transition did; moved only when the shift changes
+    const k = 1 - Math.exp(-dt / 0.15)
+    shift = shift.map((v, i) => v + (target[i] - v) * k)
+    if (Math.abs(shift[0] - shown[0]) > 0.001 || Math.abs(shift[1] - shown[1]) > 0.001) {
+      shown = shift
+      for (const l of layers) place(l)
     }
+    for (const p of flakes) {
+      p.y += p.v * dt; p.sway += dt * (0.6 + p.z); p.x += Math.sin(p.sway) * (8 + p.z * 14) * dt
+      if (p.y > H + 6) { p.y = -6; p.x = rnd(0, W) }
+      if (p.x > W + 6) p.x = -6; else if (p.x < -6) p.x = W + 6
+    }
+    while (shots.length && now - shots[0].t > shots[0].d * 1000) shots.shift()
+    draw(now)
     loopFrame = requestAnimationFrame(loop)
-    // a shooting star now and then
-    const shoot = () => {
-      shots.push({ kind: 'shooting', x: rnd(-200, 1700), y: rnd(-300, 150), depth: 0.08, colour: 'star', t: performance.now(), d: 1.4 })
-      shootTimer = setTimeout(shoot, rnd(5000, 9000))
-    }
+  }
+  // a shooting star now and then
+  const shoot = () => {
+    shots.push({ kind: 'shooting', x: rnd(-200, 1700), y: rnd(-300, 150), depth: 0.08, colour: 'star', t: performance.now(), d: 1.4 })
+    shootTimer = setTimeout(shoot, rnd(5000, 9000))
+  }
+  const play = () => {
+    last = performance.now()
+    loopFrame = requestAnimationFrame(loop)
     shootTimer = setTimeout(shoot, 2500)
   }
+  const still = () => {
+    cancelAnimationFrame(loopFrame)
+    clearTimeout(shootTimer)
+    shots.length = 0
+    target = [0, 0]; shift = [0, 0]; shown = [0, 0]
+    for (const l of layers) place(l)
+    draw()
+  }
+  if (reduced) draw()
+  else play()
+  // the setting can change while the page is open
+  const onMotion = () => {
+    if (motion.matches === reduced) return
+    reduced = motion.matches
+    if (reduced) still()
+    else play()
+  }
+  motion.addEventListener?.('change', onMotion)
 
   return {
     setCamera,
@@ -548,6 +573,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
       destroyed = true
       for (const [type, fn] of listeners) removeEventListener(type, fn)
       listeners.length = 0
+      motion.removeEventListener?.('change', onMotion)
       cancelAnimationFrame(loopFrame)
       cancelAnimationFrame(cameraFrame)
       clearTimeout(shootTimer)
