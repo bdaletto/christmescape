@@ -75,8 +75,20 @@
   opacity: 0.7;
 }
 
-/* Doudou's boots swing, the cat blinks and swings its tail. */
-.scene .boots {
+/* Each depth of the decor: one still SVG in a div that the parallax moves by transform (composited, no repaint). */
+.scene .depth {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* A shifted depth still shows the world past its edges, as the single SVG did. */
+.scene .depth svg {
+  overflow: visible;
+}
+
+/* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
+.scene .sprite .boots {
   transform-box: fill-box;
   transform-origin: 50% 0;
   animation: swing 2.6s ease-in-out infinite;
@@ -92,7 +104,7 @@
   50% { transform: rotate(6deg); }
 }
 
-.scene .eye {
+.scene .sprite .eye {
   transform-box: fill-box;
   transform-origin: center;
   animation: blink 5s infinite;
@@ -103,7 +115,7 @@
   95% { transform: scaleY(0.1); }
 }
 
-.scene .tail {
+.scene .sprite .tail {
   transform-box: fill-box;
   transform-origin: 0 100%;
   animation: tail 3.4s ease-in-out infinite;
@@ -120,11 +132,6 @@
   stroke: var(--decor-gold-light);
   stroke-width: 3;
   stroke-dasharray: 12 9;
-  animation: march 1.6s linear infinite;
-}
-
-@keyframes march {
-  to { stroke-dashoffset: -21; }
 }
 
 .scene .doudou-slot .chip {

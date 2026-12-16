@@ -1,5 +1,5 @@
 // Frame rate of a page at a 4x slowed CPU, with the installed Microsoft Edge (no browser download).
-// Usage: node tools/measure-fps.mjs <url> <W>x<H> <seconds> [--click "<text>"]...
+// Usage: node tools/measure-fps.mjs <url> <W>x<H> <seconds> [--click "<text>"]... [--pointer]
 // --click runs before the measure, exact name, as in tools/capture-flow.mjs.
 // Prints: <page> <W>x<H> x4 CPU: <n> fps, worst frame <ms> ms; task <s> s, style <s> s, layout <s> s, script <s> s
 // The figures only compare a before and an after on this machine; the verdict is the phone (story-design-5).
@@ -8,12 +8,14 @@ import { chromium } from 'playwright-core';
 const [url, size, seconds, ...rest] = process.argv.slice(2);
 const [w, h] = (size ?? '').split('x').map(Number);
 if (!url || !w || !h || !(Number(seconds) > 0)) {
-  console.error('usage: node tools/measure-fps.mjs <url> <W>x<H> <seconds> [--click "<text>"]...');
+  console.error('usage: node tools/measure-fps.mjs <url> <W>x<H> <seconds> [--click "<text>"]... [--pointer]');
   process.exit(1);
 }
 const clicks = [];
+let pointer = false;
 for (let i = 0; i < rest.length; i++) {
   if (rest[i] === '--click') clicks.push(rest[++i]);
+  else if (rest[i] === '--pointer') pointer = true;
   else { console.error(`measure-fps: unknown argument ${rest[i]}`); process.exit(1); }
 }
 
@@ -34,6 +36,14 @@ try {
   await cdp.send('Performance.enable');
   const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const before = await metrics();
+  // --pointer: the mouse circles the screen during the measure (parallax)
+  let moving = pointer;
+  const mover = (async () => {
+    for (let a = 0; moving; a += 0.15) {
+      await page.mouse.move(w / 2 + Math.cos(a) * w * 0.4, h / 2 + Math.sin(a) * h * 0.4);
+      await page.waitForTimeout(30);
+    }
+  })();
   // count requestAnimationFrame ticks; worst = the longest gap between two ticks
   const r = await page.evaluate(ms => new Promise(done => {
     let n = 0, worst = 0;
@@ -45,6 +55,8 @@ try {
     };
     requestAnimationFrame(tick);
   }), Number(seconds) * 1000);
+  moving = false;
+  await mover;
   const after = await metrics();
   const d = k => (after[k] - before[k]).toFixed(2);
   const name = new URL(url).pathname.split('/').filter(Boolean).pop() ?? '/';

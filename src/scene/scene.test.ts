@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import { project } from './effects.ts'
 import { mountScene } from './scene.ts'
@@ -35,7 +37,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(2)
+  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
   expect(host.querySelectorAll('canvas')).toHaveLength(2)
   const firstSvg = host.innerHTML
   first.destroy()
@@ -43,7 +45,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(2)
+  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 7 depths, 2 sprites
   expect(host.querySelectorAll('canvas')).toHaveLength(2)
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
@@ -104,4 +106,23 @@ test('effects land where the viewBox puts the world', () => {
   const { s, ox } = project([0, 0, 1600, 900], 400, 450)
   expect(s).toBe(0.5)
   expect(ox).toBe(-200)
+})
+
+test('the decor is never animated: only sprites keep a CSS animation, and each depth has its own SVG', () => {
+
+  const css = readFileSync('src/scene/scene.css', 'utf8') // vitest runs from the repo's root
+  const animated = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, , body]) => /animation\s*:/.test(body) && !/animation\s*:\s*none/.test(body))
+    .map(([, selector]) => selector.trim())
+  expect(animated.length).toBeGreaterThan(0)
+  for (const selector of animated) expect(selector).toMatch(/\.sprite /)
+
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
+  const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
+  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.75', '0.5', '1.1']) // Doudou's slot just under the foreground
+  for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
+  expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
+  expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
+  scene.destroy()
 })

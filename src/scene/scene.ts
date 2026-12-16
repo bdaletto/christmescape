@@ -3,7 +3,7 @@
    The world is drawn in a 1600 x 900 frame; the camera picks the part that fits the screen.
    The SVG is fixed markup built from numbers only; the one variable text (Doudou's label) goes through textContent.
    The SVG does not move: what twinkles, flickers or smokes is listed as effects and drawn on canvases (effects.ts). */
-import { drawEffects, readColours, type Effect } from './effects.ts'
+import { drawEffects, project, readColours, type Effect } from './effects.ts'
 
 export type CameraName = 'home' | 'puzzle' | 'final'
 export interface DoudouSlot { label: string; image?: string } // image: URL of an image already imported by Vite
@@ -241,8 +241,8 @@ const house = () => {
       <rect x="922" y="490" width="80" height="10" rx="3" ${f('wood-dark')}/>
       <path d="M922 490 q10 -8 20 -2 q12 -8 22 0 q12 -8 20 0 q10 -6 18 2 Z" ${f('snow')}/>`
 
-  // Mimoune, the black cat, by the hearth
-  s += `<g>
+  // Mimoune, the black cat, by the hearth (a sprite: it blinks and swings its tail)
+  s += `<g class="cat">
       <path class="tail" d="M968 632 q40 -4 34 -40 q-2 -10 -8 -6 q4 30 -28 34 Z" ${f('black')}/>
       <ellipse cx="958" cy="612" rx="26" ry="30" ${f('black')}/>
       <circle cx="950" cy="574" r="20" ${f('black')}/>
@@ -351,22 +351,56 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   }
   let loopFrame = 0, cameraFrame = 0, shootTimer: ReturnType<typeof setTimeout> | undefined
 
-  // back to front: the sky, the sky's canvas (stars), the world, the front canvas (lights, fire, smoke, then snow)
+  // back to front: the sky, its stars' canvas, one SVG per depth (each in a div moved by transform: composited,
+  // the decor is never repainted by the parallax), the front canvas (lights, fire, smoke, then snow)
   fx = []
   host.innerHTML = `<svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky()}</svg><canvas></canvas>
     <svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       ${worldDefs()}${hills()}${house()}${yard()}${foreground()}
     </svg><canvas></canvas>`
-  const [skySvg, svg] = [...host.querySelectorAll('svg')]
+  const [svg, worldSvg] = [...host.querySelectorAll('svg')]
   const [skyCanvas, canvas] = [...host.querySelectorAll('canvas')]
+  svg.append(worldSvg.querySelector('defs')!) // the sky's SVG keeps every def; the layers refer to them by id
+  /** Puts `g` (a .layer) in its own SVG, in a div of its depth, before `before`. */
+  const wrap = (g: Element, before: Node) => {
+    const div = document.createElement('div')
+    div.className = 'depth'
+    div.dataset.depth = g.getAttribute('data-depth') ?? '0'
+    const s = svg.cloneNode(false) as SVGSVGElement
+    s.append(g)
+    div.append(s)
+    host.insertBefore(div, before)
+    return div
+  }
+  wrap(svg.querySelector('.layer')!, skyCanvas)
+  for (const g of [...worldSvg.querySelectorAll(':scope > .layer')]) wrap(g, worldSvg)
+  worldSvg.remove()
+  // what still moves in CSS (boots, cat) gets its own small SVG over the house: only that one is repainted
+  const houseDiv = host.querySelector('.depth[data-depth="0.5"]')!
+  for (const piece of ['.boots', '.cat']) {
+    const sprite = svg.cloneNode(false) as SVGSVGElement
+    sprite.classList.add('sprite')
+    sprite.append(houseDiv.querySelector(piece)!)
+    houseDiv.append(sprite)
+  }
   const effects = fx
   const skyFx = effects.filter(e => e.depth === 0.08), frontFx = effects.filter(e => e.depth !== 0.08)
   const shots: Effect[] = []
-  let layers = [...host.querySelectorAll<SVGGElement>('.layer')]
+  let layers = [...host.querySelectorAll<HTMLElement>('.depth')]
+
+  let W = 0, H = 0, box = [0, 0, 1600, 900]
+  // parallax: the pointer's place from the screen's centre (-0.5 to 0.5), and the eased shift the layers show
+  let target = [0, 0], shift = [0, 0], shown = [0, 0]
+  const offset = (d: number): [number, number] => [-shift[0] * d * 34, -shift[1] * d * 14]
+  /** Moves a depth's div by the parallax, in screen px (world units times the camera's scale). */
+  const place = (div: HTMLElement) => {
+    const [x, y] = offset(+(div.dataset.depth ?? 0)), { s } = project(box, W, H)
+    div.style.transform = `translate(${(x * s).toFixed(1)}px, ${(y * s).toFixed(1)}px)`
+  }
 
   /* Doudou's slot: a dashed frame, his label in a chip, or his image in the frame. */
   const sizeChip = () => {
-    const g = svg.querySelector('.doudou-slot')
+    const g = host.querySelector('.doudou-slot')
     const text = g?.querySelector('text'), chip = g?.querySelector('.chip')
     if (!text || !chip) return
     // jsdom has no getComputedTextLength
@@ -375,8 +409,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     chip.setAttribute('x', String(800 - w / 2))
   }
   const setDoudou = (slot?: DoudouSlot) => {
-    svg.querySelector('.doudou-slot')?.remove()
-    svg.setAttribute('aria-hidden', slot ? 'false' : 'true')
+    host.querySelector('.doudou-slot')?.closest('.depth')?.remove()
     if (slot) {
       const g = svgEl('g', { class: 'doudou-slot layer', 'data-depth': 0.5, role: 'img', 'aria-label': slot.label })
       if (slot.image) g.append(svgEl('image', { href: slot.image, x: 646, y: 324, width: 308, height: 308, preserveAspectRatio: 'xMidYMid slice' }))
@@ -387,26 +420,26 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
         g.append(svgEl('rect', { class: 'chip', y: 296, height: 30, rx: 15 }), text)
       }
       // same place as in the mock-ups: just under the foreground layer
-      svg.insertBefore(g, svg.querySelector('.layer[data-depth="1.1"]'))
+      const div = wrap(g, host.querySelector('.depth[data-depth="1.1"]')!)
+      const s = div.querySelector('svg')!
+      s.setAttribute('aria-hidden', 'false')
+      setViewBox(s, box)
+      place(div)
       sizeChip()
     }
-    layers = [...host.querySelectorAll<SVGGElement>('.layer')]
+    layers = [...host.querySelectorAll<HTMLElement>('.depth')]
   }
   setDoudou(options.doudou)
   document.fonts?.ready.then(() => { if (!destroyed) sizeChip() })
 
-  const setBoots = (show: boolean) => svg.querySelector('.boots')?.classList.toggle('is-hidden', !show)
+  const setBoots = (show: boolean) => host.querySelector('.boots')?.classList.toggle('is-hidden', !show)
   setBoots(options.boots ?? true)
 
   /* Canvases: the sky's (stars, sparkles, shooting stars) and the front one (lights, fire, smoke, then snow).
      No 2D context, nothing drawn. With reduced motion, one still frame, redrawn when the camera or the size changes. */
   const skyCtx = skyCanvas.getContext('2d'), ctx = canvas.getContext('2d')
   type Flake = { x: number; y: number; z: number; r: number; v: number; sway: number; a: number }
-  let flakes: Flake[] = [], W = 0, H = 0, dpr = 1, colours = new Map<string, string>()
-  let box = [0, 0, 1600, 900]
-  // parallax: the pointer's place from the screen's centre (-0.5 to 0.5), and the eased shift the layers show
-  let target = [0, 0], shift = [0, 0], shown = [0, 0]
-  const offset = (d: number): [number, number] => [-shift[0] * d * 34, -shift[1] * d * 14]
+  let flakes: Flake[] = [], dpr = 1, colours = new Map<string, string>()
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2)
     // read once, not every frame
@@ -443,7 +476,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   /* Camera: framed at once, then glides 600 ms (ease-out) on each change. */
   const frameTo = (b: number[]) => {
     box = b
-    setViewBox(skySvg, b); setViewBox(svg, b)
+    for (const s of host.querySelectorAll('svg')) setViewBox(s, b)
     if (reduced) draw() // no loop to follow the camera
   }
   frameTo(viewBoxFor(svg, camera))
@@ -487,10 +520,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
       shift = shift.map((v, i) => v + (target[i] - v) * k)
       if (Math.abs(shift[0] - shown[0]) > 0.001 || Math.abs(shift[1] - shown[1]) > 0.001) {
         shown = shift
-        for (const l of layers) {
-          const [x, y] = offset(+(l.dataset.depth ?? 0))
-          l.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`
-        }
+        for (const l of layers) place(l)
       }
       for (const p of flakes) {
         p.y += p.v * dt; p.sway += dt * (0.6 + p.z); p.x += Math.sin(p.sway) * (8 + p.z * 14) * dt
