@@ -131,6 +131,13 @@ h2 {
   width: 100%;
 }
 
+/* An inactive button shows it (decision-log 2026-12-16 18:16; the mock-ups have none). */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* The big round button of the home screen, with a ring that breathes. */
 .btn-hero {
   flex: none;
@@ -258,6 +265,70 @@ h2 {
 @media (max-width: 767.98px) {
   .garland {
     top: var(--space-1);
+  }
+}
+
+/* ---------- the puzzle panel ---------- */
+
+.panel {
+  position: fixed;
+  top: 112px;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 3;
+  width: min(440px, 38vw);
+  overflow: auto;
+  padding: var(--space-4);
+}
+
+.puzzle-box {
+  display: grid;
+  place-items: center;
+  min-height: 132px;
+  padding: var(--space-3);
+  border: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border-radius: var(--radius);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-bg) 60%, transparent) 0 14px, color-mix(in srgb, var(--color-surface) 60%, transparent) 14px 28px);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* a puzzle image (none in the mock-ups) fits the box */
+.puzzle-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 767.98px) {
+  .panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    min-height: 44vh;
+    margin-top: 56vh;
+    padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
+    border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
+    border-bottom: none;
+    /* Opaque on phones: readable over the light snow, and no blur recomputed every frame. */
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    width: 48px;
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+    transform: translateX(-50%);
   }
 }
 
