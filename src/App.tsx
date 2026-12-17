@@ -18,10 +18,11 @@ export default function App() {
   const { screen, done, hints } = state
   useEffect(() => save({ v: 1, done, hints }), [done, hints])
 
-  const camera: CameraName = screen === 'home' ? 'home' : screen === 'final' ? 'final' : 'puzzle'
   const total = steps.length
   // a saved progress (a step done or a hint seen) turns the home screen into the resume
   const resume = done > 0 || Object.values(hints).some(n => n > 0) ? { done, total } : undefined
+  // a first visit starts before the chalet, seen from afar; the resume stays in the living room
+  const camera: CameraName = screen === 'home' ? (resume ? 'home' : 'outside') : screen === 'final' ? 'final' : 'puzzle'
   return (
     <>
       {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16) */}

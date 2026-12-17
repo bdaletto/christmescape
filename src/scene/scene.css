@@ -87,6 +87,11 @@
   overflow: visible;
 }
 
+/* The chalet's front (its depth and its canvas) hides the cut-away house from the outside camera only. */
+.scene .facade.is-hidden {
+  visibility: hidden;
+}
+
 /* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
 .scene .sprite .boots {
   transform-box: fill-box;

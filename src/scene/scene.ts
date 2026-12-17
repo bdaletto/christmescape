@@ -5,7 +5,7 @@
    The SVG does not move: what twinkles, flickers or smokes is listed as effects and drawn on canvases (effects.ts). */
 import { drawEffects, project, readColours, type Effect } from './effects.ts'
 
-export type CameraName = 'home' | 'puzzle' | 'final'
+export type CameraName = 'outside' | 'home' | 'puzzle' | 'final'
 export interface DoudouSlot { label: string; image?: string } // image: URL of an image already imported by Vite
 export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot }
 export interface SceneHandle {
@@ -146,6 +146,9 @@ const hills = () => {
   return s
 }
 
+// the snow on the roof, drawn again by the facade so that its eaves hang over the logs
+const ROOF_SNOW = `<path d="M512 306 L800 100 L1088 306 L1076 312 Q1060 326 1050 312 Q1030 300 1018 314 Q1004 324 996 308 L800 128 L604 308 Q596 324 582 314 Q570 300 550 312 Q540 326 524 312 Z" ${f('snow')}/>`
+
 const house = () => {
   depth = 0.5
   let s = `<g class="layer" data-depth="0.5">
@@ -166,7 +169,7 @@ const house = () => {
       <path d="M556 298 L800 134 L1044 298 Z" ${f('attic')}/>
       <path d="M520 312 L800 112 L1080 312 L1060 318 L800 140 L540 318 Z" ${f('roof')}/>
       <path d="M520 312 L800 112 L1080 312" ${st('roof-dark', 8)}/>
-      <path d="M512 306 L800 100 L1088 306 L1076 312 Q1060 326 1050 312 Q1030 300 1018 314 Q1004 324 996 308 L800 128 L604 308 Q596 324 582 314 Q570 300 550 312 Q540 326 524 312 Z" ${f('snow')}/>
+      ${ROOF_SNOW}
       <rect x="556" y="292" width="488" height="10" ${f('wood')}/>
       <!-- attic window -->
       <circle cx="800" cy="236" r="26" ${f('window')} opacity="0.85"/>
@@ -271,6 +274,111 @@ const house = () => {
   return s + '</g>'
 }
 
+/** A lit window of the facade, centred on x: shutters, curtains, bars, a snowy sill and its light on the snow. */
+const facadeWindow = (c: number, tree: boolean) => {
+  let s = `<circle cx="${c}" cy="472" r="96" fill="url(#lampGlow)" opacity="0.55"/>
+      <ellipse cx="${c}" cy="722" rx="66" ry="9" ${f('window')} opacity="0.28"/>`
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? c - 82 : c + 52
+    s += `<rect x="${x}" y="414" width="30" height="118" rx="3" ${f('green')}/>
+      <path d="M${x + 15} 426 V520" ${st('pine-dark', 2)}/>
+      <path d="M${x + 15} 452 q-6 -8 -10 -2 q-2 6 10 14 q12 -8 10 -14 q-4 -6 -10 2 Z" ${f('pine-dark')}/>`
+  }
+  s += `<rect x="${c - 52}" y="414" width="104" height="118" rx="4" ${f('wood-dark')}/>
+      <rect x="${c - 44}" y="422" width="88" height="102" ${f('window')}/>`
+  if (tree) {
+    s += `<path d="M${c + 8} 438 L${c + 30} 474 Q${c + 8} 478 ${c - 14} 474 Z M${c + 8} 460 L${c + 36} 512 Q${c + 8} 518 ${c - 20} 512 Z" ${f('pine')} opacity="0.85"/>
+      <rect x="${c + 4}" y="512" width="8" height="12" ${f('wood-dark')}/>`
+  } else {
+    s += `<rect x="${c - 10}" y="498" width="20" height="26" rx="2" ${f('stone')}/><path d="M${c} 498 q-6 -10 0 -18 q6 8 0 18 Z" ${f('fire')}/>`
+  }
+  s += `<path d="M${c - 44} 422 h28 q-14 40 -2 102 h-26 Z M${c + 44} 422 h-28 q14 40 2 102 h26 Z" ${f('red')}/>
+      <path d="M${c - 44} 422 h88" ${st('red-light', 4)}/>
+      <path d="M${c} 422 V524 M${c - 44} 470 H${c + 44}" ${st('wood-dark', 5)}/>
+      <rect x="${c - 58}" y="524" width="116" height="12" rx="3" ${f('wood')}/>
+      <path d="M${c - 60} 526 q12 -10 26 -3 q14 -9 28 -1 q16 -9 30 0 q14 -8 32 4 Z" ${f('snow')}/>`
+  return s
+}
+
+/** The chalet's front, over the cut-away house: seen only from the `outside` camera. */
+const facade = () => {
+  depth = 0.51
+  let s = `<g class="layer" data-depth="0.51">
+      <rect x="548" y="302" width="504" height="364" ${f('wood-dark')}/>`
+  // logs with their round ends at both corners
+  for (let y = 304; y < 664; y += 24) {
+    s += `<rect x="544" y="${y}" width="512" height="22" rx="11" ${f('wood')}/>
+      <path d="M556 ${y + 6} H1044" ${st('house-shade', 2)} opacity="0.25"/>`
+    for (const x of [548, 1052]) {
+      s += `<circle cx="${x}" cy="${y + 11}" r="12" ${f('house-shade')}/><circle cx="${x}" cy="${y + 11}" r="7" ${st('wood', 1.5)}/><circle cx="${x}" cy="${y + 11}" r="2" ${f('wood')}/>`
+    }
+  }
+  // the gable in planks, its round window, the beam
+  s += `<path d="M604 308 L800 128 L996 308 Z" ${f('wood-dark')}/>`
+  for (let x = 606; x < 994; x += 22) {
+    const top = (xx: number) => 128 + Math.abs(xx - 800) * (180 / 196) + 2
+    s += `<path d="M${x} ${top(x).toFixed(0)} L${x + 19} ${top(x + 19).toFixed(0)} V306 H${x} Z" ${f('wood')}/>`
+  }
+  s += `<circle cx="800" cy="236" r="30" fill="url(#lampGlow)" opacity="0.7"/>
+      <circle cx="800" cy="236" r="24" ${f('window')}/>
+      <path d="M776 236 H824 M800 212 V260" ${st('wood-dark', 4)}/>
+      <circle cx="800" cy="236" r="24" ${st('wood-dark', 6)}/>
+      <rect x="544" y="298" width="512" height="14" ${f('wood-dark')}/>
+      ${ROOF_SNOW}`
+  for (let x = 560, i = 0; x < 1044; x += 15, i++) {
+    const len = [10, 18, 7, 14, 22, 9][i % 6]
+    s += `<path d="M${x} 310 h7 l-3.5 ${len} Z" ${f('snow-shade')}/>`
+  }
+  s += garlandLine(562, 800, 344, 9, 9) + garlandLine(800, 1038, 344, 9, 9)
+  // stone base and its drifts
+  s += `<rect x="544" y="664" width="512" height="44" ${f('house-shade')}/>`
+  for (let row = 0; row < 2; row++) {
+    for (let x = 556 + row * 18; x < 1050; x += 36) s += `<ellipse cx="${x}" cy="${676 + row * 20}" rx="16" ry="8.5" ${f('stone')}/>`
+  }
+  s += `<path d="M528 712 Q552 688 586 698 Q624 684 660 700 Q692 692 716 712 Z M884 712 Q914 692 948 702 Q990 686 1024 700 Q1056 690 1072 712 Z" ${f('snow')}/>`
+  s += facadeWindow(655, true) + facadeWindow(945, false)
+  // the door: frame, planks, hinges, knob, wreath; a lantern on each side; two steps
+  s += `<path d="M750 666 V566 Q800 520 850 566 V666 Z" ${f('wood')}/>
+      <path d="M762 666 V570 Q800 534 838 570 V666 Z" ${f('wood-dark')}/>
+      <path d="M781 548 V666 M800 542 V666 M819 548 V666" ${st('floor-line', 2)}/>
+      <rect x="764" y="584" width="26" height="4" ${f('black')}/><rect x="764" y="640" width="26" height="4" ${f('black')}/>
+      <circle cx="828" cy="618" r="4" ${f('gold')}/>
+      <circle cx="800" cy="584" r="16" ${st('pine-light', 9)}/>
+      <circle cx="800" cy="584" r="16" ${st('pine', 3)} stroke-dasharray="4 5"/>`
+  for (const [x, y] of [[790, 570], [812, 574], [786, 594], [814, 594], [800, 567]]) s += `<circle cx="${x}" cy="${y}" r="3" ${f('red-light')}/>`
+  s += `<path d="M800 598 l-12 -6 v12 Z M800 598 l12 -6 v12 Z" ${f('red')}/><path d="M798 598 l-5 16 M802 598 l5 16" ${st('red', 3)}/>`
+  for (const x of [726, 874]) {
+    s += `<circle cx="${x}" cy="574" r="40" fill="url(#lampGlow)" ${HALO}/>
+      <path d="M${x} 552 V546 H${x < 800 ? x + 18 : x - 18}" ${st('black', 3)}/>
+      <path d="M${x - 9} 558 h18 l-3 26 h-12 Z" ${f('black')}/><rect x="${x - 6}" y="562" width="12" height="18" ${f('window')}/>
+      <path d="M${x - 11} 558 q11 -10 22 0 Z" ${f('snow')}/>`
+  }
+  s += `<rect x="740" y="666" width="120" height="14" rx="2" ${f('stone')}/>
+      <rect x="728" y="680" width="144" height="18" rx="2" ${f('stone')}/>
+      <path d="M740 668 q30 -6 60 0 q30 -6 60 0 v-4 h-120 Z M728 682 q36 -6 72 0 q36 -6 72 0 v-4 h-144 Z" ${f('snow')}/>`
+  // a sled against the left wall, a woodpile against the right one, a letter box, footprints to the door
+  s += `<g transform="rotate(14 520 700) translate(-560 0)">
+      <path d="M1062 612 h34 v78 h-34 Z" ${f('red')}/>
+      <path d="M1066 620 h26 M1066 640 h26 M1066 660 h26 M1066 680 h26" ${st('roof-dark', 3)}/>
+      <path d="M1058 600 q-6 0 -4 10 v96 q0 8 8 8 M1100 600 q6 0 4 10 v96 q0 8 -8 8" ${st('gold', 4)}/>
+    </g>`
+  for (const [row, n] of [[0, 4], [1, 3], [2, 2]]) {
+    for (let i = 0; i < n; i++) {
+      const cx = 1068 + row * 9 + i * 18, cy = 698 - row * 16
+      s += `<circle cx="${cx}" cy="${cy}" r="9" ${f('house-shade')}/><circle cx="${cx}" cy="${cy}" r="9" ${st('wood-dark', 3)}/><circle cx="${cx}" cy="${cy}" r="3" ${st('wood', 1.5)}/>`
+    }
+  }
+  s += `<path d="M1056 664 q10 -18 30 -14 q16 -8 32 8 q-30 -6 -62 6 Z" ${f('snow')}/>
+      <rect x="698" y="650" width="6" height="70" ${f('wood-dark')}/>
+      <rect x="682" y="630" width="38" height="24" rx="10" ${f('red')}/>
+      <rect x="716" y="622" width="3" height="16" ${f('gold')}/><rect x="716" y="622" width="10" height="6" ${f('gold')}/>
+      <path d="M680 632 q20 -12 42 0 Z" ${f('snow')}/>`
+  for (let i = 0; i < 9; i++) {
+    s += `<ellipse cx="${792 - i * 15 + (i % 2 ? 7 : -7)}" cy="${716 + i * 9}" rx="${5 + i * 0.4}" ry="${2.4 + i * 0.2}" ${f('snow-deep')}/>`
+  }
+  return s + '</g>'
+}
+
 const yard = () => {
   depth = 0.75
   let s = `<g class="layer" data-depth="0.75">`
@@ -316,6 +424,7 @@ const foreground = () => {
 interface Shot { fx: number; fy: number; fw: number; fh: number; sx: number; sy: number; aw: number; ah: number }
 // focus point (fx, fy) of the world shown at screen fraction (sx, sy); region fw x fh must fit in (aw, ah) of the screen
 const CAMERAS: Record<CameraName, { d: Shot; m: Shot }> = {
+  outside: { d: { fx: 800, fy: 430, fw: 1300, fh: 900, sx: 0.64, sy: 0.55, aw: 0.6, ah: 0.92 }, m: { fx: 800, fy: 420, fw: 900, fh: 640, sx: 0.5, sy: 0.3, aw: 1, ah: 0.5 } },
   home: { d: { fx: 800, fy: 400, fw: 900, fh: 760, sx: 0.66, sy: 0.56, aw: 0.62, ah: 0.95 }, m: { fx: 800, fy: 370, fw: 560, fh: 700, sx: 0.5, sy: 0.3, aw: 1, ah: 0.55 } },
   puzzle: { d: { fx: 800, fy: 420, fw: 620, fh: 700, sx: 0.36, sy: 0.53, aw: 0.6, ah: 0.86 }, m: { fx: 800, fy: 400, fw: 540, fh: 660, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
   final: { d: { fx: 800, fy: 470, fw: 700, fh: 560, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 460, fh: 560, sx: 0.5, sy: 0.33, aw: 1, ah: 0.56 } },
@@ -357,7 +466,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   fx = []
   host.innerHTML = `<svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky()}</svg>
     <svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      ${worldDefs()}${hills()}${house()}${yard()}${foreground()}
+      ${worldDefs()}${hills()}${house()}${facade()}${yard()}${foreground()}
     </svg>`
   const [svg, worldSvg] = [...host.querySelectorAll('svg')]
   svg.append(worldSvg.querySelector('defs')!) // the sky's SVG keeps every def; the layers refer to them by id
@@ -390,6 +499,11 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     host.querySelector(`.depth[data-depth="${d}"]`)!.after(c)
     return { depth: d, canvas: c, ctx: c.getContext('2d'), list: effects.filter(e => e.depth === d) }
   })
+  // the facade and its canvas show only from the outside camera
+  const facadePlane = planes.find(p => p.depth === 0.51)
+  const facadeParts = [host.querySelector<HTMLElement>('.depth[data-depth="0.51"]')!, facadePlane?.canvas].filter(e => e !== undefined)
+  for (const el of facadeParts) el.classList.add('facade')
+  const showFacade = (show: boolean) => { for (const el of facadeParts) el.classList.toggle('is-hidden', !show) }
   const shots: Effect[] = [] // shooting stars, on the sky's plane
   let layers = [...host.querySelectorAll<HTMLElement>('.depth')]
 
@@ -462,7 +576,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   }
   const draw = (now?: number) => {
     for (const p of planes) {
-      if (!p.ctx) continue
+      if (!p.ctx || (p === facadePlane && camera !== 'outside')) continue
       p.ctx.setTransform(1, 0, 0, 1, 0, 0)
       p.ctx.clearRect(0, 0, W * dpr, H * dpr)
       drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...p.list, ...shots] : p.list, colours, box, W, H, dpr, offset, now)
@@ -488,6 +602,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   }
   const setCamera = (next: CameraName) => {
     camera = next
+    showFacade(next === 'outside')
     cancelAnimationFrame(cameraFrame)
     const to = viewBoxFor(svg, next)
     const from = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
@@ -501,6 +616,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     cameraFrame = requestAnimationFrame(step)
   }
 
+  showFacade(camera === 'outside')
   size()
   makeFlakes()
   frameTo(viewBoxFor(svg, camera))

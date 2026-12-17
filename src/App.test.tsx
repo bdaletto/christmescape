@@ -63,12 +63,14 @@ test('after one step and a reload, the home screen resumes at the next puzzle', 
   expect(container.querySelector('.glass p')?.textContent).toBe(t('ui.resume'))
   expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
   expect(container.querySelector('.doudou-slot')).toBeNull()
+  expect(container.querySelector('.depth.facade')?.classList.contains('is-hidden')).toBe(true) // the resume stays in the living room
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step2.title'))
 })
 
-test('a first visit has no resume', () => {
-  render(<App />)
+test('a first visit has no resume and starts before the chalet, seen from afar', () => {
+  const { container } = render(<App />)
+  expect(container.querySelector('.depth.facade')?.classList.contains('is-hidden')).toBe(false)
   expect(screen.getByRole('button', { name: 'Sauver Doudou' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Reprendre la mission' })).toBeNull()
 })
@@ -83,8 +85,9 @@ test('after the last step and a reload, the resume leads to the final screen', (
 test('?reset=1 clears the progress and leaves the address', () => {
   saved(3)
   history.replaceState(null, '', '/christmescape/?reset=1')
-  render(<App />)
+  const { container } = render(<App />)
   expect(location.search).toBe('')
+  expect(container.querySelector('.depth.facade')?.classList.contains('is-hidden')).toBe(false) // back before the chalet
   expect(screen.getByRole('button', { name: 'Sauver Doudou' })).toBeTruthy()
   expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 0, hints: {} })
 })
