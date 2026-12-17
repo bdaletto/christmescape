@@ -441,6 +441,11 @@ h2 {
   clip-path: polygon(0 1%, 6% 0, 14% 1.2%, 25% 0.2%, 38% 1%, 52% 0, 66% 1.1%, 80% 0.2%, 92% 1%, 100% 0, 99.4% 50%, 100% 100%, 85% 99%, 70% 100%, 52% 99.2%, 35% 100%, 18% 99.1%, 0 100%, 0.6% 50%);
 }
 
+/* focused by script when it opens (Intro.tsx), so that it is read first: no ring around the whole paper */
+.note-paper:focus {
+  outline: none;
+}
+
 .note-paper p {
   margin: 0;
   font-family: var(--font-display);

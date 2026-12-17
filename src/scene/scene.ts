@@ -521,7 +521,9 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   const planes = [...new Set(effects.map(e => e.depth))].map(d => {
     const c = document.createElement('canvas')
     host.querySelector(`.depth[data-depth="${d}"]`)!.after(c)
-    return { depth: d, canvas: c, ctx: c.getContext('2d'), list: effects.filter(e => e.depth === d) }
+    const list = effects.filter(e => e.depth === d)
+    // from the outside camera the facade hides the room: the house's canvas keeps only the chimney smoke (above the roof)
+    return { depth: d, canvas: c, ctx: c.getContext('2d'), list, outside: d === 0.5 ? list.filter(e => e.y < 298) : list }
   })
   // the facade and its canvas show only from the outside camera
   const facadePlane = planes.find(p => p.depth === 0.51)
@@ -607,7 +609,8 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
       if (!p.ctx || (p === facadePlane && !facadeShown)) continue
       p.ctx.setTransform(1, 0, 0, 1, 0, 0)
       p.ctx.clearRect(0, 0, W * dpr, H * dpr)
-      drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...p.list, ...shots] : p.list, colours, box, W, H, dpr, offset, now)
+      const list = facadeShown ? p.outside : p.list
+      drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...list, ...shots] : list, colours, box, W, H, dpr, offset, now)
     }
     if (snowCtx) {
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -629,12 +632,14 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     if (reduced) draw() // no loop to follow the camera
   }
   /** Runs the camera through `legs`, one after the other; each leg calls its `then` when it ends. */
+  // a leg whose `to` is its start holds still without redrawing
   type Leg = { to: number[]; ms: number; ease: (p: number) => number; then?: () => void }
   const glide = (from: number[], legs: Leg[]) => {
     let i = 0, start = performance.now()
     const step = (now: number) => {
       const leg = legs[i], p = Math.min((now - start) / leg.ms, 1), e = leg.ease(p)
-      frameTo(from.map((a, k) => a + (leg.to[k] - a) * e))
+      const b = from.map((a, k) => a + (leg.to[k] - a) * e)
+      if (leg.to !== from) frameTo(b)
       if (p >= 1) {
         leg.then?.()
         from = leg.to; i++; start = now
@@ -660,9 +665,8 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     cancelAnimationFrame(cameraFrame)
     const to = viewBoxFor(svg, next)
     const from = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
-    if (!entering || reduced) showFacade(next === 'outside')
     if (reduced || from.length !== 4 || from.some(Number.isNaN)) { showFacade(next === 'outside'); frameTo(to); return }
-    if (!entering) { glide(from, [{ to, ms: 600, ease: easeOut }]); return }
+    if (!entering) { showFacade(next === 'outside'); glide(from, [{ to, ms: 600, ease: easeOut }]); return }
     const door = boxOn(800, 600, 260)
     glide(from, [
       { to: door, ms: 1200, ease: easeInOut, then: () => showFacade(false) },
