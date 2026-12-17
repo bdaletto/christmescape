@@ -23,3 +23,8 @@ export async function checkAnswer(step: StepContent, answer: string, rescueHash?
   if (step.answerHashes.includes(await hashAnswer(step.id, answer))) return true
   return rescueHash !== undefined && (await hashAnswer('rescue', answer)) === rescueHash
 }
+
+/** True only for the rescue code (the field of a puzzle without an answer field): never the puzzle's own answer. */
+export async function checkRescue(answer: string, rescueHash: string): Promise<boolean> {
+  return normalize(answer) !== '' && (await hashAnswer('rescue', answer)) === rescueHash
+}

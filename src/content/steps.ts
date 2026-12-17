@@ -35,6 +35,10 @@ export const steps: StepContent[] = [
   testStep(5, '313ca6d06a4b32360f7eba0ad25a43f0baca8681654579573da4a0017b63269e'),
 ]
 
+// Benjamin's rescue code, known to him only: it solves the current step like its answer (plan B of the day).
+// node tools/hash-answer.mjs rescue "<code>"; undefined: no rescue code, no "J'ai un code" link.
+export const rescueHash: string | undefined = '57d60cd4e64f6fdccff7341752582f3838aba770297bb3ae79dff0f75ee274de'
+
 /** Throws `steps: <what is wrong>` when the content does not fit: the game then does not start. */
 export function validateSteps(list: StepContent[]): void {
   const fail = (what: string): never => { throw new Error(`steps: ${what}`) }
