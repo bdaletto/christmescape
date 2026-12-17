@@ -77,6 +77,22 @@ test("The Devil's arrival plays once per opening, not after a wrong answer", asy
   expect(document.querySelector('.vn')).toBeNull()
 })
 
+test('a hint seen is saved at once, and after a reload the button gives the next one', async () => {
+  const { unmount } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Demander à Mimoune' }))
+  expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 0, hints: { step1: 1 } })
+  unmount()
+
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step1.title'))
+  expect(document.querySelector('.vn')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Demander à Mimoune' }))
+  expect(await readDialogue()).toHaveLength(2)
+  expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 0, hints: { step1: 2 } })
+})
+
 test('a wrong answer opens no dialogue', async () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))

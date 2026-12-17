@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Dialogue, type DialogueLine } from '../components/Dialogue.tsx'
+import { HintRow } from '../components/HintRow.tsx'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
 import type { StepContent } from '../game/types.ts'
@@ -11,8 +12,8 @@ const said = (lineId: string): DialogueLine => ({ lineId, text: [t(lineId)] })
 // The Devil waits at step 5: his arrival is told before the puzzle, which then shows its title only.
 const DEVIL_STEP = 'step5'
 
-/** The puzzle screen: the step's title and intro, then its puzzle type (view 1 of design/mockups/puzzle.html). */
-export function Puzzle({ step, onSolve }: { step: StepContent; onSolve(): void }) {
+/** The puzzle screen: the step's title and intro, its puzzle type, then Mimoune's hints (view 1 of design/mockups/puzzle.html). */
+export function Puzzle({ step, hintsSeen, onSolve, onHint }: { step: StepContent; hintsSeen: number; onSolve(): void; onHint(): void }) {
   const devil = step.id === DEVIL_STEP
   // once per opening (the screen is keyed by step): not played again after a wrong answer
   const [arrived, setArrived] = useState(!devil)
@@ -29,6 +30,7 @@ export function Puzzle({ step, onSolve }: { step: StepContent; onSolve(): void }
       {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
+        <HintRow hints={step.hints} seen={hintsSeen} onHint={onHint} />
       </div>
     </main>
   )

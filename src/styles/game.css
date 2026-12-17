@@ -301,6 +301,44 @@ h2 {
   border-radius: var(--radius);
 }
 
+.hint-row .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Mimoune's badge: her mini portrait, while she is not speaking. */
+.badge {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)), var(--color-surface));
+  border: 2px dashed var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.badge svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* her round picture, once design/assets/mimoune.png is in the repo */
+.badge img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 @media (max-width: 767.98px) {
   .panel {
     position: relative;
