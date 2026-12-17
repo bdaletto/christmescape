@@ -3,11 +3,10 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { t } from '../../content/texts.ts'
 import { Maze } from './Maze.tsx'
 
-// The finger is reported at the junction "c,r" when clientX = c and clientY = r (jsdom has no layout).
+// jsdom has no layout: the plan sits at the top left of the screen, unscaled, so a point of the screen is a point of the plan
 let container: HTMLElement
-const hit = (j: string) => container.querySelector(`[data-j="${j}"]`)!
 beforeEach(() => {
-  document.elementFromPoint = (x: number, y: number) => container.querySelector(`[data-j="${x},${y}"]`)
+  SVGSVGElement.prototype.getScreenCTM = () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) as DOMMatrix
 })
 afterEach(cleanup)
 
@@ -16,13 +15,15 @@ const setup = (check = vi.fn().mockResolvedValue(false)) => {
   return check
 }
 const svg = () => container.querySelector('svg')!
+/** Where a junction is drawn (its touch target), as a pointer position; `dx`, `dy`: a little off it. */
+const at = (j: string, dx = 0, dy = 0) => {
+  const c = container.querySelector(`[data-j="${j}"]`)!
+  return { clientX: Number(c.getAttribute('cx')) + dx, clientY: Number(c.getAttribute('cy')) + dy }
+}
 /** Put the finger down on `from`, slide it through `to`, lift it. */
 const drag = (from: string, ...to: string[]) => {
-  fireEvent.pointerDown(hit(from))
-  for (const j of to) {
-    const [c, r] = j.split(',').map(Number)
-    fireEvent.pointerMove(svg(), { clientX: c, clientY: r })
-  }
+  fireEvent.pointerDown(svg(), at(from))
+  for (const j of to) fireEvent.pointerMove(svg(), at(j))
   fireEvent.pointerUp(svg())
 }
 const painted = (l: string) => container.querySelectorAll(`.maze-paint.maze-${l}`).length
@@ -86,4 +87,25 @@ test('each letter checks that letter; a wrong one shows the message', async () =
   }
   expect(check.mock.calls.map(c => c[0])).toEqual(['A', 'B', 'C'])
   expect(screen.getByRole('alert').textContent).toBe(t('ui.wrong'))
+})
+
+test('a slide that cuts a corner still colours both pipes, and near a junction is enough', () => {
+  setup()
+  fireEvent.pointerDown(svg(), at('3,10'))
+  fireEvent.pointerMove(svg(), at('2,9', 10, -8)) // skips 2,10, the corner, and lands off centre
+  fireEvent.pointerUp(svg())
+  expect(painted('c')).toBe(2)
+})
+
+test('a link goes over the roof, even one the solution does not need there', () => {
+  setup()
+  drag('3,10', '3,9', '3,7', '5,7', '5,5', '5,4', '5,2', '5,0', '6,0', 'roof', '0,0')
+  expect(painted('c')).toBe(10)
+  expect([...container.querySelectorAll('.maze-paint.maze-c')].some(p => p.getAttribute('y2') === at('roof').clientY.toString())).toBe(true)
+})
+
+test('a wrong way can be coloured too: nothing checks the path against the answer', () => {
+  setup()
+  drag('4,10', '4,8', '4,6', '6,6')
+  expect(painted('b')).toBe(3)
 })
