@@ -7,6 +7,7 @@ dist/
 
 # Generated from docs/scenario.md by tools/build-texts.mjs
 src/content/texts.json
+src/content/dialogues.json
 
 # Agent worktrees (one per session)
 .claude/worktrees/

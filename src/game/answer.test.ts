@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { checkAnswer, hashAnswer, normalize } from './answer.ts'
+import { checkAnswer, checkRescue, hashAnswer, normalize } from './answer.ts'
 import type { StepContent } from './types.ts'
 
 // computed by: node tools/hash-answer.mjs step1 test
@@ -35,4 +35,10 @@ test('the rescue code solves any step, and only when given', async () => {
   }
   expect(await checkAnswer(step('step1', [STEP1_TEST]), 'sesame')).toBe(false)
   expect(await checkAnswer(step('step1', [STEP1_TEST]), 'raclette', RESCUE)).toBe(false)
+})
+
+test('checkRescue takes the rescue code only, never the answer of the puzzle', async () => {
+  expect(await checkRescue('Sésame !', RESCUE)).toBe(true)
+  expect(await checkRescue('test', RESCUE)).toBe(false)
+  expect(await checkRescue('', RESCUE)).toBe(false)
 })

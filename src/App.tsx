@@ -32,7 +32,15 @@ export default function App() {
       {screen !== 'home' && screen !== 'intro' && <Garland lit={screen === 'final' ? total : done} done={done} total={total} showText={screen !== 'final'} />}
       {screen === 'home' && <Home onStart={() => dispatch({ type: 'start' })} resume={resume} />}
       {screen === 'intro' && <Intro onNext={() => dispatch({ type: 'next' })} />}
-      {screen === 'puzzle' && <Puzzle key={steps[done].id} step={steps[done]} onSolve={() => dispatch({ type: 'solve' })} />}
+      {screen === 'puzzle' && (
+        <Puzzle
+          key={steps[done].id}
+          step={steps[done]}
+          hintsSeen={hints[steps[done].id] ?? 0}
+          onSolve={() => dispatch({ type: 'solve' })}
+          onHint={() => dispatch({ type: 'showHint' })}
+        />
+      )}
       {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} />}
       {screen === 'final' && <Final />}
     </>
