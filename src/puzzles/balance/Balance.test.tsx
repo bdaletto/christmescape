@@ -114,3 +114,56 @@ test('a wheel is selected by a touch and a plate takes it; every wheel and plate
   expect(shelf().querySelectorAll('button')).toHaveLength(7)
   expect(wheel(5).getAttribute('aria-pressed')).toBe('false')
 })
+
+// drag and drop: jsdom has no layout, so the element under the pointer is given by the test
+const pan = (plate: 'left' | 'right') => document.querySelector(`[data-zone="${plate}"]`)!
+const dragTo = (n: number, under: Element | null) => {
+  document.elementsFromPoint = () => (under ? [wheel(n), under] : [wheel(n)])
+  const w = wheel(n)
+  fireEvent.pointerDown(w, { pointerId: 1, button: 0, clientX: 10, clientY: 10 })
+  fireEvent.pointerMove(w, { pointerId: 1, clientX: 60, clientY: -80 })
+  const moving = w.classList.contains('is-dragging')
+  fireEvent.pointerUp(w, { pointerId: 1, clientX: 60, clientY: -80 })
+  fireEvent.click(w) // the browser's click after the release
+  return moving
+}
+
+test('a wheel dragged onto a pan lands there, and dragged onto the shelf comes back', () => {
+  setup()
+  expect(dragTo(3, pan('left'))).toBe(true)
+  expect(pan('left').querySelectorAll('.balance-wheel')).toHaveLength(1)
+  expect(wheel(3).getAttribute('aria-pressed')).toBe('false') // a drag is not a tap
+  dragTo(3, shelf())
+  expect(shelf().querySelectorAll('button')).toHaveLength(8)
+})
+
+test('a wheel dropped anywhere else goes back where it was', () => {
+  setup()
+  dragTo(4, pan('right'))
+  dragTo(4, document.body)
+  dragTo(4, null)
+  expect(pan('right').querySelectorAll('.balance-wheel')).toHaveLength(1)
+  expect(wheel(4).classList.contains('is-dragging')).toBe(false)
+})
+
+test('a press without moving stays a tap', () => {
+  setup()
+  const w = wheel(2)
+  fireEvent.pointerDown(w, { pointerId: 1, button: 0, clientX: 10, clientY: 10 })
+  fireEvent.pointerMove(w, { pointerId: 1, clientX: 12, clientY: 11 })
+  fireEvent.pointerUp(w, { pointerId: 1, clientX: 12, clientY: 11 })
+  fireEvent.click(w)
+  expect(w.getAttribute('aria-pressed')).toBe('true')
+})
+
+test('after the two weighings the balance is locked: a drag does nothing', () => {
+  setup()
+  put('left', 1)
+  put('right', 2)
+  weigh()
+  put('left', 3)
+  put('right', 4)
+  weigh()
+  expect(dragTo(5, pan('left'))).toBe(false)
+  expect(shelf().querySelectorAll('button')).toHaveLength(4)
+})

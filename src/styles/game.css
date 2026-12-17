@@ -538,7 +538,25 @@ h2 {
   background: radial-gradient(circle at 40% 35%, var(--decor-gold-light), var(--color-primary) 60%, color-mix(in srgb, var(--decor-gold) 80%, var(--decor-wood-dark)));
   color: var(--color-primary-contrast);
   font: 700 18px var(--font-body);
-  cursor: pointer;
+  cursor: grab;
+  /* the finger drags the wheel, it does not scroll the page */
+  touch-action: none;
+  position: relative;
+  /* back where it was after a drop elsewhere (the global reduced-motion rule removes it) */
+  transition: transform 0.2s ease-out;
+}
+
+/* the dragged wheel follows the pointer, above the rest of the balance */
+.balance-wheel.is-dragging {
+  z-index: 5;
+  cursor: grabbing;
+  transition: none;
+  box-shadow: var(--shadow);
+}
+
+.balance-pan:has(.is-dragging),
+.balance-scale:has(.is-dragging) {
+  z-index: 5;
 }
 
 .balance-wheel.is-selected {
