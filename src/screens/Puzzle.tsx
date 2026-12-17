@@ -1,36 +1,62 @@
-import { useEffect, useRef } from 'react'
+import { useState } from 'react'
+import { Dialogue, type DialogueLine } from '../components/Dialogue.tsx'
+import { HintRow } from '../components/HintRow.tsx'
+import { RescueField } from '../components/RescueField.tsx'
+import { rescueHash } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
 
-/** The puzzle screen: the step's title and intro, then its puzzle type (view 1 of design/mockups/puzzle.html). */
-export function Puzzle({ step, onSolve }: { step: StepContent; onSolve(): void }) {
+/** A dialogue line whose text is the scenario text of the same id. */
+const said = (lineId: string): DialogueLine => ({ lineId, text: [t(lineId)] })
+
+// The Devil waits at step 5: his arrival is told before the puzzle, which then shows its title only.
+const DEVIL_STEP = 'step5'
+
+/** The puzzle screen: the step's title and intro, its puzzle type, then Mimoune's hints (view 1 of design/mockups/puzzle.html). */
+export function Puzzle({ step, hintsSeen, onSolve, onHint }: { step: StepContent; hintsSeen: number; onSolve(): void; onHint(): void }) {
+  const devil = step.id === DEVIL_STEP
+  // once per opening (the screen is keyed by step): not played again after a wrong answer
+  const [arrived, setArrived] = useState(!devil)
   const type = puzzleTypes[step.puzzle.type]
   const check = async (candidate: string) => {
-    const ok = await checkAnswer(step, candidate)
+    const ok = await checkAnswer(step, candidate, rescueHash)
     if (ok) onSolve()
     return ok
   }
+  if (!arrived) return <Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />
   return (
     <main className="panel glass">
       <h2>{t(`${step.id}.title`)}</h2>
-      <p>{t(`${step.id}.intro`)}</p>
+      {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
+        <HintRow hints={step.hints} seen={hintsSeen} onHint={onHint} />
+        {/* a typed answer takes the rescue code itself; any other puzzle type gets the discreet link */}
+        {step.puzzle.type !== 'text' && rescueHash !== undefined && <RescueField rescueHash={rescueHash} onSolve={onSolve} />}
       </div>
     </main>
   )
 }
 
-/** The step solved: Doudou's line and "Continuer" (game-engine-5 turns it into his dialogue). */
-export function Solved({ step, onNext }: { step: StepContent; onNext(): void }) {
-  const next = useRef<HTMLButtonElement>(null)
-  useEffect(() => next.current?.focus(), [])
-  return (
-    <main className="panel glass">
-      <p>{t(`${step.id}.success`)}</p>
-      <button ref={next} className="btn" type="button" onClick={onNext}>{t('ui.next')}</button>
-    </main>
-  )
+/**
+ * The step solved: Doudou speaks, then Pipoune answers (view 4 of design/mockups/puzzle.html), and "Continuer" goes on.
+ * At step 5, The Devil first shouts his defeat; onDevilGone then plays his escape and the boots (puzzles-6).
+ */
+export function Solved({ step, onNext, onDevilGone = () => {} }: { step: StepContent; onNext(): void; onDevilGone?: () => void }) {
+  const [devilGone, setDevilGone] = useState(step.id !== DEVIL_STEP)
+  if (!devilGone) {
+    return (
+      <Dialogue
+        key="defeat"
+        lines={[said('devil.defeat')]}
+        onDone={() => {
+          onDevilGone()
+          setDevilGone(true)
+        }}
+      />
+    )
+  }
+  return <Dialogue key="success" lines={[said(`${step.id}.success`), said(`${step.id}.pipoune`)]} onDone={onNext} />
 }

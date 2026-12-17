@@ -301,6 +301,64 @@ h2 {
   border-radius: var(--radius);
 }
 
+.hint-row .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Mimoune's badge: her mini portrait, while she is not speaking. */
+.badge {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)), var(--color-surface));
+  border: 2px dashed var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.badge svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* her round picture, once design/assets/mimoune.png is in the repo */
+.badge img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* "J'ai un code": discreet, small, underlined, muted, centred under the hint row (no mock-up; default of the 2026-12-17 go) */
+.link {
+  display: block;
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: calc(var(--font-size-body) * 0.8);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
 @media (max-width: 767.98px) {
   .panel {
     position: relative;
@@ -400,6 +458,278 @@ h2 {
     padding: var(--space-2);
     font-size: calc(var(--font-size-title) * 0.65);
   }
+}
+
+/* ---------- visual novel dialogue ---------- */
+
+.vn-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 15%, transparent) 0%, color-mix(in srgb, var(--color-bg) 72%, transparent) 75%);
+}
+
+.vn {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 0 var(--space-4) var(--space-4);
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vn-stage {
+  position: relative;
+  max-width: 1120px;
+  height: 0;
+  margin: 0 auto;
+}
+
+.portrait {
+  position: absolute;
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: clamp(150px, 17vw, 250px);
+  aspect-ratio: 2 / 3;
+  padding: var(--space-2);
+  border: 2px dashed color-mix(in srgb, var(--color-primary) 70%, transparent);
+  border-radius: calc(var(--radius) * 1.5);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-surface) 92%, transparent));
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.portrait svg {
+  width: 84%;
+  margin-bottom: var(--space-2);
+  fill: color-mix(in srgb, var(--color-text) 24%, transparent);
+}
+
+.portrait.speaker {
+  left: var(--space-4);
+  animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.portrait.listener {
+  right: var(--space-4);
+  filter: brightness(0.45) saturate(0.6);
+}
+
+@keyframes pop {
+  from { transform: translateY(24px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vn-box {
+  position: relative;
+  max-width: 1120px;
+  min-height: 140px;
+  margin: 0 auto;
+  padding: var(--space-5) calc(var(--space-5) + var(--space-3)) var(--space-4) var(--space-4);
+  border: 2px solid var(--color-primary);
+  border-radius: calc(var(--radius) * 1.5);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 14%, transparent), var(--shadow);
+}
+
+.vn-name {
+  position: absolute;
+  top: -20px;
+  left: var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.vn-box p {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * 1.08);
+}
+
+.vn-box p + p {
+  margin-top: var(--space-2);
+}
+
+.vn-next {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-title);
+  line-height: 1;
+  animation: nudge 1s ease-in-out infinite;
+}
+
+.vn-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+@media (max-width: 767.98px) {
+  .vn {
+    padding: 0 var(--space-2) var(--space-2);
+  }
+
+  .portrait {
+    width: 104px;
+    bottom: var(--space-4);
+    font-size: 0;
+  }
+
+  .portrait svg {
+    margin-bottom: 0;
+  }
+
+  .portrait.speaker {
+    left: var(--space-2);
+  }
+
+  .portrait.listener {
+    display: none;
+  }
+
+  .vn-box {
+    min-height: 0;
+    padding: var(--space-5) var(--space-5) var(--space-3) var(--space-3);
+  }
+}
+
+/* a portrait image (none yet: silhouettes) fills its frame */
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* a stage direction: told by no one, no name tab, in italics */
+.vn-box.is-narration {
+  padding-top: var(--space-4);
+}
+
+.vn-box.is-narration p {
+  font-style: italic;
+}
+
+/* while someone speaks, the label of Doudou's slot does not show through the veil */
+body:has(.vn) .scene .doudou-slot :is(.chip, text) {
+  visibility: hidden;
+}
+
+/* Read by screen readers, not shown (the full copy of a typed line). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- The Devil's note (game-engine-7) ---------- */
+
+/* The arrival panel, framed like a puzzle (the puzzle camera keeps the room beside it), waits for the 2.3 s entry into the chalet (setCamera in scene.ts); no wait with reduced motion. */
+.intro-arrival {
+  bottom: auto; /* a short text: the panel ends with it */
+  animation: arrive 0.4s ease-out 2.3s both;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+}
+
+.note-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: var(--space-4) var(--space-3);
+  background: color-mix(in srgb, var(--decor-sky-top) 55%, transparent);
+}
+
+/* the shadow on a wrapper: the paper's torn edges (clip-path) would cut it */
+.note {
+  width: min(100%, 460px);
+  filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--decor-black) 60%, transparent));
+  transform: rotate(-1.5deg);
+}
+
+.note-paper {
+  position: relative;
+  display: block;
+  padding: 88px var(--space-4) var(--space-4);
+  background: repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--decor-wood-dark) 14%, transparent) 31px 32px), radial-gradient(ellipse at center, var(--decor-house) 55%, var(--decor-house-shade));
+  color: var(--decor-black);
+  clip-path: polygon(0 1%, 6% 0, 14% 1.2%, 25% 0.2%, 38% 1%, 52% 0, 66% 1.1%, 80% 0.2%, 92% 1%, 100% 0, 99.4% 50%, 100% 100%, 85% 99%, 70% 100%, 52% 99.2%, 35% 100%, 18% 99.1%, 0 100%, 0.6% 50%);
+}
+
+/* focused by script when it opens (Intro.tsx), so that it is read first: no ring around the whole paper */
+.note-paper:focus {
+  outline: none;
+}
+
+.note-paper p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: calc(var(--font-size-body) * 1.1);
+  line-height: 32px;
+}
+
+.note-paper .note-sign {
+  margin-top: var(--space-3);
+  text-align: right;
+  font-size: calc(var(--font-size-title) * 0.8);
+  font-weight: 700;
+  color: var(--decor-roof-dark);
+}
+
+/* the red wax seal, a mask pressed in it */
+.note-seal {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, var(--decor-red-light), var(--decor-red) 55%, var(--decor-roof-dark));
+  box-shadow: 0 3px 6px color-mix(in srgb, var(--decor-black) 40%, transparent);
+}
+
+.note-seal::after {
+  content: "";
+  position: absolute;
+  inset: 17px 12px 20px;
+  background: var(--decor-roof-dark);
+  clip-path: polygon(0 0, 22% 30%, 78% 30%, 100% 0, 92% 70%, 60% 100%, 40% 100%, 8% 70%);
+}
+
+.note-actions {
+  margin-top: var(--space-4);
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
