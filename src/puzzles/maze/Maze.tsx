@@ -21,6 +21,11 @@ const pipeAt = new Map(plan.pipes.map(([a, b], i) => [key(a, b), i]))
 /** a bridge's upper pipe: horizontal and two cells long */
 const isOver = ([a, b]: [Junction, Junction]) => a !== 'roof' && b !== 'roof' && xy(a)[1] === xy(b)[1] && Math.abs(xy(a)[0] - xy(b)[0]) === 2 * S
 const junctions = [...new Set(plan.pipes.flat())]
+const next = new Map<Junction, Junction[]>()
+for (const [a, b] of plan.pipes) {
+  next.set(a, [...(next.get(a) ?? []), b])
+  next.set(b, [...(next.get(b) ?? []), a])
+}
 const ends = new Map<Junction, Letter>(LETTERS.flatMap(l => plan.links[l].map(j => [j, l] as [Junction, Letter])))
 
 type Paths = Record<Letter, Junction[]>
@@ -38,6 +43,23 @@ function extend(paths: Paths, l: Letter, j: Junction): Junction[] {
   return [...path, j]
 }
 
+/**
+ * Like extend, but a fast finger or mouse may skip a corner: a junction two pipes away, through exactly one
+ * junction the path could take, takes both pipes (and two back, going back).
+ */
+function reach(paths: Paths, l: Letter, j: Junction): Junction[] {
+  const path = paths[l]
+  const once = extend(paths, l, j)
+  if (once !== path) return once
+  if (j === path[path.length - 3]) return path.slice(0, -2)
+  const last = path[path.length - 1]
+  const via = (next.get(last) ?? []).filter(k => next.get(k)?.includes(j) && extend(paths, l, k) !== path)
+  if (via.length !== 1) return path
+  const step = extend(paths, l, via[0])
+  const twice = extend({ ...paths, [l]: step }, l, j)
+  return twice === step ? path : twice
+}
+
 /** The cellar's pipe plan: colour the links with a finger or the mouse, then answer A, B or C. */
 export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
   const [paths, setPaths] = useState<Paths>(empty)
@@ -50,10 +72,24 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
   const owner = new Map<number, Letter>()
   for (const l of LETTERS) paths[l].forEach((j, k) => k && owner.set(pipeAt.get(key(paths[l][k - 1], j))!, l))
 
-  const junctionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('[data-j]') as SVGElement | null)?.dataset.j
+  const svgRef = useRef<SVGSVGElement>(null)
+  /** The junction nearest to a point of the screen, the roof included, within 0.6 of a cell. */
+  const junctionAt = (x: number, y: number) => {
+    const m = svgRef.current?.getScreenCTM()
+    if (!m) return undefined
+    // the plan is only scaled and moved, never turned
+    const px = (x - m.e) / m.a, py = (y - m.f) / m.d
+    let best: Junction | undefined, d = 0.6 * S
+    for (const j of junctions) {
+      const [jx, jy] = xy(j)
+      const dj = Math.hypot(jx - px, jy - py)
+      if (dj < d) [best, d] = [j, dj]
+    }
+    return best
+  }
 
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    const j = (e.target as Element).closest<SVGElement>('[data-j]')?.dataset.j
+    const j = junctionAt(e.clientX, e.clientY)
     if (!j) return
     // a valve, or the end of a coloured path, picks that colour up
     const l = LETTERS.find(o => (paths[o].length ? paths[o][paths[o].length - 1] === j : plan.links[o][0] === j))
@@ -65,9 +101,9 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
   const move = (e: PointerEvent<SVGSVGElement>) => {
     const l = drawing.current
     if (!l) return
-    // the finger keeps its first target (pointer capture): ask the page what is under it
+    // the nearest junction, not the element under the finger: a corner cut short still counts
     const j = junctionAt(e.clientX, e.clientY)
-    if (j) setPaths(p => ({ ...p, [l]: extend(p, l, j) }))
+    if (j) setPaths(p => ({ ...p, [l]: reach(p, l, j) }))
   }
   const up = () => {
     drawing.current = null
@@ -106,7 +142,8 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
       <div className="maze-body">
         <div className="maze-inner">
           <svg
-            className="maze-plan"
+            ref={svgRef}
+          className="maze-plan"
             viewBox={`0 0 ${W} ${H}`}
             role="img"
             aria-label={t('step4.title')}
@@ -133,7 +170,7 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
               }),
             )}
             {/* touch targets, 44 units wide, on top of everything */}
-            {junctions.filter(j => j !== 'roof').map(j => {
+            {junctions.map(j => {
               const [cx, cy] = xy(j)
               return <circle key={j} className="maze-hit" data-j={j} cx={cx} cy={cy} r={22} />
             })}
