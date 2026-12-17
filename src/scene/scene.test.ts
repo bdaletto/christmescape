@@ -219,3 +219,12 @@ test('with reduced motion, leaving the outside camera fades the facade and frame
   const css = readFileSync('src/scene/scene.css', 'utf8')
   expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.facade\.is-hidden\s*\{\s*transition: opacity 0\.4s/)
 })
+
+test('the coffee table stands in the living room, The Devil\'s envelope on it, under the facade', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home' })
+  const table = host.querySelector('.coffee-table')!
+  expect(table.closest<HTMLElement>('.depth')?.dataset.depth).toBe('0.5')
+  expect(table.querySelector('.envelope')).not.toBeNull()
+  scene.destroy()
+})

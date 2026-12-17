@@ -244,6 +244,30 @@ const house = () => {
       <rect x="922" y="490" width="80" height="10" rx="3" ${f('wood-dark')}/>
       <path d="M922 490 q10 -8 20 -2 q12 -8 22 0 q12 -8 20 0 q10 -6 18 2 Z" ${f('snow')}/>`
 
+  // The coffee table before the hearth (it hides the hearth's foot, not the flames; puzzles-6 puts the duel on it):
+  // its top seen a little from above, a plaid over its right end, a mug, and The Devil's black envelope with its red seal
+  s += `<g class="coffee-table">
+      <rect x="726" y="638" width="8" height="16" ${f('wood-dark')}/><rect x="866" y="638" width="8" height="16" ${f('wood-dark')}/>
+      <path d="M700 650 h12 v22 q0 3 -3 3 h-6 q-3 0 -3 -3 Z M888 650 h12 v22 q0 3 -3 3 h-6 q-3 0 -3 -3 Z" ${f('wood-dark')}/>
+      <path d="M688 643 L712 627 H888 L912 643 Z" ${f('wood')}/>
+      <path d="M716 632 H884 M706 637 H894" ${st('floor-line', 1.5)} opacity="0.6"/>
+      <rect x="686" y="642" width="228" height="10" rx="2" ${f('wood-dark')}/>
+      <path d="M686 643 H914" ${st('floor', 1.5)}/>
+      <path d="M860 627 H890 L914 643 V666 q-6 5 -12 0 q-6 5 -12 0 V652 H858 L868 643 Z" ${f('red')}/>
+      <path d="M876 627 L892 643 V662 M902 637 V662" ${st('green', 3)}/>
+      <path d="M864 634 H896 M862 647 H912" ${st('gold', 1.5)}/>
+      <path d="M831 612 h18 v16 q0 5 -5 5 h-8 q-5 0 -5 -5 Z" ${f('white')}/>
+      <path d="M849 616 q8 0 8 6 q0 6 -8 6" ${st('white', 3)}/>
+      <ellipse cx="840" cy="612.5" rx="9" ry="2.5" ${f('wood-dark')}/>
+      <path d="M833 619 h14" ${st('red', 2.5)}/>
+      <g class="envelope">
+        <path d="M742 640 L756 628 H808 L796 640 Z" ${f('black')}/>
+        <path d="M756 628 L780 636 L808 628" ${st('soot', 1.5)}/>
+        <circle cx="780" cy="636" r="5" ${f('red')}/>
+        <path d="M776 634.5 q4 -2 8 0 l-1 2.5 q-3 1.5 -6 0 Z" ${f('roof-dark')}/>
+      </g>
+    </g>`
+
   // Mimoune, the black cat, by the hearth (a sprite: it blinks and swings its tail)
   s += `<g class="cat">
       <path class="tail" d="M968 632 q40 -4 34 -40 q-2 -10 -8 -6 q4 30 -28 34 Z" ${f('black')}/>
