@@ -14,7 +14,23 @@ const testStep = (n: number, answerHash: string): StepContent => ({
 export const steps: StepContent[] = [
   testStep(1, 'ac406546c545c0e2c9bc4a7ebb35fb5b4298fe9232fdb14c992de7593176847b'),
   testStep(2, 'da79bdd424f89d137775601d66c7fa3c11a6e8a8ea930d82d6d04d663adba5be'),
-  testStep(3, 'e7224c30883e9f7fb3b6f4f0289a9053a75f950b4eeae3a4129b8699c1f85004'),
+  // riddle 3: the balance calls check('proved') only when its two weighings leave a single wheel (puzzles-3)
+  {
+    id: 'step3',
+    puzzle: {
+      type: 'balance',
+      config: {
+        prompt:
+          'Pose des meules sur les plateaux, et fais tes deux pesées. Après ça, la balance se bloque, et tu dois désigner ta réponse. Attention, The Devil ne te croira que si tes pesées permettent de prouver quelle est la meule creuse.',
+      },
+    },
+    answerHashes: ['e56fadc7f03ee61c67bfc2ca464712d88d4af2c31a51b1eaf75e3d14e7d5119f'],
+    hints: [
+      'Quatre contre quatre ? Tu gâches une pesée. Même moi je ne ferais pas ça, et je dors seize heures par jour.',
+      'Imagine qu\'il n\'y ait que trois meules. Une sur chaque plateau : si un plateau remonte, la creuse est dessus ; si la balance reste droite, c\'est celle restée sur l\'étagère. Une seule pesée suffit.',
+      'Fais des groupes de trois : trois sur chaque plateau, deux sur l\'étagère. Quoi qu\'il arrive, il t\'en restera trois au plus… et avec trois, tu sais déjà faire.',
+    ],
+  },
   // Riddle 4, the cellar's pipes (puzzles-4): one letter, A, B or C, whose fingerprint only is written here.
   {
     id: 'step4',

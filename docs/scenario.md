@@ -106,6 +106,20 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.continue` | Reprendre la mission |
 | `ui.doudou-label` | Doudou — étape {k} |
 | `ui.image-missing` | (image à venir) |
+| `ui.balance-weigh` | Peser |
+| `ui.balance-reset` | Tout remettre |
+| `ui.balance-choose` | C'est celle-ci ! |
+| `ui.balance-counter` | Pesée {n} sur 2 |
+| `ui.balance-locked` | Plus de pesée : désigne la creuse. |
+| `ui.balance-left` | Pesée {n} : {left} contre {right} — le plateau de gauche remonte. |
+| `ui.balance-right` | Pesée {n} : {left} contre {right} — le plateau de droite remonte. |
+| `ui.balance-level` | Pesée {n} : {left} contre {right} — la balance reste droite. |
+| `ui.balance-unequal` | Mets autant de meules de chaque côté. |
+| `ui.balance-not-yet` | Tes pesées ne le prouvent pas encore. |
+| `ui.balance-wheel` | Meule {n} |
+| `ui.balance-plate-left` | Plateau de gauche |
+| `ui.balance-plate-right` | Plateau de droite |
+| `ui.balance-shelf` | L'étagère |
 | `name.doudou` | Doudou |
 | `name.pipoune` | Pipoune |
 | `name.mimoune` | Mimoune |

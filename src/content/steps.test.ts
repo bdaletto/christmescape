@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import type { StepContent } from '../game/types.ts'
 import { hashAnswer } from '../game/answer.ts'
+import type { StepContent } from '../game/types.ts'
 import { steps, validateSteps } from './steps.ts'
 
 const copy = () => structuredClone(steps)
@@ -9,6 +9,13 @@ const refused = (list: StepContent[]) => expect(() => validateSteps(list)).toThr
 test('the five puzzles are valid', () => {
   expect(steps).toHaveLength(5)
   expect(() => validateSteps(steps)).not.toThrow()
+})
+
+test('step 3 is the balance, with three hints and the fingerprint of a proof', async () => {
+  const step = steps[2]
+  expect(step.puzzle.type).toBe('balance')
+  expect(step.hints).toHaveLength(3)
+  expect(step.answerHashes).toEqual([await hashAnswer('step3', 'proved')])
 })
 
 test('four steps are refused', () => {
@@ -29,8 +36,8 @@ test('four hints are refused', () => {
 
 test('an unknown puzzle type is refused', () => {
   const list = copy()
-  list[1].puzzle.type = 'balance'
-  expect(() => validateSteps(list)).toThrow('steps: step2 has an unknown puzzle type balance')
+  list[1].puzzle.type = 'nope'
+  expect(() => validateSteps(list)).toThrow('steps: step2 has an unknown puzzle type nope')
 })
 
 test('a config without prompt is refused', () => {
