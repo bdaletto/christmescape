@@ -28,8 +28,8 @@ test('four hints are refused', () => {
 
 test('an unknown puzzle type is refused', () => {
   const list = copy()
-  list[1].puzzle.type = 'balance'
-  expect(() => validateSteps(list)).toThrow('steps: step2 has an unknown puzzle type balance')
+  list[1].puzzle.type = 'nope'
+  expect(() => validateSteps(list)).toThrow('steps: step2 has an unknown puzzle type nope')
 })
 
 test('a config without prompt is refused', () => {

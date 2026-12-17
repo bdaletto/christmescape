@@ -332,6 +332,178 @@ h2 {
   }
 }
 
+/* ---------- the balance (riddle 3) ---------- */
+
+.balance {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.balance-prompt {
+  margin: 0;
+}
+
+.balance-counter,
+.balance-result {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.balance-result {
+  min-height: 1.5em;
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+/* a beam on a post, a pan on each end; the lighter pan goes up */
+.balance-scale {
+  --tilt: 0deg;
+  --lift: 0px;
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 196px;
+  margin: 0 auto;
+}
+
+.balance-scale[data-tilt="left"] {
+  --tilt: 8deg;
+  --lift: 16px;
+}
+
+.balance-scale[data-tilt="right"] {
+  --tilt: -8deg;
+  --lift: -16px;
+}
+
+.balance-post {
+  position: absolute;
+  left: calc(50% - 9px);
+  top: 120px;
+  width: 18px;
+  height: 64px;
+  border-radius: 4px 4px 0 0;
+  background: #8a6a45;
+}
+
+.balance-post::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: -45px;
+  width: 108px;
+  height: 12px;
+  border-radius: 6px;
+  background: #6b4a2b;
+}
+
+.balance-beam {
+  position: absolute;
+  left: calc(50% - 115px);
+  top: 116px;
+  width: 230px;
+  height: 10px;
+  border-radius: 5px;
+  background: #b9822e;
+  transform: rotate(var(--tilt));
+  transition: transform 0.4s ease-out;
+}
+
+.balance-pan {
+  position: absolute;
+  bottom: 52px;
+  width: 112px;
+  height: 140px;
+  transition: transform 0.4s ease-out;
+}
+
+.balance-pan-left {
+  left: calc(50% - 115px - 56px + 4px);
+  transform: translateY(calc(-1 * var(--lift)));
+}
+
+.balance-pan-right {
+  right: calc(50% - 115px - 56px + 4px);
+  transform: translateY(var(--lift));
+}
+
+/* the plate button: the blue dish, 44 px tall to the finger; the wheels sit on it */
+.balance-plate {
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  border: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(color-mix(in srgb, var(--color-accent) 85%, transparent) 16px, transparent 16px);
+  background-clip: content-box;
+  cursor: pointer;
+}
+
+.balance-plate:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.balance-pan-wheels {
+  position: absolute;
+  inset: auto 8px 44px;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 4px;
+}
+
+.balance-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 60px;
+  padding-bottom: var(--space-2);
+  border-bottom: 6px solid #6b4a2b;
+}
+
+.balance-wheel {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid #b9822e;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f6d27a, var(--color-primary) 60%, #c48f2f);
+  color: var(--color-primary-contrast);
+  font: 700 18px var(--font-body);
+  cursor: pointer;
+}
+
+.balance-wheel.is-selected {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.balance-wheel:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.balance-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.balance-actions .btn {
+  flex: 1;
+  padding-inline: var(--space-3);
+}
+
+/* on a phone the panel rises for the balance, so the scale is seen without scrolling */
+@media (max-width: 767.98px) {
+  .panel:has(.balance) {
+    margin-top: 12vh;
+  }
+}
+
 /* ---------- home ---------- */
 
 .hero {
