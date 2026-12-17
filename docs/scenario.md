@@ -96,6 +96,7 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.rescue-placeholder` | Code de secours |
 | `ui.wrong` | Ce n'est pas ça… Doudou soupire dans la cheminée. Essaie encore ! |
 | `ui.next` | Continuer |
+| `ui.open-note` | Ouvrir l'enveloppe |
 | `ui.progress` | Doudou libéré : {done} sur {total} |
 | `ui.resume` | Te revoilà ! Doudou t'attend toujours dans la cheminée. |
 | `ui.continue` | Reprendre la mission |

@@ -37,16 +37,16 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(5) // effects at 0.08, 0.18, 0.5, 0.75, 1.1
+  expect(host.querySelectorAll('svg')).toHaveLength(10) // the sky, 7 depths (the facade too), 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(6) // effects at 0.08, 0.18, 0.5, 0.51, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
   expect(host.childElementCount).toBe(0)
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(9) // the sky, 6 depths, 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(5) // effects at 0.08, 0.18, 0.5, 0.75, 1.1
+  expect(host.querySelectorAll('svg')).toHaveLength(10) // the sky, 7 depths (the facade too), 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(6) // effects at 0.08, 0.18, 0.5, 0.51, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
   expect(host.querySelectorAll('svg, canvas')).toHaveLength(0)
@@ -120,7 +120,7 @@ test('the decor is never animated: only sprites keep a CSS animation, and each d
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
   const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
-  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.75', '0.5', '1.1']) // Doudou's slot just under the foreground
+  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.75', '0.5', '1.1']) // the facade over the house; Doudou's slot just under the foreground
   for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
   expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
   expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
@@ -154,5 +154,77 @@ test('a camera change moves the depths by the new scale, without waiting for the
   scene.setCamera('final')
   vi.advanceTimersByTime(1000)
   expect(front.style.transform).not.toBe(before)
+  scene.destroy()
+})
+
+test('the facade hides the cut-away house from the outside camera only', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'outside' })
+  const parts = [...host.querySelectorAll('.facade')]
+  expect(parts.map(e => e.tagName.toLowerCase())).toEqual(['div', 'canvas']) // its depth, then its effects
+  expect(parts.every(e => !e.classList.contains('is-hidden'))).toBe(true)
+  scene.setCamera('puzzle')
+  scene.setCamera('home') // a second change cut the entry short: inside at once
+  expect(parts.every(e => e.classList.contains('is-hidden'))).toBe(true)
+  scene.destroy()
+  const inside = mountScene(host, { camera: 'home' })
+  expect([...host.querySelectorAll('.facade')].every(e => e.classList.contains('is-hidden'))).toBe(true)
+  inside.destroy()
+})
+
+test('leaving the outside camera zooms to the door, fades the facade, then frames the room, in 2.3 s', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] })
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390)
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(844)
+  const ref = document.createElement('div')
+  const home = mountScene(ref, { camera: 'home' })
+  const room = ref.querySelector('svg')!.getAttribute('viewBox')
+  home.destroy()
+
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'outside' })
+  const svg = host.querySelector('svg')!
+  const width = () => Number(svg.getAttribute('viewBox')!.split(' ')[2])
+  const outside = width()
+  const facade = host.querySelector('.depth.facade')!
+  scene.setCamera('home')
+  vi.advanceTimersByTime(1100)
+  expect(width()).toBeLessThan(outside / 2) // close on the door, nearer than the room
+  expect(width()).toBeLessThan(Number(room!.split(' ')[2]))
+  expect(facade.classList.contains('is-hidden')).toBe(false)
+  vi.advanceTimersByTime(200)
+  expect(facade.classList.contains('is-hidden')).toBe(true) // fading (scene.css)
+  vi.advanceTimersByTime(1100)
+  expect(svg.getAttribute('viewBox')).toBe(room)
+  scene.destroy()
+})
+
+test('with reduced motion, leaving the outside camera fades the facade and frames the room at once', () => {
+  const real = window.matchMedia
+  window.matchMedia = (query: string) => ({ ...real(query), matches: true })
+  try {
+    const ref = document.createElement('div')
+    const home = mountScene(ref, { camera: 'home' })
+    const room = ref.querySelector('svg')!.getAttribute('viewBox')
+    home.destroy()
+    const host = document.createElement('div')
+    const scene = mountScene(host, { camera: 'outside' })
+    scene.setCamera('home')
+    expect(host.querySelector('svg')!.getAttribute('viewBox')).toBe(room)
+    expect(host.querySelector('.depth.facade')!.classList.contains('is-hidden')).toBe(true)
+    scene.destroy()
+  } finally {
+    window.matchMedia = real
+  }
+  const css = readFileSync('src/scene/scene.css', 'utf8')
+  expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.facade\.is-hidden\s*\{\s*transition: opacity 0\.4s/)
+})
+
+test('the coffee table stands in the living room, The Devil\'s envelope on it, under the facade', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home' })
+  const table = host.querySelector('.coffee-table')!
+  expect(table.closest<HTMLElement>('.depth')?.dataset.depth).toBe('0.5')
+  expect(table.querySelector('.envelope')).not.toBeNull()
   scene.destroy()
 })
