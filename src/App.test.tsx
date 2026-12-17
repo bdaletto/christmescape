@@ -3,6 +3,12 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { t } from './content/texts.ts'
 
+// a made-up rescue code for the test, never the real one: node tools/hash-answer.mjs rescue "secours-de-test"
+vi.mock('./content/steps.ts', async importOriginal => ({
+  ...(await importOriginal<typeof import('./content/steps.ts')>()),
+  rescueHash: 'd66f13867a1cc2a2f32301849a6826d5763c255a406c8899bcbb776dc71e6ef4',
+}))
+
 // reduced motion: the dialogues show their lines whole, no typing to wait for
 const media = window.matchMedia
 beforeEach(() => {
@@ -91,6 +97,15 @@ test('a hint seen is saved at once, and after a reload the button gives the next
   fireEvent.click(screen.getByRole('button', { name: 'Demander à Mimoune' }))
   expect(await readDialogue()).toHaveLength(2)
   expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 0, hints: { step1: 2 } })
+})
+
+test('the rescue code typed as the answer solves the step, with the same dialogue', async () => {
+  saved(1)
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  await answer('secours-de-test')
+  expect(await readDialogue()).toEqual([line('doudou', 'step2.success'), line('pipoune', 'step2.pipoune')])
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step3.title'))
 })
 
 test('a wrong answer opens no dialogue', async () => {

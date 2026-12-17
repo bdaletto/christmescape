@@ -339,6 +339,26 @@ h2 {
   object-fit: cover;
 }
 
+/* "J'ai un code": discreet, small, underlined, muted, centred under the hint row (no mock-up; default of the 2026-12-17 go) */
+.link {
+  display: block;
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: calc(var(--font-size-body) * 0.8);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
 @media (max-width: 767.98px) {
   .panel {
     position: relative;

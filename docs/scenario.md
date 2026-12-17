@@ -92,6 +92,8 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.hint-label` | Mimoune te souffle (indice {n}) |
 | `ui.hint-again` | Relire les indices de Mimoune |
 | `ui.hint-none` | Mimoune n'a plus rien à te souffler. |
+| `ui.rescue-open` | J'ai un code |
+| `ui.rescue-placeholder` | Code de secours |
 | `ui.wrong` | Ce n'est pas ça… Doudou soupire dans la cheminée. Essaie encore ! |
 | `ui.next` | Continuer |
 | `ui.progress` | Doudou libéré : {done} sur {total} |

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Dialogue, type DialogueLine } from '../components/Dialogue.tsx'
 import { HintRow } from '../components/HintRow.tsx'
+import { RescueField } from '../components/RescueField.tsx'
+import { rescueHash } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
 import type { StepContent } from '../game/types.ts'
@@ -19,7 +21,7 @@ export function Puzzle({ step, hintsSeen, onSolve, onHint }: { step: StepContent
   const [arrived, setArrived] = useState(!devil)
   const type = puzzleTypes[step.puzzle.type]
   const check = async (candidate: string) => {
-    const ok = await checkAnswer(step, candidate)
+    const ok = await checkAnswer(step, candidate, rescueHash)
     if (ok) onSolve()
     return ok
   }
@@ -31,6 +33,8 @@ export function Puzzle({ step, hintsSeen, onSolve, onHint }: { step: StepContent
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
         <HintRow hints={step.hints} seen={hintsSeen} onHint={onHint} />
+        {/* a typed answer takes the rescue code itself; any other puzzle type gets the discreet link */}
+        {step.puzzle.type !== 'text' && rescueHash !== undefined && <RescueField rescueHash={rescueHash} onSolve={onSolve} />}
       </div>
     </main>
   )
