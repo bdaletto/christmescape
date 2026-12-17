@@ -21,7 +21,7 @@ export const steps: StepContent[] = [
       type: 'balance',
       config: {
         prompt:
-          'La meule creuse est un peu plus légère que les autres, rien qu\'on puisse sentir à la main. Pose des meules sur les plateaux, pèse, puis désigne la creuse. The Devil a réglé la balance : elle se bloque après deux pesées, et il ne te croira que si tes pesées le prouvent.',
+          'Pose des meules sur les plateaux, et fais tes deux pesées. Après ça, la balance se bloque, et tu dois désigner ta réponse. Attention, The Devil ne te croira que si tes pesées permettent de prouver quelle est la meule creuse.',
       },
     },
     answerHashes: ['e56fadc7f03ee61c67bfc2ca464712d88d4af2c31a51b1eaf75e3d14e7d5119f'],

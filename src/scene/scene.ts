@@ -317,7 +317,7 @@ interface Shot { fx: number; fy: number; fw: number; fh: number; sx: number; sy:
 // focus point (fx, fy) of the world shown at screen fraction (sx, sy); region fw x fh must fit in (aw, ah) of the screen
 const CAMERAS: Record<CameraName, { d: Shot; m: Shot }> = {
   home: { d: { fx: 800, fy: 400, fw: 900, fh: 760, sx: 0.66, sy: 0.56, aw: 0.62, ah: 0.95 }, m: { fx: 800, fy: 370, fw: 560, fh: 700, sx: 0.5, sy: 0.3, aw: 1, ah: 0.55 } },
-  puzzle: { d: { fx: 800, fy: 420, fw: 620, fh: 700, sx: 0.36, sy: 0.53, aw: 0.6, ah: 0.86 }, m: { fx: 800, fy: 400, fw: 540, fh: 660, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
+  puzzle: { d: { fx: 800, fy: 420, fw: 620, fh: 700, sx: 0.19, sy: 0.53, aw: 0.36, ah: 0.86 }, m: { fx: 800, fy: 400, fw: 540, fh: 660, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
   final: { d: { fx: 800, fy: 470, fw: 700, fh: 560, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 460, fh: 560, sx: 0.5, sy: 0.33, aw: 1, ah: 0.56 } },
 }
 

@@ -351,39 +351,44 @@ h2 {
   text-align: center;
 }
 
+/* empty until the first weighing: the shelf then sits right under the balance */
 .balance-result {
-  min-height: 1.5em;
   color: var(--color-text);
   font-weight: 400;
 }
 
-/* a beam on a post, a pan on each end; the lighter pan goes up */
+/* a beam on a post, a pan on each end; the lighter pan goes up. Laid out from the bottom:
+   foot 0-12, post 12-64, beam 64-74, pans from 46 (their dish on the beam) with one row of wheels above. */
 .balance-scale {
-  --tilt: 0deg;
-  --lift: 0px;
+  --beam: 230px;
+  --pan: 112px; /* two wheels a row */
+  --dir: 0; /* 1: the left plate is lighter, -1: the right one */
   position: relative;
   width: 100%;
-  max-width: 340px;
-  height: 196px;
+  max-width: calc(var(--beam) + var(--pan));
+  height: 156px;
   margin: 0 auto;
 }
 
+/* a third wheel on a plate starts a second row: room for it only then */
+.balance-scale:has(.balance-pan-wheels > :nth-child(3)) {
+  height: 204px;
+}
+
 .balance-scale[data-tilt="left"] {
-  --tilt: 8deg;
-  --lift: 16px;
+  --dir: 1;
 }
 
 .balance-scale[data-tilt="right"] {
-  --tilt: -8deg;
-  --lift: -16px;
+  --dir: -1;
 }
 
 .balance-post {
   position: absolute;
   left: calc(50% - 9px);
-  top: 120px;
+  bottom: 12px;
   width: 18px;
-  height: 64px;
+  height: 52px;
   border-radius: 4px 4px 0 0;
   background: #8a6a45;
 }
@@ -401,32 +406,33 @@ h2 {
 
 .balance-beam {
   position: absolute;
-  left: calc(50% - 115px);
-  top: 116px;
-  width: 230px;
+  left: calc(50% - var(--beam) / 2);
+  bottom: 64px;
+  width: var(--beam);
   height: 10px;
   border-radius: 5px;
   background: #b9822e;
-  transform: rotate(var(--tilt));
+  transform: rotate(calc(8deg * var(--dir)));
   transition: transform 0.4s ease-out;
 }
 
+/* each pan moves as its end of the beam: half the beam times sin 8deg */
 .balance-pan {
   position: absolute;
-  bottom: 52px;
-  width: 112px;
-  height: 140px;
+  bottom: 46px;
+  width: var(--pan);
+  height: 92px;
   transition: transform 0.4s ease-out;
 }
 
 .balance-pan-left {
-  left: calc(50% - 115px - 56px + 4px);
-  transform: translateY(calc(-1 * var(--lift)));
+  left: calc(50% - var(--beam) / 2 - var(--pan) / 2);
+  transform: translateY(calc(var(--beam) * -0.07 * var(--dir)));
 }
 
 .balance-pan-right {
-  right: calc(50% - 115px - 56px + 4px);
-  transform: translateY(var(--lift));
+  right: calc(50% - var(--beam) / 2 - var(--pan) / 2);
+  transform: translateY(calc(var(--beam) * 0.07 * var(--dir)));
 }
 
 /* the plate button: the blue dish, 44 px tall to the finger; the wheels sit on it */
@@ -501,6 +507,28 @@ h2 {
 @media (max-width: 767.98px) {
   .panel:has(.balance) {
     margin-top: 12vh;
+  }
+}
+
+/* on a computer the puzzle takes most of the screen (Benjamin, 2026-12-17); the solved panel keeps its width */
+@media (min-width: 900px) {
+  .panel:has(> .stack) {
+    width: min(62vw, 1000px);
+  }
+
+  .balance-scale {
+    --beam: 360px;
+    --pan: 196px; /* four wheels a row: a plate never needs a second one */
+  }
+
+  .balance-scale:has(.balance-pan-wheels > :nth-child(3)) {
+    height: 156px;
+  }
+
+  /* one row, centred, whatever is left on it */
+  .balance-shelf {
+    display: flex;
+    justify-content: center;
   }
 }
 
