@@ -1,7 +1,13 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { t } from './content/texts.ts'
+
+// reduced motion: the dialogues show their lines whole, no typing to wait for
+const media = window.matchMedia
+beforeEach(() => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(q => ({ ...media(q), matches: q.includes('prefers-reduced-motion') }))
+})
 
 // no vitest globals: Testing Library does not clean up by itself
 afterEach(() => {
@@ -18,21 +24,65 @@ const answer = async (text: string) => {
   fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
 }
 
+/** "<name>: <text>" of a line, as the game shows it; a stage direction has no name. */
+const line = (who: string | undefined, id: string) => `${who ? t(`name.${who}`) : 'narration'}: ${t(id)}`
+
+/** Taps through the open dialogue, line by line, then "Continuer"; returns the lines heard. */
+const readDialogue = async () => {
+  await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
+  const heard: string[] = []
+  for (;;) {
+    heard.push(`${document.querySelector('.vn-name')?.textContent ?? 'narration'}: ${document.querySelector('.vn .sr-only')?.textContent}`)
+    const next = screen.queryByRole('button', { name: 'Continuer' })
+    if (next) {
+      fireEvent.click(next)
+      return heard
+    }
+    fireEvent.click(document.querySelector('.vn')!)
+  }
+}
+
 test('App renders without error', () => {
   const { container } = render(<App />)
   expect(container).toBeTruthy()
 })
 
-test('the whole game: five test puzzles, then the final title', async () => {
+test('the whole game: five test puzzles, each solved with Doudou and Pipoune talking, then the final title', async () => {
   const { container } = render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))
-  for (let n = 1; n <= 5; n++) {
+  for (let n = 1; n <= 4; n++) {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t(`step${n}.title`))
     await answer('test')
-    fireEvent.click(await screen.findByRole('button', { name: 'Continuer' }))
+    expect(await readDialogue()).toEqual([line('doudou', `step${n}.success`), line('pipoune', `step${n}.pipoune`)])
   }
+  // step 5: The Devil arrives, the puzzle shows its title only; after it, his defeat, then Doudou and Pipoune
+  expect(await readDialogue()).toEqual([line(undefined, 'step5.intro'), line('devil', 'step5.devil')])
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step5.title'))
+  expect(screen.queryByText(t('step5.intro'))).toBeNull()
+  await answer('test')
+  expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
+  expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.title'))
   expect(container.querySelectorAll('.garland .on')).toHaveLength(5)
+})
+
+test("The Devil's arrival plays once per opening, not after a wrong answer", async () => {
+  saved(4)
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
+  await readDialogue()
+  await answer('raclette')
+  await screen.findByRole('alert')
+  expect(document.querySelector('.vn')).toBeNull()
+})
+
+test('a wrong answer opens no dialogue', async () => {
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))
+  await answer('raclette')
+  await screen.findByRole('alert')
+  expect(document.querySelector('.vn')).toBeNull()
 })
 
 test('a wrong answer shows the message, keeps the value, and a right one passes', async () => {
@@ -44,7 +94,7 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   expect(field.getAttribute('aria-invalid')).toBe('true')
   expect((field as HTMLInputElement).value).toBe('raclette')
   await answer('Test')
-  await screen.findByRole('button', { name: 'Continuer' })
+  await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
   expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
   expect(container.querySelector('.doudou-slot')?.getAttribute('aria-label')).toBe('Doudou — étape 1 (image à venir)')
 })
@@ -53,7 +103,7 @@ test('a solved step is saved at once', async () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))
   await answer('test')
-  await screen.findByRole('button', { name: 'Continuer' })
+  await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
   expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 1, hints: {} })
 })
 
@@ -96,6 +146,6 @@ test('a storage that throws: the game plays without resume', async () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))
   await answer('test')
-  fireEvent.click(await screen.findByRole('button', { name: 'Continuer' }))
+  await readDialogue()
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step2.title'))
 })
