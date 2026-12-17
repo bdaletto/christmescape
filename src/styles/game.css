@@ -402,6 +402,178 @@ h2 {
   }
 }
 
+/* ---------- visual novel dialogue ---------- */
+
+.vn-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 15%, transparent) 0%, color-mix(in srgb, var(--color-bg) 72%, transparent) 75%);
+}
+
+.vn {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 0 var(--space-4) var(--space-4);
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vn-stage {
+  position: relative;
+  max-width: 1120px;
+  height: 0;
+  margin: 0 auto;
+}
+
+.portrait {
+  position: absolute;
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: clamp(150px, 17vw, 250px);
+  aspect-ratio: 2 / 3;
+  padding: var(--space-2);
+  border: 2px dashed color-mix(in srgb, var(--color-primary) 70%, transparent);
+  border-radius: calc(var(--radius) * 1.5);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-surface) 92%, transparent));
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.portrait svg {
+  width: 84%;
+  margin-bottom: var(--space-2);
+  fill: color-mix(in srgb, var(--color-text) 24%, transparent);
+}
+
+.portrait.speaker {
+  left: var(--space-4);
+  animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.portrait.listener {
+  right: var(--space-4);
+  filter: brightness(0.45) saturate(0.6);
+}
+
+@keyframes pop {
+  from { transform: translateY(24px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vn-box {
+  position: relative;
+  max-width: 1120px;
+  min-height: 140px;
+  margin: 0 auto;
+  padding: var(--space-5) calc(var(--space-5) + var(--space-3)) var(--space-4) var(--space-4);
+  border: 2px solid var(--color-primary);
+  border-radius: calc(var(--radius) * 1.5);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 14%, transparent), var(--shadow);
+}
+
+.vn-name {
+  position: absolute;
+  top: -20px;
+  left: var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.vn-box p {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * 1.08);
+}
+
+.vn-box p + p {
+  margin-top: var(--space-2);
+}
+
+.vn-next {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-title);
+  line-height: 1;
+  animation: nudge 1s ease-in-out infinite;
+}
+
+.vn-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+@media (max-width: 767.98px) {
+  .vn {
+    padding: 0 var(--space-2) var(--space-2);
+  }
+
+  .portrait {
+    width: 104px;
+    bottom: var(--space-4);
+    font-size: 0;
+  }
+
+  .portrait svg {
+    margin-bottom: 0;
+  }
+
+  .portrait.speaker {
+    left: var(--space-2);
+  }
+
+  .portrait.listener {
+    display: none;
+  }
+
+  .vn-box {
+    min-height: 0;
+    padding: var(--space-5) var(--space-5) var(--space-3) var(--space-3);
+  }
+}
+
+/* a portrait image (none yet: silhouettes) fills its frame */
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Read by screen readers, not shown (the full copy of a typed line). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
