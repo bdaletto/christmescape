@@ -448,7 +448,7 @@ h2 {
   width: 18px;
   height: 52px;
   border-radius: 4px 4px 0 0;
-  background: #8a6a45;
+  background: var(--decor-wood);
 }
 
 .balance-post::after {
@@ -459,7 +459,7 @@ h2 {
   width: 108px;
   height: 12px;
   border-radius: 6px;
-  background: #6b4a2b;
+  background: var(--decor-wood-dark);
 }
 
 .balance-beam {
@@ -469,7 +469,7 @@ h2 {
   width: var(--beam);
   height: 10px;
   border-radius: 5px;
-  background: #b9822e;
+  background: color-mix(in srgb, var(--decor-gold) 75%, var(--decor-wood-dark));
   transform: rotate(calc(8deg * var(--dir)));
   transition: transform 0.4s ease-out;
 }
@@ -526,16 +526,16 @@ h2 {
   gap: var(--space-2) var(--space-3);
   min-height: 60px;
   padding-bottom: var(--space-2);
-  border-bottom: 6px solid #6b4a2b;
+  border-bottom: 6px solid var(--decor-wood-dark);
 }
 
 .balance-wheel {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 3px solid #b9822e;
+  border: 3px solid color-mix(in srgb, var(--decor-gold) 75%, var(--decor-wood-dark));
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #f6d27a, var(--color-primary) 60%, #c48f2f);
+  background: radial-gradient(circle at 40% 35%, var(--decor-gold-light), var(--color-primary) 60%, color-mix(in srgb, var(--decor-gold) 80%, var(--decor-wood-dark)));
   color: var(--color-primary-contrast);
   font: 700 18px var(--font-body);
   cursor: pointer;
