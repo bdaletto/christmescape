@@ -940,3 +940,177 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     transition: none !important;
   }
 }
+
+/* ---------- the pipe maze (riddle 4) ---------- */
+
+.maze-prompt {
+  margin: 0 0 var(--space-3);
+}
+
+/* the plan above its buttons; side by side once the panel is wide enough (the desktop panel of puzzles-3) */
+.panel:has(.maze) {
+  container-type: inline-size;
+}
+
+.maze-plan {
+  display: block;
+  width: 100%;
+  touch-action: none; /* a finger colours the pipes, it does not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.maze-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.maze-controls .btn {
+  min-height: 44px;
+}
+
+.maze-letters {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.maze-letters .btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.maze-controls .wrong {
+  width: 100%;
+}
+
+@container (min-width: 560px) {
+  /*
+   * The maze's parts and the rows under it (Mimoune, the rescue link) become one grid:
+   * the plan on the left, the prompt, the buttons, Mimoune and the link on the right (puzzles-4 T5).
+   */
+  .stack:has(> .maze) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-rows: repeat(4, auto) 1fr;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .stack:has(> .maze) > * + * {
+    margin-top: 0;
+  }
+
+  .maze,
+  .maze-body,
+  .maze-inner {
+    display: contents;
+  }
+
+  .maze-plan {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    /* the whole plan in the fixed desktop panel, cellar and its label included */
+    max-height: calc(100vh - 330px);
+  }
+
+  .maze-prompt,
+  .maze-controls,
+  .stack:has(> .maze) > :not(.maze) {
+    grid-column: 2;
+  }
+
+  .maze-prompt {
+    margin: 0;
+  }
+
+  .maze-controls {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    margin-top: 0;
+  }
+
+  .maze-letters .btn {
+    font-size: calc(var(--font-size-body) * 1.25);
+  }
+
+  .stack:has(> .maze) .hint-row .btn {
+    padding-inline: var(--space-2);
+    white-space: normal;
+  }
+}
+
+.maze-house {
+  fill: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  stroke: color-mix(in srgb, var(--color-text-muted) 35%, transparent);
+}
+
+.maze-floor {
+  stroke: color-mix(in srgb, var(--color-text-muted) 50%, transparent);
+  stroke-dasharray: 6 6;
+}
+
+.maze-label {
+  fill: var(--color-text-muted);
+  font-size: calc(var(--font-size-input) * 0.8);
+  text-anchor: middle;
+}
+
+.maze-pipe,
+.maze-paint,
+.maze-cut {
+  stroke-linecap: round;
+}
+
+.maze-pipe {
+  stroke: color-mix(in srgb, var(--color-accent) 30%, var(--color-surface));
+  stroke-width: 14;
+}
+
+/* the dark band where a bridge's upper pipe passes over the lower one */
+.maze-cut {
+  stroke: var(--color-bg);
+  stroke-width: 24;
+  stroke-linecap: butt;
+}
+
+.maze-paint {
+  stroke-width: 8;
+}
+
+.maze-paint.maze-a { stroke: var(--decor-red-light); }
+.maze-paint.maze-b { stroke: var(--color-success); }
+.maze-paint.maze-c { stroke: var(--decor-gold); }
+
+.maze-end circle {
+  stroke-width: 4;
+}
+
+.maze-end text {
+  fill: var(--color-bg);
+  font-size: var(--font-size-input);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.maze-end.is-exit circle { fill: var(--color-bg); }
+.maze-end.is-exit text { fill: var(--color-text); }
+.maze-end.maze-a circle { stroke: var(--decor-red-light); }
+.maze-end.maze-b circle { stroke: var(--color-success); }
+.maze-end.maze-c circle { stroke: var(--decor-gold); }
+.maze-end.maze-a:not(.is-exit) circle { fill: var(--decor-red-light); }
+.maze-end.maze-b:not(.is-exit) circle { fill: var(--color-success); }
+.maze-end.maze-c:not(.is-exit) circle { fill: var(--decor-gold); }
+
+/* the colour being drawn: its valve wears a light ring */
+.maze-end.is-active circle {
+  stroke: var(--color-text);
+  stroke-width: 5;
+}
+
+.maze-hit {
+  fill: transparent;
+  cursor: pointer;
+}

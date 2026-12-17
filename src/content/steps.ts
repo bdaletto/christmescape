@@ -31,7 +31,22 @@ export const steps: StepContent[] = [
       'Fais des groupes de trois : trois sur chaque plateau, deux sur l\'étagère. Quoi qu\'il arrive, il t\'en restera trois au plus… et avec trois, tu sais déjà faire.',
     ],
   },
-  testStep(4, 'c66199ed42e3c72f87fd9dcf8e31379dd7d260d8df486860a26228563ddbbf07'),
+  // Riddle 4, the cellar's pipes (puzzles-4): one letter, A, B or C, whose fingerprint only is written here.
+  {
+    id: 'step4',
+    puzzle: {
+      type: 'maze',
+      config: {
+        prompt: 'Relie chaque vanne à sa sortie : A à A′, B à B′, C à C′. Deux liaisons ne partagent jamais un tuyau ni une jonction ; elles peuvent se croiser là où un tuyau enjambe l\'autre. Une seule passe par le toit : laquelle ? Colorie au doigt pour essayer, puis touche ta réponse.',
+      },
+    },
+    answerHashes: ['338557bf6ab5488ea3c527b84e829cd01b7492c12ab162b2da4beca967cce9da'],
+    hints: [
+      'Mrrr… A n\'a qu\'une sortie : elle grimpe le long du mur de droite jusqu\'à mi-hauteur. Et C, elle, part vers la gauche, pas vers le haut.',
+      'B′ s\'atteint par la droite, en passant sur un pont. C′, elle, s\'atteint par le haut, miaou.',
+      'C ne passe pas par le toit : elle remonte la colonne de gauche par deux ponts, traverse presque tout en haut du plan, puis redescend sur C′. Avec elle en place, il ne reste plus qu\'un chemin à chacune des deux autres.',
+    ],
+  },
   testStep(5, '313ca6d06a4b32360f7eba0ad25a43f0baca8681654579573da4a0017b63269e'),
 ]
 

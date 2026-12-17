@@ -56,6 +56,15 @@ const proveOnTheBalance = async () => {
   fireEvent.click(screen.getByRole('button', { name: t('ui.balance-choose') }))
 }
 
+/** The maze: tries the letters until one opens Doudou's dialogue (the test does not know which is right). */
+const answerMaze = async () => {
+  for (const letter of ['A', 'B', 'C']) {
+    fireEvent.click(screen.getByRole('button', { name: letter }))
+    await waitFor(() => expect(document.querySelector('.vn') ?? screen.queryByRole('alert')).not.toBeNull())
+    if (document.querySelector('.vn')) return
+  }
+}
+
 /** "<name>: <text>" of a line, as the game shows it; a stage direction has no name. */
 const line = (who: string | undefined, id: string) => `${who ? t(`name.${who}`) : 'narration'}: ${t(id)}`
 
@@ -79,12 +88,12 @@ test('App renders without error', () => {
   expect(container).toBeTruthy()
 })
 
-test('the whole game: the puzzles, the balance at step 3, each solved with Doudou and Pipoune talking, then the final title', async () => {
+test('the whole game: the balance at step 3, the maze at step 4, each solved with Doudou and Pipoune talking, then the final title', async () => {
   const { container } = render(<App />)
   enter()
   for (let n = 1; n <= 4; n++) {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t(`step${n}.title`))
-    await (n === 3 ? proveOnTheBalance() : answer('test'))
+    await (n === 3 ? proveOnTheBalance() : n === 4 ? answerMaze() : answer('test'))
     expect(await readDialogue()).toEqual([line('doudou', `step${n}.success`), line('pipoune', `step${n}.pipoune`)])
   }
   // step 5: The Devil arrives, the puzzle shows its title only; after it, his defeat, then Doudou and Pipoune
