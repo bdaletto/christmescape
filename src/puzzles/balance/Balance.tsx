@@ -168,18 +168,21 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
       <p className="balance-counter">
         {locked ? t('ui.balance-locked') : t('ui.balance-counter', { n: state.weighings.length + 1 })}
       </p>
-      <div className="balance-scale" data-tilt={tilt ?? 'level'}>
-        <div className="balance-post" aria-hidden="true" />
-        <div className="balance-beam" aria-hidden="true" />
-        {pan('left', left)}
-        {pan('right', right)}
-      </div>
-      <p className="balance-result" role="status">
-        {last &&
-          t(RESULTS[last.outcome], { n: state.weighings.length, left: last.left.join(' '), right: last.right.join(' ') })}
-      </p>
-      <div className="balance-shelf" role="group" aria-label={t('ui.balance-shelf')} data-zone="shelf">
-        {on('shelf').map(wheel)}
+      {/* the drawing, its last result and the shelf: one block, on the left of a computer screen */}
+      <div className="balance-stage">
+        <div className="balance-scale" data-tilt={tilt ?? 'level'}>
+          <div className="balance-post" aria-hidden="true" />
+          <div className="balance-beam" aria-hidden="true" />
+          {pan('left', left)}
+          {pan('right', right)}
+        </div>
+        <p className="balance-result" role="status">
+          {last &&
+            t(RESULTS[last.outcome], { n: state.weighings.length, left: last.left.join(' '), right: last.right.join(' ') })}
+        </p>
+        <div className="balance-shelf" role="group" aria-label={t('ui.balance-shelf')} data-zone="shelf">
+          {on('shelf').map(wheel)}
+        </div>
       </div>
       {message && <p className="wrong" role="alert">{t(MESSAGES[message])}</p>}
       <div className="balance-actions">
