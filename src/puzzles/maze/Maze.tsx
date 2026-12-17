@@ -5,14 +5,14 @@ import type { MazeConfig } from './mazePuzzleType.ts'
 import { plan, type Junction, type Letter } from './plan.ts'
 
 const LETTERS = Object.keys(plan.links) as Letter[]
-// the drawing, in SVG units: S between junctions, M around the grid, TOP above it for the roof
-const S = 48, M = 30, TOP = 96
+// the drawing, in SVG units: S between junctions, M around the grid, TOP above it for the roof (as tight as the labels allow)
+const S = 48, M = 30, TOP = 60
 const W = 2 * M + (plan.cols - 1) * S
-const FLOOR = TOP + (plan.rows - 1) * S + M // bottom of the house
-const H = FLOOR + 22 // room for « cave » under the house, where no pipe goes
+const FLOOR = TOP + (plan.rows - 1) * S + 22 // bottom of the house, just under the valves
+const H = FLOOR + 16 // room for « cave » under the house, where no pipe goes
 
 const xy = (j: Junction): [number, number] => {
-  if (j === 'roof') return [W / 2, TOP - 76]
+  if (j === 'roof') return [W / 2, TOP - 52]
   const [c, r] = j.split(',').map(Number)
   return [M + c * S, TOP + r * S]
 }
@@ -154,8 +154,8 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
           >
             <rect className="maze-house" x={M - 20} y={TOP - 20} width={W - 2 * M + 40} height={FLOOR - TOP + 20} rx={8} />
             <line className="maze-floor" x1={M - 20} y1={TOP + (plan.rows - 1.5) * S} x2={W - M + 20} y2={TOP + (plan.rows - 1.5) * S} />
-            <text className="maze-label" x={W / 2} y={TOP - 44}>{t('ui.maze-roof')}</text>
-            <text className="maze-label" x={W / 2} y={H - 6}>{t('ui.maze-cellar')}</text>
+            <text className="maze-label" x={W / 2} y={TOP - 26}>{t('ui.maze-roof')}</text>
+            <text className="maze-label" x={W / 2} y={H - 3}>{t('ui.maze-cellar')}</text>
             {plan.pipes.map((p, i) => (isOver(p) ? null : pipe(p, i)))}
             {plan.pipes.map((p, i) => (isOver(p) ? pipe(p, i) : null))}
             {LETTERS.map(l =>
