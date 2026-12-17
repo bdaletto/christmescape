@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest'
 import type { StepContent } from '../game/types.ts'
+import { hashAnswer } from '../game/answer.ts'
 import { steps, validateSteps } from './steps.ts'
 
 const copy = () => structuredClone(steps)
 const refused = (list: StepContent[]) => expect(() => validateSteps(list)).toThrow(/^steps: /)
 
-test('the five test puzzles are valid', () => {
+test('the five puzzles are valid', () => {
   expect(steps).toHaveLength(5)
   expect(() => validateSteps(steps)).not.toThrow()
 })
@@ -42,4 +43,18 @@ test('a hash that is not 64 hex digits is refused', () => {
   const list = copy()
   list[4].answerHashes = ['abc']
   refused(list)
+})
+
+test('riddle 4 is the maze: exactly one of A, B, C is right, and Mimoune has 3 hints', async () => {
+  const step4 = steps[3]
+  expect(step4.puzzle.type).toBe('maze')
+  expect(step4.hints).toHaveLength(3)
+  const right = await Promise.all(['A', 'B', 'C'].map(async l => step4.answerHashes.includes(await hashAnswer('step4', l))))
+  expect(right.filter(Boolean)).toHaveLength(1)
+})
+
+test('a maze config without prompt is refused', () => {
+  const list = copy()
+  list[3].puzzle.config = {}
+  expect(() => validateSteps(list)).toThrow('steps: step4: maze puzzle: config needs a prompt')
 })
