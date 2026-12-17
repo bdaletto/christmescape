@@ -8,8 +8,10 @@ const lines = [
   ...steps.map(n => `step${n}.success`),
   ...steps.map(n => `step${n}.pipoune`),
   'step5.intro',
+  'step5.devil',
   'devil.defeat',
   'final.text',
+  'final.doudou',
   'final.pipoune',
   'hint',
 ]
@@ -23,6 +25,12 @@ test('every line of the game has a text and a style', () => {
     if (id !== 'hint') expect(texts, id).toHaveProperty([id])
     expect(() => lineStyle(id), id).not.toThrow()
   }
+})
+
+test('a stage direction is told by no one', () => {
+  expect(lineStyle('step5.intro')).toEqual({ speaker: 'narration' })
+  expect(lineStyle('final.text')).toEqual({ speaker: 'narration' })
+  expect(lineStyle('step5.devil')).toMatchObject({ speaker: 'devil', listener: 'pipoune' })
 })
 
 test('a line without a style throws', () => {

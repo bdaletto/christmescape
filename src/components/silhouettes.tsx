@@ -1,5 +1,5 @@
 // The drawn silhouettes of design/mockups/ui.js, shown while a character's image is not in the repo.
-// BUST, SANTA and DEVIL's outline take the fill of their CSS (.portrait svg); CAT and the DEVIL's suit carry theirs.
+// BUST and SANTA take the fill of their CSS (.portrait svg); CAT and DEVIL carry theirs.
 import type { Who } from '../content/dialogues.ts'
 
 /** Mimoune, the black cat (her badge and her portrait). */
@@ -33,10 +33,9 @@ export const Santa = () => (
   </svg>
 )
 
-/** The Devil: the bust of BUST in a dark suit, the face hidden by a plain mask with two slanted slits (drawn here, copied from nowhere). */
+/** The Devil: the shoulders of BUST in a dark suit, the head only a plain white mask with two slanted slits (drawn here, copied from nowhere). */
 export const Devil = () => (
   <svg viewBox="0 0 100 120" aria-hidden="true">
-    <circle cx="50" cy="38" r="24" />
     <path d="M8 120 Q10 74 50 70 Q90 74 92 120Z" style={{ fill: 'var(--decor-black, black)' }} />
     <path d="M40 71 L50 96 L60 71 Q50 74 40 71Z" style={{ fill: 'var(--decor-white, white)' }} />
     <path d="M47 76 L53 76 L55 100 L50 106 L45 100Z" style={{ fill: 'var(--decor-red, red)' }} />

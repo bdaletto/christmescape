@@ -90,12 +90,15 @@ export function Dialogue({ lines, onDone }: { lines: DialogueLine[]; onDone?: ()
     <>
       <div className="vn-dim" onClick={advance} />
       <section className="vn" onClick={advance}>
-        <div className="vn-stage">
-          <Portrait key={`${index}-speaker`} who={style.speaker} emotion={style.emotion} role="speaker" />
-          <Portrait who={style.listener} emotion={style.listenerEmotion} role="listener" />
-        </div>
-        <div className="vn-box" ref={box} tabIndex={-1}>
-          <span className="vn-name">{t(`name.${style.speaker}`)}</span>
+        {/* a stage direction: no one speaks it, so no portrait and no name */}
+        {style.speaker !== 'narration' && (
+          <div className="vn-stage">
+            <Portrait key={`${index}-speaker`} who={style.speaker} emotion={style.emotion} role="speaker" />
+            <Portrait who={style.listener} emotion={style.listenerEmotion} role="listener" />
+          </div>
+        )}
+        <div className={style.speaker === 'narration' ? 'vn-box is-narration' : 'vn-box'} ref={box} tabIndex={-1}>
+          {style.speaker !== 'narration' && <span className="vn-name">{t(`name.${style.speaker}`)}</span>}
           <span className="sr-only" aria-live="polite">{line.text.join(' ')}</span>
           {line.text.map((p, i) => (
             <p key={i} aria-hidden="true">{shown(p, i)}</p>

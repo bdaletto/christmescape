@@ -564,6 +564,20 @@ h2 {
   object-fit: contain;
 }
 
+/* a stage direction: told by no one, no name tab, in italics */
+.vn-box.is-narration {
+  padding-top: var(--space-4);
+}
+
+.vn-box.is-narration p {
+  font-style: italic;
+}
+
+/* while someone speaks, the label of Doudou's slot does not show through the veil */
+body:has(.vn) .scene .doudou-slot :is(.chip, text) {
+  visibility: hidden;
+}
+
 /* Read by screen readers, not shown (the full copy of a typed line). */
 .sr-only {
   position: absolute;

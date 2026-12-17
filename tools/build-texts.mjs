@@ -25,12 +25,21 @@ fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(Object.fromEntries(ids.map(id => [id, texts[id]])), null, 2) + '\n', 'utf8');
 console.log(`build-texts: ${ids.length} texts written to src/content/texts.json`);
 
-// "Émotions des dialogues": | réplique | parle | émotion | en face | émotion en face |, first column without backticks
+// "Émotions des dialogues": | réplique | parle | émotion | en face | émotion en face |, first column without backticks;
+// a stage direction speaks "narration", with "-" in the three other columns
 const characters = ['doudou', 'pipoune', 'mimoune', 'devil'];
 const table = scenario.split(/^### Émotions des dialogues$/m)[1]?.split(/^#/m)[0] ?? '';
 const dialogues = {};
 for (const m of table.matchAll(/^\| ([a-z0-9.-]+) \| ([a-z-]+) \| ([a-z-]+) \| ([a-z-]+) \| ([a-z-]+) \|$/gm)) {
   const [, line, speaker, emotion, listener, listenerEmotion] = m;
+  if (speaker === 'narration') {
+    if ([emotion, listener, listenerEmotion].some(c => c !== '-')) {
+      console.error(`build-texts: the narration line ${line} has no emotion nor listener ("-")`);
+      process.exit(1);
+    }
+    dialogues[line] = { speaker };
+    continue;
+  }
   for (const who of [speaker, listener]) {
     if (!characters.includes(who)) {
       console.error(`build-texts: unknown character ${who} in dialogue ${line}`);

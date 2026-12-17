@@ -54,31 +54,32 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `intro.note` | Bonsoir, Pipoune. Votre Père Noël ne descendra pas : j'ai piégé votre cheminée de cinq mécanismes. Résolvez mes quatre casse-têtes… si vous le pouvez. Pour le cinquième, c'est moi qu'il faudra battre. — The Devil |
 | `step1.title` | Le train du grenier |
 | `step1.intro` | Au grenier, un petit train tourne sur un pont de bois. Son cadran de vitesse verrouille le clapet qui bouche le conduit. Donne-lui la bonne vitesse pour l'ouvrir. |
-| `step1.success` | « Ah, je t'entends ! Bon. J'ai peut-être pris une petite raclette avant de partir. Trois. Quatre, avec la dernière tranche. » |
+| `step1.success` | Ah, je t'entends ! Bon. J'ai peut-être pris une petite raclette avant de partir. Trois. Quatre, avec la dernière tranche. |
 | `step2.title` | Les balances de la cuisine |
 | `step2.intro` | Dans la cuisine, deux balances pèsent le sucre des sablés, mais leur écran est cassé. Le cadenas du deuxième mécanisme attend le poids exact du sucre. |
-| `step2.success` | « Mon bras droit est libre ! Je peux enfin me gratter le nez. » |
+| `step2.success` | Mon bras droit est libre ! Je peux enfin me gratter le nez. |
 | `step3.title` | Les meules du cellier |
 | `step3.intro` | Huit meules de raclette, toutes pareilles. L'une est creuse : elle cache la clé du troisième mécanisme. Tu n'as droit qu'à deux pesées. |
-| `step3.success` | « Le sac est sauvé, et mon bras aussi ! Il ne reste plus que… le ventre. » |
+| `step3.success` | Le sac est sauvé, et mon bras aussi ! Il ne reste plus que… le ventre. |
 | `step4.title` | Les tuyaux de la cave |
 | `step4.intro` | Dans la cave, le plan des tuyaux de la cheminée. Trois vannes à relier, sans jamais repasser par le même tuyau. L'une des liaisons devra passer par le toit : laquelle ? |
-| `step4.success` | « Je glisse… je glisse… Aïe ! Mes bottes sont coincées : il reste un dernier verrou ! » |
+| `step4.success` | Je glisse… je glisse… Aïe ! Mes bottes sont coincées : il reste un dernier verrou ! |
 | `step5.title` | The Devil |
-| `step5.intro` | Quand tu reviens au salon, un homme masqué est assis à la table basse. « Bravo, Pipoune. Quatre verrous sur cinq… Le dernier, c'est moi. Une partie de Go bloqueur. Gagnez, et votre Père Noël est libre. » |
-| `devil.defeat` | « C'est impossible!!! Personne ne devrait pouvoir me battre! Je reviendrai un jour, vous verrez! » |
-| `step5.success` | « Plus rien ne me retient ! Attention, j'arriiive ! » |
+| `step5.intro` | Quand tu reviens au salon, un homme masqué est assis à la table basse. |
+| `step5.devil` | Bravo, Pipoune. Quatre verrous sur cinq… Le dernier, c'est moi. Une partie de Go bloqueur. Gagnez, et votre Père Noël est libre. |
+| `devil.defeat` | C'est impossible!!! Personne ne devrait pouvoir me battre! Je reviendrai un jour, vous verrez! |
+| `step5.success` | Plus rien ne me retient ! Attention, j'arriiive ! |
 
 ### Répliques de Pipoune
 
 | id | texte |
 | :--- | :--- |
-| `step1.pipoune` | « Ce n'est pas la raclette, Doudou : c'est un piège. Enfin… pas *seulement* la raclette. » |
-| `step2.pipoune` | « Gratte doucement, tu fais tomber de la suie sur le sapin. » |
-| `step3.pipoune` | « Il a caché la clé dans une raclette. Ce méchant te connaît bien. » |
-| `step4.pipoune` | « T'inquiète pas, Doudou, je sais comment te libérer ! À nous deux, « The Devil » ! » |
-| `step5.pipoune` | « Atterris sur le tapis, pas sur le chat ! » |
-| `final.pipoune` | « Tu sens la suie et le fromage… mais je t'aime. Joyeux Noël ! » |
+| `step1.pipoune` | Ce n'est pas la raclette, Doudou : c'est un piège. Enfin… pas *seulement* la raclette. |
+| `step2.pipoune` | Gratte doucement, tu fais tomber de la suie sur le sapin. |
+| `step3.pipoune` | Il a caché la clé dans une raclette. Ce méchant te connaît bien. |
+| `step4.pipoune` | T'inquiète pas, Doudou, je sais comment te libérer ! À nous deux, « The Devil » ! |
+| `step5.pipoune` | Atterris sur le tapis, pas sur le chat ! |
+| `final.pipoune` | Tu sens la suie et le fromage… mais je t'aime. Joyeux Noël ! |
 
 ### Interface
 
@@ -108,12 +109,14 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | id | texte |
 | :--- | :--- |
 | `final.title` | Doudou est libre ! |
-| `final.text` | Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet pendant que Mimoune renifle sa barbe pleine de fromage : « Merci, Pipoune. Et merci Mimoune. Ça, c'est pour toi. Joyeux Noël ! » |
+| `final.text` | Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet pendant que Mimoune renifle sa barbe pleine de fromage. |
+| `final.doudou` | Merci, Pipoune. Et merci Mimoune. Ça, c'est pour toi. Joyeux Noël ! |
 | `final.image-alt` | Le cadeau de Pipoune |
 
 ### Émotions des dialogues
 
 Les émotions sont celles des portraits de `docs/art-direction.md` ; `sur-de-lui` et `furieux` sont les deux portraits de The Devil, à dessiner avec ses images.
+Une didascalie (ce qui décrit la scène, sans être dit par un personnage) parle `narration`, sans émotion ni personnage en face (`-`) : elle s'affiche dans le cadre, en italique, sans nom ni portrait.
 
 | réplique | parle | émotion | en face | émotion en face |
 | :--- | :--- | :--- | :--- | :--- |
@@ -125,11 +128,13 @@ Les émotions sont celles des portraits de `docs/art-direction.md` ; `sur-de-lui
 | step3.pipoune | pipoune | amusee | doudou | mauvaise-foi |
 | step4.success | doudou | penaud | pipoune | pensive |
 | step4.pipoune | pipoune | pensive | doudou | penaud |
-| step5.intro | devil | sur-de-lui | pipoune | pensive |
+| step5.intro | narration | - | - | - |
+| step5.devil | devil | sur-de-lui | pipoune | pensive |
 | devil.defeat | devil | furieux | pipoune | amusee |
 | step5.success | doudou | ravi | pipoune | amusee |
 | step5.pipoune | pipoune | amusee | doudou | ravi |
-| final.text | doudou | ravi | pipoune | emue |
+| final.text | narration | - | - | - |
+| final.doudou | doudou | ravi | pipoune | emue |
 | final.pipoune | pipoune | emue | doudou | ravi |
 | hint | mimoune | malicieuse | pipoune | pensive |
 

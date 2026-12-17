@@ -97,3 +97,15 @@ test('focus goes to the box, and back to the button that opened it', () => {
   expect(document.activeElement).toBe(opener)
   opener.remove()
 })
+
+test('a stage direction shows in italics, with no name and no portrait', () => {
+  const { container } = render(<Dialogue lines={[{ lineId: 'step5.intro', text: ['Un homme masqué.'] }, { lineId: 'step5.devil', text: ['Bravo.'] }]} />)
+  expect(container.querySelector('.vn-box')?.classList.contains('is-narration')).toBe(true)
+  expect(container.querySelector('.vn-name')).toBeNull()
+  expect(container.querySelector('.portrait')).toBeNull()
+  fireEvent.click(container.querySelector('.vn')!)
+  fireEvent.click(container.querySelector('.vn')!)
+  expect(container.querySelector('.vn-box')?.classList.contains('is-narration')).toBe(false)
+  expect(container.querySelector('.vn-name')?.textContent).toBe(t('name.devil'))
+  expect(container.querySelector('.portrait.speaker')?.getAttribute('data-who')).toBe('devil')
+})
