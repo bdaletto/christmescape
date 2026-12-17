@@ -1,0 +1,161 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import { t } from '../../content/texts.ts'
+import type { PuzzleProps } from '../../game/types.ts'
+import type { MazeConfig } from './mazePuzzleType.ts'
+import { plan, type Junction, type Letter } from './plan.ts'
+
+const LETTERS = Object.keys(plan.links) as Letter[]
+// the drawing, in SVG units: S between junctions, M around the grid, TOP above it for the roof
+const S = 48, M = 30, TOP = 96
+const W = 2 * M + (plan.cols - 1) * S
+const FLOOR = TOP + (plan.rows - 1) * S + M // bottom of the house
+const H = FLOOR + 22 // room for « cave » under the house, where no pipe goes
+
+const xy = (j: Junction): [number, number] => {
+  if (j === 'roof') return [W / 2, TOP - 76]
+  const [c, r] = j.split(',').map(Number)
+  return [M + c * S, TOP + r * S]
+}
+const key = (a: Junction, b: Junction) => (a < b ? `${a}|${b}` : `${b}|${a}`)
+const pipeAt = new Map(plan.pipes.map(([a, b], i) => [key(a, b), i]))
+/** a bridge's upper pipe: horizontal and two cells long */
+const isOver = ([a, b]: [Junction, Junction]) => a !== 'roof' && b !== 'roof' && xy(a)[1] === xy(b)[1] && Math.abs(xy(a)[0] - xy(b)[0]) === 2 * S
+const junctions = [...new Set(plan.pipes.flat())]
+const ends = new Map<Junction, Letter>(LETTERS.flatMap(l => plan.links[l].map(j => [j, l] as [Junction, Letter])))
+
+type Paths = Record<Letter, Junction[]>
+const empty = (): Paths => ({ A: [], B: [], C: [] })
+
+/** The path of `l` once the finger reaches `j`: one pipe more, one less (going back), or unchanged (refused). */
+function extend(paths: Paths, l: Letter, j: Junction): Junction[] {
+  const path = paths[l]
+  const last = path[path.length - 1]
+  if (j === last) return path
+  if (j === path[path.length - 2]) return path.slice(0, -1)
+  if (last === plan.links[l][1] || !pipeAt.has(key(last, j))) return path
+  if (LETTERS.some(o => paths[o].includes(j))) return path // a junction takes one colour only
+  if (ends.has(j) && ends.get(j) !== l) return path // nor another link's valve or exit
+  return [...path, j]
+}
+
+/** The cellar's pipe plan: colour the links with a finger or the mouse, then answer A, B or C. */
+export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
+  const [paths, setPaths] = useState<Paths>(empty)
+  const [active, setActive] = useState<Letter | null>(null)
+  const [wrong, setWrong] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const drawing = useRef<Letter | null>(null)
+  const checking = useRef(false)
+
+  const owner = new Map<number, Letter>()
+  for (const l of LETTERS) paths[l].forEach((j, k) => k && owner.set(pipeAt.get(key(paths[l][k - 1], j))!, l))
+
+  const junctionAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('[data-j]') as SVGElement | null)?.dataset.j
+
+  const down = (e: PointerEvent<SVGSVGElement>) => {
+    const j = (e.target as Element).closest<SVGElement>('[data-j]')?.dataset.j
+    if (!j) return
+    // a valve, or the end of a coloured path, picks that colour up
+    const l = LETTERS.find(o => (paths[o].length ? paths[o][paths[o].length - 1] === j : plan.links[o][0] === j))
+    if (!l) return
+    setActive(l)
+    drawing.current = l
+    if (!paths[l].length) setPaths(p => ({ ...p, [l]: [j] }))
+  }
+  const move = (e: PointerEvent<SVGSVGElement>) => {
+    const l = drawing.current
+    if (!l) return
+    // the finger keeps its first target (pointer capture): ask the page what is under it
+    const j = junctionAt(e.clientX, e.clientY)
+    if (j) setPaths(p => ({ ...p, [l]: extend(p, l, j) }))
+  }
+  const up = () => {
+    drawing.current = null
+  }
+
+  const answer = async (l: Letter) => {
+    if (checking.current) return
+    checking.current = true
+    setBusy(true)
+    setWrong(false)
+    const ok = await check(l)
+    checking.current = false
+    if (!ok) {
+      setWrong(true)
+      setBusy(false)
+    }
+  }
+
+  const pipe = ([a, b]: [Junction, Junction], i: number) => {
+    const [x1, y1] = xy(a), [x2, y2] = xy(b)
+    const l = owner.get(i)
+    const mx = (x1 + x2) / 2
+    return (
+      <g key={i}>
+        {/* the upper pipe of a bridge cuts the one below it */}
+        {isOver([a, b]) && <line className="maze-cut" x1={mx - 13} y1={y1} x2={mx + 13} y2={y2} />}
+        <line className="maze-pipe" x1={x1} y1={y1} x2={x2} y2={y2} />
+        {l && <line className={`maze-paint maze-${l.toLowerCase()}`} data-pipe={i} x1={x1} y1={y1} x2={x2} y2={y2} />}
+      </g>
+    )
+  }
+
+  return (
+    <div className="maze">
+      <p className="maze-prompt">{config.prompt}</p>
+      <div className="maze-body">
+        <div className="maze-inner">
+          <svg
+            className="maze-plan"
+            viewBox={`0 0 ${W} ${H}`}
+            role="img"
+            aria-label={t('step4.title')}
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+          >
+            <rect className="maze-house" x={M - 20} y={TOP - 20} width={W - 2 * M + 40} height={FLOOR - TOP + 20} rx={8} />
+            <line className="maze-floor" x1={M - 20} y1={TOP + (plan.rows - 1.5) * S} x2={W - M + 20} y2={TOP + (plan.rows - 1.5) * S} />
+            <text className="maze-label" x={W / 2} y={TOP - 44}>{t('ui.maze-roof')}</text>
+            <text className="maze-label" x={M - 20} y={H - 6} textAnchor="start">{t('ui.maze-cellar')}</text>
+            {plan.pipes.map((p, i) => (isOver(p) ? null : pipe(p, i)))}
+            {plan.pipes.map((p, i) => (isOver(p) ? pipe(p, i) : null))}
+            {LETTERS.map(l =>
+              plan.links[l].map((j, k) => {
+                const [cx, cy] = xy(j)
+                return (
+                  <g key={j} className={`maze-end maze-${l.toLowerCase()}${k ? ' is-exit' : ''}${!k && active === l ? ' is-active' : ''}`}>
+                    <circle cx={cx} cy={cy} r={15} />
+                    <text x={cx} y={cy + 6}>{k ? `${l}′` : l}</text>
+                  </g>
+                )
+              }),
+            )}
+            {/* touch targets, 44 units wide, on top of everything */}
+            {junctions.filter(j => j !== 'roof').map(j => {
+              const [cx, cy] = xy(j)
+              return <circle key={j} className="maze-hit" data-j={j} cx={cx} cy={cy} r={22} />
+            })}
+          </svg>
+          <div className="maze-controls">
+            <div className="maze-letters">
+              {LETTERS.map(l => (
+                <button key={l} className="btn" type="button" disabled={busy} onClick={() => void answer(l)}>
+                  {l}
+                </button>
+              ))}
+            </div>
+            <button className="btn btn-ghost" type="button" disabled={!active} onClick={() => active && setPaths(p => ({ ...p, [active]: [] }))}>
+              {t('ui.maze-clear')}
+            </button>
+            <button className="btn btn-ghost" type="button" onClick={() => setPaths(empty())}>
+              {t('ui.maze-clear-all')}
+            </button>
+            {wrong && <p className="wrong" role="alert">{t('ui.wrong')}</p>}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
