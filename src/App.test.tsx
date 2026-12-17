@@ -37,6 +37,25 @@ const answer = async (text: string) => {
   fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
 }
 
+// step 3: 3 against 3, then 1 against 1 between two candidates; ties go to the left plate (Math.random 0)
+const proveOnTheBalance = async () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  const put = (plate: string, ...wheels: number[]) =>
+    wheels.forEach(n => {
+      fireEvent.click(screen.getByRole('button', { name: `Meule ${n}` }))
+      fireEvent.click(screen.getByRole('button', { name: `Plateau de ${plate}` }))
+    })
+  put('gauche', 1, 2, 3)
+  put('droite', 4, 5, 6)
+  fireEvent.click(screen.getByRole('button', { name: 'Peser' }))
+  for (const n of [1, 2, 3, 4, 5, 6]) for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole('button', { name: `Meule ${n}` }))
+  put('gauche', 1)
+  put('droite', 2)
+  fireEvent.click(screen.getByRole('button', { name: 'Peser' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Meule 1' }))
+  fireEvent.click(screen.getByRole('button', { name: t('ui.balance-choose') }))
+}
+
 /** "<name>: <text>" of a line, as the game shows it; a stage direction has no name. */
 const line = (who: string | undefined, id: string) => `${who ? t(`name.${who}`) : 'narration'}: ${t(id)}`
 
@@ -60,12 +79,12 @@ test('App renders without error', () => {
   expect(container).toBeTruthy()
 })
 
-test('the whole game: five test puzzles, each solved with Doudou and Pipoune talking, then the final title', async () => {
+test('the whole game: the puzzles, the balance at step 3, each solved with Doudou and Pipoune talking, then the final title', async () => {
   const { container } = render(<App />)
   enter()
   for (let n = 1; n <= 4; n++) {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t(`step${n}.title`))
-    await answer('test')
+    await (n === 3 ? proveOnTheBalance() : answer('test'))
     expect(await readDialogue()).toEqual([line('doudou', `step${n}.success`), line('pipoune', `step${n}.pipoune`)])
   }
   // step 5: The Devil arrives, the puzzle shows its title only; after it, his defeat, then Doudou and Pipoune
