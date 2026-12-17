@@ -163,10 +163,59 @@ test('the facade hides the cut-away house from the outside camera only', () => {
   const parts = [...host.querySelectorAll('.facade')]
   expect(parts.map(e => e.tagName.toLowerCase())).toEqual(['div', 'canvas']) // its depth, then its effects
   expect(parts.every(e => !e.classList.contains('is-hidden'))).toBe(true)
-  scene.setCamera('home')
+  scene.setCamera('puzzle')
+  scene.setCamera('home') // a second change cut the entry short: inside at once
   expect(parts.every(e => e.classList.contains('is-hidden'))).toBe(true)
   scene.destroy()
   const inside = mountScene(host, { camera: 'home' })
   expect([...host.querySelectorAll('.facade')].every(e => e.classList.contains('is-hidden'))).toBe(true)
   inside.destroy()
+})
+
+test('leaving the outside camera zooms to the door, fades the facade, then frames the room, in 2.3 s', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] })
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390)
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(844)
+  const ref = document.createElement('div')
+  const home = mountScene(ref, { camera: 'home' })
+  const room = ref.querySelector('svg')!.getAttribute('viewBox')
+  home.destroy()
+
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'outside' })
+  const svg = host.querySelector('svg')!
+  const width = () => Number(svg.getAttribute('viewBox')!.split(' ')[2])
+  const outside = width()
+  const facade = host.querySelector('.depth.facade')!
+  scene.setCamera('home')
+  vi.advanceTimersByTime(1100)
+  expect(width()).toBeLessThan(outside / 2) // close on the door, nearer than the room
+  expect(width()).toBeLessThan(Number(room!.split(' ')[2]))
+  expect(facade.classList.contains('is-hidden')).toBe(false)
+  vi.advanceTimersByTime(200)
+  expect(facade.classList.contains('is-hidden')).toBe(true) // fading (scene.css)
+  vi.advanceTimersByTime(1100)
+  expect(svg.getAttribute('viewBox')).toBe(room)
+  scene.destroy()
+})
+
+test('with reduced motion, leaving the outside camera fades the facade and frames the room at once', () => {
+  const real = window.matchMedia
+  window.matchMedia = (query: string) => ({ ...real(query), matches: true })
+  try {
+    const ref = document.createElement('div')
+    const home = mountScene(ref, { camera: 'home' })
+    const room = ref.querySelector('svg')!.getAttribute('viewBox')
+    home.destroy()
+    const host = document.createElement('div')
+    const scene = mountScene(host, { camera: 'outside' })
+    scene.setCamera('home')
+    expect(host.querySelector('svg')!.getAttribute('viewBox')).toBe(room)
+    expect(host.querySelector('.depth.facade')!.classList.contains('is-hidden')).toBe(true)
+    scene.destroy()
+  } finally {
+    window.matchMedia = real
+  }
+  const css = readFileSync('src/scene/scene.css', 'utf8')
+  expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.facade\.is-hidden\s*\{\s*transition: opacity 0\.4s/)
 })

@@ -503,7 +503,11 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   const facadePlane = planes.find(p => p.depth === 0.51)
   const facadeParts = [host.querySelector<HTMLElement>('.depth[data-depth="0.51"]')!, facadePlane?.canvas].filter(e => e !== undefined)
   for (const el of facadeParts) el.classList.add('facade')
-  const showFacade = (show: boolean) => { for (const el of facadeParts) el.classList.toggle('is-hidden', !show) }
+  let facadeShown = true
+  const showFacade = (show: boolean) => {
+    facadeShown = show
+    for (const el of facadeParts) el.classList.toggle('is-hidden', !show)
+  }
   const shots: Effect[] = [] // shooting stars, on the sky's plane
   let layers = [...host.querySelectorAll<HTMLElement>('.depth')]
 
@@ -576,7 +580,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   }
   const draw = (now?: number) => {
     for (const p of planes) {
-      if (!p.ctx || (p === facadePlane && camera !== 'outside')) continue
+      if (!p.ctx || (p === facadePlane && !facadeShown)) continue
       p.ctx.setTransform(1, 0, 0, 1, 0, 0)
       p.ctx.clearRect(0, 0, W * dpr, H * dpr)
       drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...p.list, ...shots] : p.list, colours, box, W, H, dpr, offset, now)
@@ -600,20 +604,47 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     for (const l of layers) place(l) // the parallax in px depends on the camera's scale
     if (reduced) draw() // no loop to follow the camera
   }
+  /** Runs the camera through `legs`, one after the other; each leg calls its `then` when it ends. */
+  type Leg = { to: number[]; ms: number; ease: (p: number) => number; then?: () => void }
+  const glide = (from: number[], legs: Leg[]) => {
+    let i = 0, start = performance.now()
+    const step = (now: number) => {
+      const leg = legs[i], p = Math.min((now - start) / leg.ms, 1), e = leg.ease(p)
+      frameTo(from.map((a, k) => a + (leg.to[k] - a) * e))
+      if (p >= 1) {
+        leg.then?.()
+        from = leg.to; i++; start = now
+        if (i === legs.length) return
+      }
+      cameraFrame = requestAnimationFrame(step)
+    }
+    cameraFrame = requestAnimationFrame(step)
+  }
+  /** A box `w` world units wide (or high, whichever is smaller on screen) centred on (x, y). */
+  const boxOn = (x: number, y: number, w: number) => {
+    const W = svg.clientWidth || innerWidth, H = svg.clientHeight || innerHeight, s = Math.min(W / w, H / w)
+    return [x - W / s / 2, y - H / s / 2, W / s, H / s]
+  }
+  const easeOut = (p: number) => 1 - (1 - p) ** 3
+  const easeInOut = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2)
+  /* Camera: framed at once, then glides 600 ms (ease-out) on each change. Leaving the outside camera enters the chalet
+     (2.3 s in all, the delay of the panel that follows, in game.css): 1.2 s to its door, 0.5 s there while the facade
+     fades out, 0.6 s to the room. Reduced motion: the facade fades (scene.css), the camera jumps. */
   const setCamera = (next: CameraName) => {
+    const entering = camera === 'outside' && next !== 'outside'
     camera = next
-    showFacade(next === 'outside')
     cancelAnimationFrame(cameraFrame)
     const to = viewBoxFor(svg, next)
     const from = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
-    if (reduced || from.length !== 4 || from.some(Number.isNaN)) { frameTo(to); return }
-    const start = performance.now()
-    const step = (now: number) => {
-      const p = Math.min((now - start) / 600, 1), e = 1 - (1 - p) ** 3
-      frameTo(from.map((a, i) => a + (to[i] - a) * e))
-      if (p < 1) cameraFrame = requestAnimationFrame(step)
-    }
-    cameraFrame = requestAnimationFrame(step)
+    if (!entering || reduced) showFacade(next === 'outside')
+    if (reduced || from.length !== 4 || from.some(Number.isNaN)) { showFacade(next === 'outside'); frameTo(to); return }
+    if (!entering) { glide(from, [{ to, ms: 600, ease: easeOut }]); return }
+    const door = boxOn(800, 600, 260)
+    glide(from, [
+      { to: door, ms: 1200, ease: easeInOut, then: () => showFacade(false) },
+      { to: door, ms: 500, ease: p => p }, // still: the facade's canvas is no longer redrawn while it fades
+      { to, ms: 600, ease: easeOut },
+    ])
   }
 
   showFacade(camera === 'outside')
@@ -623,6 +654,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   let lastW = innerWidth, lastH = innerHeight
   listen('resize', () => {
     cancelAnimationFrame(cameraFrame)
+    showFacade(camera === 'outside') // an entry cut short lands inside
     size()
     // a phone's address bar showing or hiding changes only the height a little: keep the flakes
     if (innerWidth !== lastW || Math.abs(innerHeight - lastH) >= 120) { lastW = innerWidth; lastH = innerHeight; makeFlakes() }

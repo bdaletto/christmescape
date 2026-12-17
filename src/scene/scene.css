@@ -87,9 +87,16 @@
   overflow: visible;
 }
 
-/* The chalet's front (its depth and its canvas) hides the cut-away house from the outside camera only. */
+/* The chalet's front (its depth and its canvas) hides the cut-away house from the outside camera only;
+   entering the chalet fades it out in 0.5 s (0.4 s with reduced motion: a fade, no move). */
+.scene .facade {
+  transition: opacity 0.5s linear;
+}
+
 .scene .facade.is-hidden {
+  opacity: 0;
   visibility: hidden;
+  transition: opacity 0.5s linear, visibility 0s linear 0.5s;
 }
 
 /* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
@@ -157,5 +164,9 @@
   .scene *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .scene .facade.is-hidden {
+    transition: opacity 0.4s linear, visibility 0s linear 0.4s !important;
   }
 }
