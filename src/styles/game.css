@@ -755,7 +755,6 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 .maze-plan {
   display: block;
   width: 100%;
-  max-height: 80vh;
   touch-action: none; /* a finger colours the pipes, it does not scroll the page */
   user-select: none;
   -webkit-user-select: none;
@@ -780,6 +779,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 .maze-letters .btn {
   flex: 1;
+  min-width: 0;
+  padding-inline: 0;
 }
 
 .maze-controls .wrong {
@@ -789,9 +790,14 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 @container (min-width: 560px) {
   .maze-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 11rem;
+    grid-template-columns: minmax(0, 1fr) 12rem;
     gap: var(--space-4);
     align-items: center;
+  }
+
+  /* the whole plan in the fixed desktop panel, beside its buttons */
+  .maze-plan {
+    max-height: 62vh;
   }
 
   .maze-controls {

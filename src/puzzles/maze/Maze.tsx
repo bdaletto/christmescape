@@ -118,7 +118,7 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
             <rect className="maze-house" x={M - 20} y={TOP - 20} width={W - 2 * M + 40} height={FLOOR - TOP + 20} rx={8} />
             <line className="maze-floor" x1={M - 20} y1={TOP + (plan.rows - 1.5) * S} x2={W - M + 20} y2={TOP + (plan.rows - 1.5) * S} />
             <text className="maze-label" x={W / 2} y={TOP - 44}>{t('ui.maze-roof')}</text>
-            <text className="maze-label" x={M - 20} y={H - 6} textAnchor="start">{t('ui.maze-cellar')}</text>
+            <text className="maze-label" x={W / 2} y={H - 6}>{t('ui.maze-cellar')}</text>
             {plan.pipes.map((p, i) => (isOver(p) ? null : pipe(p, i)))}
             {plan.pipes.map((p, i) => (isOver(p) ? pipe(p, i) : null))}
             {LETTERS.map(l =>
