@@ -611,11 +611,17 @@ h2 {
   }
 }
 
-/* on a computer the puzzle takes the whole screen under the garland (Benjamin, 2026-12-17 17:52); the solved panel keeps its width */
+/*
+ * On a computer the puzzle takes the whole screen under the garland (Benjamin, 2026-12-17 17:52), the progress pill
+ * straddling its top edge, its padding smaller at the top and bottom (2026-12-18); the solved panel keeps its place.
+ */
 @media (min-width: 900px) {
   .panel:has(> .stack) {
+    top: 100px;
+    bottom: var(--space-3);
     left: var(--space-4);
     width: auto;
+    padding-block: var(--space-3) var(--space-2);
   }
 
   /*
@@ -1060,7 +1066,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   margin: 0 0 var(--space-3);
 }
 
-/* the plan above its buttons; on a computer, the plan over the panel's whole height, the rest beside it */
+/* the plan above its buttons; on a computer, the plan as big as the window allows, the rest beside it */
 .maze-plan {
   display: block;
   width: 100%;
@@ -1099,14 +1105,25 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 @media (min-width: 900px) {
   /*
    * The panel, its title and intro, the maze's parts and the rows under it (Mimoune, the rescue link) make one grid:
-   * the plan on the left over the whole height, everything else in a column on the right (puzzles-4 T7).
+   * the plan on the left, as big as the window allows, everything else in a column right beside it,
+   * the two centred in the panel, with no scroll at any window size (puzzles-4 T8).
    */
   .panel:has(.maze) {
+    --maze-col: clamp(20rem, 34vw, 34rem);
+    /*
+     * The panel's inner box: 100 at the top and 16 at the bottom, 16 + 8 of padding, 24 on each side and 2 x 24 of padding,
+     * 2 x 1 of border. The plan fills its height, or less when the width is short (348 x 578, the viewBox in Maze.tsx).
+     */
+    --maze-h: min(calc(100vh - 142px), calc((100vw - 98px - var(--maze-col) - var(--space-5)) * 578 / 348));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-columns: auto var(--maze-col);
     grid-template-rows: repeat(6, auto) 1fr;
     gap: var(--space-2) var(--space-5);
-    align-content: start;
+    justify-content: center;
+    align-content: center;
+    /* shorter text on a low window, so the column stays as high as the plan */
+    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    line-height: 1.4;
   }
 
   .panel:has(.maze) > *,
@@ -1124,11 +1141,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     display: contents;
   }
 
-  /* the panel's height less its padding and border: 112 at the top, 24 at the bottom, 2 x 24, 2 x 1 */
   .maze-plan {
     grid-column: 1;
     grid-row: 1 / -1;
-    height: calc(100vh - 186px);
+    width: auto;
+    height: var(--maze-h);
   }
 
   /* thicker pipes on a computer: at least 18 px on 1440 x 900 */
@@ -1144,10 +1161,19 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     stroke-width: 28;
   }
 
+  /* A, B, C and the two clear buttons on one row when the column is wide enough */
   .maze-controls {
-    flex-direction: column;
-    flex-wrap: nowrap;
     margin-top: 0;
+  }
+
+  .maze-letters {
+    flex: 1 1 12rem;
+    width: auto;
+  }
+
+  .maze-controls > .btn {
+    flex: 1 1 auto;
+    padding-inline: var(--space-3);
   }
 
   .maze-letters .btn {
