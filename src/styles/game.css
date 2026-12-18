@@ -397,6 +397,11 @@ h2 {
   gap: var(--space-3);
 }
 
+.balance-stage {
+  display: grid;
+  gap: var(--space-3);
+}
+
 .balance-prompt {
   margin: 0;
 }
@@ -415,22 +420,30 @@ h2 {
   font-weight: 400;
 }
 
-/* a beam on a post, a pan on each end; the lighter pan goes up. Laid out from the bottom:
-   foot 0-12, post 12-64, beam 64-74, pans from 46 (their dish on the beam) with one row of wheels above. */
+/*
+ * A beam on a post, a pan on a short stem at each end of the beam. The beam turns 8deg about its middle; each
+ * pan stays level and moves with its end of the beam: across by half the beam times (1 - cos 8deg), up or down
+ * by half the beam times sin 8deg. The stem is tall enough that the turned beam never crosses the dish.
+ * Laid out from the bottom: foot 0-12, post 12-64, beam from 64.
+ */
 .balance-scale {
   --beam: 230px;
   --pan: 112px; /* two wheels a row */
+  --pan-h: 92px; /* the 44 px plate button and one row of wheels */
+  --bh: 10px; /* the beam's thickness */
   --dir: 0; /* 1: the left plate is lighter, -1: the right one */
+  --stem: calc(var(--pan) * 0.07 + var(--bh) / 2 + 6px);
+  --dish: calc(64px + var(--bh) / 2 + var(--stem)); /* the bottom of a dish, beam level */
   position: relative;
   width: 100%;
   max-width: calc(var(--beam) + var(--pan));
-  height: 156px;
+  height: calc(var(--dish) - 24px + var(--pan-h) + var(--beam) * 0.07);
   margin: 0 auto;
 }
 
 /* a third wheel on a plate starts a second row: room for it only then */
 .balance-scale:has(.balance-pan-wheels > :nth-child(3)) {
-  height: 204px;
+  --pan-h: 140px;
 }
 
 .balance-scale[data-tilt="left"] {
@@ -467,30 +480,42 @@ h2 {
   left: calc(50% - var(--beam) / 2);
   bottom: 64px;
   width: var(--beam);
-  height: 10px;
-  border-radius: 5px;
+  height: var(--bh);
+  border-radius: calc(var(--bh) / 2);
   background: color-mix(in srgb, var(--decor-gold) 75%, var(--decor-wood-dark));
   transform: rotate(calc(8deg * var(--dir)));
   transition: transform 0.4s ease-out;
 }
 
-/* each pan moves as its end of the beam: half the beam times sin 8deg */
+/* the dish of the plate button is the top 16 px of its 44: 28 px under the dish */
 .balance-pan {
   position: absolute;
-  bottom: 46px;
+  bottom: calc(var(--dish) - 28px);
   width: var(--pan);
-  height: 92px;
+  height: var(--pan-h);
   transition: transform 0.4s ease-out;
+}
+
+/* the stem, from the dish down to the middle of the beam's end */
+.balance-pan::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: calc(28px - var(--stem));
+  width: 6px;
+  height: var(--stem);
+  background: var(--decor-wood-dark);
+  pointer-events: none;
 }
 
 .balance-pan-left {
   left: calc(50% - var(--beam) / 2 - var(--pan) / 2);
-  transform: translateY(calc(var(--beam) * -0.07 * var(--dir)));
+  transform: translate(calc(var(--beam) * 0.0049 * var(--dir) * var(--dir)), calc(var(--beam) * -0.0696 * var(--dir)));
 }
 
 .balance-pan-right {
   right: calc(50% - var(--beam) / 2 - var(--pan) / 2);
-  transform: translateY(calc(var(--beam) * 0.07 * var(--dir)));
+  transform: translate(calc(var(--beam) * -0.0049 * var(--dir) * var(--dir)), calc(var(--beam) * 0.0696 * var(--dir)));
 }
 
 /* the plate button: the blue dish, 44 px tall to the finger; the wheels sit on it */
@@ -538,7 +563,25 @@ h2 {
   background: radial-gradient(circle at 40% 35%, var(--decor-gold-light), var(--color-primary) 60%, color-mix(in srgb, var(--decor-gold) 80%, var(--decor-wood-dark)));
   color: var(--color-primary-contrast);
   font: 700 18px var(--font-body);
-  cursor: pointer;
+  cursor: grab;
+  /* the finger drags the wheel, it does not scroll the page */
+  touch-action: none;
+  position: relative;
+  /* back where it was after a drop elsewhere (the global reduced-motion rule removes it) */
+  transition: transform 0.2s ease-out;
+}
+
+/* the dragged wheel follows the pointer, above the rest of the balance */
+.balance-wheel.is-dragging {
+  z-index: 5;
+  cursor: grabbing;
+  transition: none;
+  box-shadow: var(--shadow);
+}
+
+.balance-pan:has(.is-dragging),
+.balance-scale:has(.is-dragging) {
+  z-index: 5;
 }
 
 .balance-wheel.is-selected {
@@ -581,19 +624,88 @@ h2 {
     padding-block: var(--space-3) var(--space-2);
   }
 
+  /*
+   * A big balance in the full-screen panel, without any scroll (Benjamin, 2026-12-17 18:21 and 18:27):
+   * the drawing and the shelf on the left; the prompt, the counter, the buttons, Mimoune's row and the rescue
+   * link in a column on the right. The puzzle's stack is the grid, the balance passes its children through.
+   * --w, the wheel, takes the largest size that fits both the width (the drawing is about 10 wheels wide,
+   * beside the column) and the height (the drawing and the shelf are about 2.9 wheels high, under the title).
+   */
+  .stack:has(> .balance) {
+    --w: clamp(44px, min(calc((100vw - 622px) / 10), calc((100vh - 462px) / 2.88)), 120px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    grid-template-rows: repeat(8, auto) 1fr;
+    gap: clamp(4px, 1vh, var(--space-2)) var(--space-5);
+    align-items: start;
+    /* down to the bottom of the panel (under its title and intro), so the drawing can sit in the middle */
+    min-height: calc(100vh - 290px);
+  }
+
+  .stack:has(> .balance) > *,
+  .balance > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .balance {
+    display: contents;
+  }
+
+  .balance > .balance-stage {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+
+  /* the text of the column tightens when the screen is short */
+  .balance-prompt {
+    font-size: clamp(calc(var(--font-size-body) * 0.85), 2vh, var(--font-size-body)); /* 15 px at least */
+    line-height: 1.3;
+  }
+
+  .stack:has(> .balance) .btn {
+    min-height: clamp(40px, 5.6vh, 52px);
+  }
+
+  .stack:has(> .balance) .badge {
+    width: clamp(48px, 9vh, 68px);
+    height: clamp(48px, 9vh, 68px);
+  }
+
   .balance-scale {
-    --beam: 360px;
-    --pan: 196px; /* four wheels a row: a plate never needs a second one */
+    --pan: calc(4 * var(--w) + 28px); /* four wheels a row: a plate never needs a second one */
+    --beam: calc(var(--pan) * 1.5);
+    --pan-h: calc(48px + var(--w));
+    --bh: calc(var(--w) * 0.18);
   }
 
   .balance-scale:has(.balance-pan-wheels > :nth-child(3)) {
-    height: 156px;
+    --pan-h: calc(48px + var(--w));
+  }
+
+  /* the post, its foot and the beam thicken with the wheels */
+  .balance-post {
+    left: calc(50% - var(--w) * 0.15);
+    width: calc(var(--w) * 0.3);
+  }
+
+  .balance-post::after {
+    left: calc(var(--w) * -1.05);
+    width: calc(var(--w) * 2.4);
+  }
+
+  .balance-wheel {
+    width: var(--w);
+    height: var(--w);
+    font-size: calc(var(--w) * 0.4);
   }
 
   /* one row, centred, whatever is left on it */
   .balance-shelf {
     display: flex;
     justify-content: center;
+    min-height: calc(var(--w) + var(--space-2));
   }
 }
 

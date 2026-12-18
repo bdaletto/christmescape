@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { type PointerEvent, useRef, useState } from 'react'
 import { t } from '../../content/texts.ts'
 import type { PuzzleProps } from '../../game/types.ts'
 import type { BalanceConfig } from './balanceType.ts'
@@ -10,6 +10,17 @@ type Message = 'unequal' | 'not-yet' | 'wrong'
 const allOnShelf = (): Record<number, Place> => Object.fromEntries(WHEELS.map(w => [w, 'shelf']))
 const MESSAGES: Record<Message, string> = { unequal: 'ui.balance-unequal', 'not-yet': 'ui.balance-not-yet', wrong: 'ui.wrong' }
 const RESULTS: Record<Outcome, string> = { left: 'ui.balance-left', right: 'ui.balance-right', balance: 'ui.balance-level' }
+const DRAG_THRESHOLD = 6 // px
+
+/** The zone (a pan or the shelf) under the point, the dragged wheel left aside; null anywhere else. */
+function zoneAt(x: number, y: number, dragged: Element): Place | null {
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (dragged.contains(el)) continue
+    const zone = el.closest<HTMLElement>('[data-zone]')?.dataset.zone
+    if (zone) return zone as Place
+  }
+  return null
+}
 
 /** Riddle 3: wheels moved from the shelf to the plates, two weighings, then the hollow wheel designated. */
 export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
@@ -21,6 +32,9 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
   const [message, setMessage] = useState<Message | null>(null)
   const [busy, setBusy] = useState(false)
   const checking = useRef(false) // a second click in the same tick must not check twice
+  const dragFrom = useRef<{ wheel: number; x: number; y: number } | null>(null)
+  const dragged = useRef(false)
+  const [drag, setDrag] = useState<{ wheel: number; dx: number; dy: number } | null>(null)
 
   const on = (place: Place) => WHEELS.filter(w => places[w] === place)
   const left = on('left')
@@ -83,21 +97,61 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
     }
   }
 
+  // drag and drop: the wheel follows the pointer, the zone under it on release receives it, anywhere else it goes back
+  const startDrag = (e: PointerEvent<HTMLButtonElement>, w: number) => {
+    if (locked || e.button !== 0) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    dragFrom.current = { wheel: w, x: e.clientX, y: e.clientY }
+  }
+
+  const followDrag = (e: PointerEvent<HTMLButtonElement>) => {
+    const from = dragFrom.current
+    if (!from) return
+    const dx = e.clientX - from.x, dy = e.clientY - from.y
+    // a few pixels of wobble stay a tap
+    if (drag || Math.hypot(dx, dy) > DRAG_THRESHOLD) setDrag({ wheel: from.wheel, dx, dy })
+  }
+
+  const endDrag = (e: PointerEvent<HTMLButtonElement>) => {
+    const from = dragFrom.current
+    dragFrom.current = null
+    if (!from || !drag) return
+    setDrag(null)
+    dragged.current = true // the click that follows the release is not a tap
+    setTimeout(() => (dragged.current = false)) // nor is any later one, when no click came
+    const zone = zoneAt(e.clientX, e.clientY, e.currentTarget)
+    if (zone && zone !== places[from.wheel]) move(from.wheel, zone)
+    setSelected(null)
+  }
+
+  const cancelDrag = () => {
+    dragFrom.current = null
+    setDrag(null)
+  }
+
   const wheel = (w: number) => (
     <button
       key={w}
-      className={selected === w ? 'balance-wheel is-selected' : 'balance-wheel'}
+      className={['balance-wheel', selected === w && 'is-selected', drag?.wheel === w && 'is-dragging'].filter(Boolean).join(' ')}
+      style={drag?.wheel === w ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
       type="button"
       aria-label={t('ui.balance-wheel', { n: w })}
       aria-pressed={selected === w}
-      onClick={() => touchWheel(w)}
+      onPointerDown={e => startDrag(e, w)}
+      onPointerMove={followDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={cancelDrag}
+      onClick={() => {
+        if (dragged.current) dragged.current = false
+        else touchWheel(w)
+      }}
     >
       {w}
     </button>
   )
 
   const pan = (plate: 'left' | 'right', wheels: number[]) => (
-    <div className={`balance-pan balance-pan-${plate}`}>
+    <div className={`balance-pan balance-pan-${plate}`} data-zone={plate}>
       <button
         className="balance-plate"
         type="button"
@@ -114,18 +168,21 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
       <p className="balance-counter">
         {locked ? t('ui.balance-locked') : t('ui.balance-counter', { n: state.weighings.length + 1 })}
       </p>
-      <div className="balance-scale" data-tilt={tilt ?? 'level'}>
-        <div className="balance-post" aria-hidden="true" />
-        <div className="balance-beam" aria-hidden="true" />
-        {pan('left', left)}
-        {pan('right', right)}
-      </div>
-      <p className="balance-result" role="status">
-        {last &&
-          t(RESULTS[last.outcome], { n: state.weighings.length, left: last.left.join(' '), right: last.right.join(' ') })}
-      </p>
-      <div className="balance-shelf" role="group" aria-label={t('ui.balance-shelf')}>
-        {on('shelf').map(wheel)}
+      {/* the drawing, its last result and the shelf: one block, on the left of a computer screen */}
+      <div className="balance-stage">
+        <div className="balance-scale" data-tilt={tilt ?? 'level'}>
+          <div className="balance-post" aria-hidden="true" />
+          <div className="balance-beam" aria-hidden="true" />
+          {pan('left', left)}
+          {pan('right', right)}
+        </div>
+        <p className="balance-result" role="status">
+          {last &&
+            t(RESULTS[last.outcome], { n: state.weighings.length, left: last.left.join(' '), right: last.right.join(' ') })}
+        </p>
+        <div className="balance-shelf" role="group" aria-label={t('ui.balance-shelf')} data-zone="shelf">
+          {on('shelf').map(wheel)}
+        </div>
       </div>
       {message && <p className="wrong" role="alert">{t(MESSAGES[message])}</p>}
       <div className="balance-actions">
