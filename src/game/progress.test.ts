@@ -32,3 +32,12 @@ test('a storage that throws: load gives empty, save and clear do not throw', () 
   expect(() => save({ v: 1, done: 1, hints: {} })).not.toThrow()
   expect(() => clear()).not.toThrow()
 })
+
+test('solved is kept only when it is true, and an older save without it still loads', () => {
+  save({ v: 1, done: 1, hints: {}, solved: true })
+  expect(load()).toEqual({ v: 1, done: 1, hints: {}, solved: true })
+  localStorage.setItem(KEY, '{"v":1,"done":1,"hints":{},"solved":"yes"}')
+  expect(load()).toEqual({ v: 1, done: 1, hints: {} })
+  localStorage.setItem(KEY, '{"v":1,"done":1,"hints":{}}')
+  expect(load()).toEqual({ v: 1, done: 1, hints: {} })
+})

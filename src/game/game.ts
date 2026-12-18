@@ -8,6 +8,8 @@ export interface GameState {
   screen: Screen
   done: number
   hints: Partial<Record<StepId, number>>
+  /** the solved screen of the last step done is open: a reload shows its dialogue again */
+  solved: boolean
 }
 
 export type GameAction =
@@ -17,7 +19,7 @@ export type GameAction =
   | { type: 'showHint' } // game-engine-5: one more hint of the current step
 
 /** The game opens on the home screen, with the saved progress. */
-export const initialState = ({ done, hints }: Progress): GameState => ({ screen: 'home', done, hints })
+export const initialState = ({ done, hints, solved }: Progress): GameState => ({ screen: 'home', done, hints, solved: solved === true })
 
 /** Nothing saved yet (no step done, no hint seen): a first visit, before the chalet; otherwise the home screen resumes. */
 export const isFresh = ({ done, hints }: Pick<GameState, 'done' | 'hints'>) => done === 0 && !Object.values(hints).some(n => (n ?? 0) > 0)
@@ -29,12 +31,13 @@ export function reducer(state: GameState, action: GameAction): GameState {
     case 'start':
       // a first visit reads The Devil's note first; the resume does not play the entry again
       if (state.screen !== 'home') return state
+      if (state.solved) return { ...state, screen: 'solved' }
       return { ...state, screen: allDone(state.done) ? 'final' : isFresh(state) ? 'intro' : 'puzzle' }
     case 'solve':
-      return state.screen === 'puzzle' ? { ...state, screen: 'solved', done: state.done + 1 } : state
+      return state.screen === 'puzzle' ? { ...state, screen: 'solved', done: state.done + 1, solved: true } : state
     case 'next':
       if (state.screen === 'intro') return { ...state, screen: 'puzzle' }
-      return state.screen === 'solved' ? { ...state, screen: allDone(state.done) ? 'final' : 'puzzle' } : state
+      return state.screen === 'solved' ? { ...state, screen: allDone(state.done) ? 'final' : 'puzzle', solved: false } : state
     case 'showHint': {
       if (state.screen !== 'puzzle') return state
       const step = steps[state.done]

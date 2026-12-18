@@ -3,11 +3,12 @@ import type { StepId } from './types.ts'
 
 const KEY = 'christmescape.progress'
 
-/** What survives a reload: the steps done and the hints seen per step. */
+/** What survives a reload: the steps done, the hints seen per step, and whether the solved screen was open. */
 export interface Progress {
   v: 1
   done: number
   hints: Partial<Record<StepId, number>>
+  solved?: true
 }
 
 const empty = (): Progress => ({ v: 1, done: 0, hints: {} })
@@ -19,7 +20,8 @@ export function load(): Progress {
     if (!raw) return empty()
     const p = JSON.parse(raw)
     if (p?.v !== 1 || !Number.isInteger(p.done) || p.done < 0 || p.done > steps.length) return empty()
-    return { v: 1, done: p.done, hints: p.hints && typeof p.hints === 'object' ? p.hints : {} }
+    const hints = p.hints && typeof p.hints === 'object' ? p.hints : {}
+    return p.solved === true ? { v: 1, done: p.done, hints, solved: true } : { v: 1, done: p.done, hints }
   } catch {
     return empty()
   }
