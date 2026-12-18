@@ -170,7 +170,7 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
         {locked ? t('ui.balance-locked') : t('ui.balance-counter', { n: state.weighings.length + 1 })}
       </p>
       {/* the drawing, its last result and the shelf: one block, on the left of a computer screen */}
-      <div className="balance-stage">
+      <div className="balance-stage" data-probe="interactive">
         <div className="balance-scale" data-tilt={tilt ?? 'level'}>
           <div className="balance-post" aria-hidden="true" />
           <div className="balance-beam" aria-hidden="true" />

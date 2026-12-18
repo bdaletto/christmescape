@@ -148,6 +148,7 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
       <div className="maze-body">
         <div className="maze-inner">
           <svg
+            data-probe="interactive"
             ref={svgRef}
           className="maze-plan"
             viewBox={`0 0 ${W} ${H}`}
