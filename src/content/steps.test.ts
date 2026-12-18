@@ -1,0 +1,67 @@
+import { expect, test } from 'vitest'
+import { hashAnswer } from '../game/answer.ts'
+import type { StepContent } from '../game/types.ts'
+import { steps, validateSteps } from './steps.ts'
+
+const copy = () => structuredClone(steps)
+const refused = (list: StepContent[]) => expect(() => validateSteps(list)).toThrow(/^steps: /)
+
+test('the five puzzles are valid', () => {
+  expect(steps).toHaveLength(5)
+  expect(() => validateSteps(steps)).not.toThrow()
+})
+
+test('step 3 is the balance, with three hints and the fingerprint of a proof', async () => {
+  const step = steps[2]
+  expect(step.puzzle.type).toBe('balance')
+  expect(step.hints).toHaveLength(3)
+  expect(step.answerHashes).toEqual([await hashAnswer('step3', 'proved')])
+})
+
+test('four steps are refused', () => {
+  refused(copy().slice(0, 4))
+})
+
+test('ids out of order are refused', () => {
+  const list = copy()
+  ;[list[0], list[1]] = [list[1], list[0]]
+  refused(list)
+})
+
+test('four hints are refused', () => {
+  const list = copy()
+  list[2].hints.push('one more')
+  refused(list)
+})
+
+test('an unknown puzzle type is refused', () => {
+  const list = copy()
+  list[1].puzzle.type = 'nope'
+  expect(() => validateSteps(list)).toThrow('steps: step2 has an unknown puzzle type nope')
+})
+
+test('a config without prompt is refused', () => {
+  const list = copy()
+  list[0].puzzle.config = {}
+  expect(() => validateSteps(list)).toThrow('steps: step1: text puzzle: config needs a prompt')
+})
+
+test('a hash that is not 64 hex digits is refused', () => {
+  const list = copy()
+  list[4].answerHashes = ['abc']
+  refused(list)
+})
+
+test('riddle 4 is the maze: exactly one of A, B, C is right, and Mimoune has 3 hints', async () => {
+  const step4 = steps[3]
+  expect(step4.puzzle.type).toBe('maze')
+  expect(step4.hints).toHaveLength(3)
+  const right = await Promise.all(['A', 'B', 'C'].map(async l => step4.answerHashes.includes(await hashAnswer('step4', l))))
+  expect(right.filter(Boolean)).toHaveLength(1)
+})
+
+test('a maze config without prompt is refused', () => {
+  const list = copy()
+  list[3].puzzle.config = {}
+  expect(() => validateSteps(list)).toThrow('steps: step4: maze puzzle: config needs a prompt')
+})

@@ -1,16 +1,48 @@
-import { useState } from 'react'
+import { useEffect, useReducer } from 'react'
+import { Garland } from './components/Garland.tsx'
+import { steps } from './content/steps.ts'
+import { doudouSlot } from './game/doudou.ts'
+import { initialState, isFresh, reducer } from './game/game.ts'
+import { load, resetFromUrl, save } from './game/progress.ts'
+import type { CameraName } from './scene/scene.ts'
 import { Scene } from './scene/Scene.tsx'
+import { Final } from './screens/Final.tsx'
 import { Home } from './screens/Home.tsx'
-
-type Screen = 'home' | 'puzzle'
+import { Intro } from './screens/Intro.tsx'
+import { Puzzle, Solved } from './screens/Puzzle.tsx'
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('home')
+  const [state, dispatch] = useReducer(reducer, undefined, () => {
+    resetFromUrl()
+    return initialState(load())
+  })
+  const { screen, done, hints } = state
+  useEffect(() => save({ v: 1, done, hints }), [done, hints])
+
+  const total = steps.length
+  // a saved progress (a step done or a hint seen) turns the home screen into the resume
+  const resume = isFresh(state) ? undefined : { done, total }
+  // a first visit starts before the chalet, seen from afar; the resume stays in the living room
+  const camera: CameraName = screen === 'home' ? (resume ? 'home' : 'outside') : screen === 'final' ? 'final' : 'puzzle'
   return (
     <>
-      <Scene camera={screen === 'home' ? 'home' : 'puzzle'} />
-      {/* after the start, the camera glides to the fireplace; the puzzle comes with game-engine-4 */}
-      {screen === 'home' && <Home onStart={() => setScreen('puzzle')} />}
+      {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16),
+          nor on The Devil's note: the boots, the table and the envelope stay in sight; the garland comes with the first puzzle */}
+      <Scene camera={camera} boots={screen !== 'final'} doudou={screen === 'home' || screen === 'intro' ? undefined : doudouSlot(done)} />
+      {screen !== 'home' && screen !== 'intro' && <Garland lit={screen === 'final' ? total : done} done={done} total={total} showText={screen !== 'final'} />}
+      {screen === 'home' && <Home onStart={() => dispatch({ type: 'start' })} resume={resume} />}
+      {screen === 'intro' && <Intro onNext={() => dispatch({ type: 'next' })} />}
+      {screen === 'puzzle' && (
+        <Puzzle
+          key={steps[done].id}
+          step={steps[done]}
+          hintsSeen={hints[steps[done].id] ?? 0}
+          onSolve={() => dispatch({ type: 'solve' })}
+          onHint={() => dispatch({ type: 'showHint' })}
+        />
+      )}
+      {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} />}
+      {screen === 'final' && <Final />}
     </>
   )
 }

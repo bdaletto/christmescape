@@ -131,6 +131,13 @@ h2 {
   width: 100%;
 }
 
+/* An inactive button shows it (decision-log 2026-12-16 18:16; the mock-ups have none). */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* The big round button of the home screen, with a ring that breathes. */
 .btn-hero {
   flex: none;
@@ -198,6 +205,521 @@ h2 {
   margin-top: var(--space-3);
 }
 
+/* ---------- progress: a garland of 5 bulbs ---------- */
+
+.garland {
+  position: fixed;
+  top: var(--space-2);
+  left: 50%;
+  z-index: 4;
+  width: min(460px, 92vw);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.garland svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.garland .cord {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-text) 55%, transparent);
+  stroke-width: 2.5;
+}
+
+.garland .cap {
+  fill: var(--color-text-muted);
+}
+
+.garland .off {
+  fill: color-mix(in srgb, var(--color-surface) 80%, var(--color-text) 20%);
+  stroke: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+  stroke-width: 1.5;
+}
+
+.garland .on {
+  fill: var(--color-primary);
+  filter: drop-shadow(0 0 8px var(--color-primary)) drop-shadow(0 0 18px var(--color-primary));
+  animation: lit 2.2s ease-in-out infinite;
+}
+
+@keyframes lit {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+.progress-text {
+  display: inline-block;
+  margin: calc(var(--space-1) * -1) 0 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* in mockups.css this phone rule sits in the "mockup chrome" media query, which the game does not take */
+@media (max-width: 767.98px) {
+  .garland {
+    top: var(--space-1);
+  }
+}
+
+/* ---------- the puzzle panel ---------- */
+
+.panel {
+  position: fixed;
+  top: 112px;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 3;
+  width: min(440px, 38vw);
+  overflow: auto;
+  padding: var(--space-4);
+}
+
+.puzzle-box {
+  display: grid;
+  place-items: center;
+  min-height: 132px;
+  padding: var(--space-3);
+  border: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border-radius: var(--radius);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-bg) 60%, transparent) 0 14px, color-mix(in srgb, var(--color-surface) 60%, transparent) 14px 28px);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* a puzzle image (none in the mock-ups) fits the box */
+.puzzle-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.hint-row .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Mimoune's badge: her mini portrait, while she is not speaking. */
+.badge {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)), var(--color-surface));
+  border: 2px dashed var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.badge svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* her round picture, once design/assets/mimoune.png is in the repo */
+.badge img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* "J'ai un code": discreet, small, underlined, muted, centred under the hint row (no mock-up; default of the 2026-12-17 go) */
+.link {
+  display: block;
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: calc(var(--font-size-body) * 0.8);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 767.98px) {
+  .panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    min-height: 44vh;
+    margin-top: 56vh;
+    padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
+    border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
+    border-bottom: none;
+    /* Opaque on phones: readable over the light snow, and no blur recomputed every frame. */
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    width: 48px;
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- the balance (riddle 3) ---------- */
+
+.balance {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.balance-stage {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.balance-prompt {
+  margin: 0;
+}
+
+.balance-counter,
+.balance-result {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* empty until the first weighing: the shelf then sits right under the balance */
+.balance-result {
+  color: var(--color-text);
+  font-weight: 400;
+}
+
+/*
+ * A beam on a post, a pan on a short stem at each end of the beam. The beam turns 8deg about its middle; each
+ * pan stays level and moves with its end of the beam: across by half the beam times (1 - cos 8deg), up or down
+ * by half the beam times sin 8deg. The stem is tall enough that the turned beam never crosses the dish.
+ * Laid out from the bottom: foot 0-12, post 12-64, beam from 64.
+ */
+.balance-scale {
+  --beam: 230px;
+  --pan: 112px; /* two wheels a row */
+  --pan-h: 92px; /* the 44 px plate button and one row of wheels */
+  --bh: 10px; /* the beam's thickness */
+  --dir: 0; /* 1: the left plate is lighter, -1: the right one */
+  --stem: calc(var(--pan) * 0.07 + var(--bh) / 2 + 6px);
+  --dish: calc(64px + var(--bh) / 2 + var(--stem)); /* the bottom of a dish, beam level */
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--beam) + var(--pan));
+  height: calc(var(--dish) - 24px + var(--pan-h) + var(--beam) * 0.07);
+  margin: 0 auto;
+}
+
+/* a third wheel on a plate starts a second row: room for it only then */
+.balance-scale:has(.balance-pan-wheels > :nth-child(3)) {
+  --pan-h: 140px;
+}
+
+.balance-scale[data-tilt="left"] {
+  --dir: 1;
+}
+
+.balance-scale[data-tilt="right"] {
+  --dir: -1;
+}
+
+.balance-post {
+  position: absolute;
+  left: calc(50% - 9px);
+  bottom: 12px;
+  width: 18px;
+  height: 52px;
+  border-radius: 4px 4px 0 0;
+  background: var(--decor-wood);
+}
+
+.balance-post::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: -45px;
+  width: 108px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--decor-wood-dark);
+}
+
+.balance-beam {
+  position: absolute;
+  left: calc(50% - var(--beam) / 2);
+  bottom: 64px;
+  width: var(--beam);
+  height: var(--bh);
+  border-radius: calc(var(--bh) / 2);
+  background: color-mix(in srgb, var(--decor-gold) 75%, var(--decor-wood-dark));
+  transform: rotate(calc(8deg * var(--dir)));
+  transition: transform 0.4s ease-out;
+}
+
+/* the dish of the plate button is the top 16 px of its 44: 28 px under the dish */
+.balance-pan {
+  position: absolute;
+  bottom: calc(var(--dish) - 28px);
+  width: var(--pan);
+  height: var(--pan-h);
+  transition: transform 0.4s ease-out;
+}
+
+/* the stem, from the dish down to the middle of the beam's end */
+.balance-pan::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: calc(28px - var(--stem));
+  width: 6px;
+  height: var(--stem);
+  background: var(--decor-wood-dark);
+  pointer-events: none;
+}
+
+.balance-pan-left {
+  left: calc(50% - var(--beam) / 2 - var(--pan) / 2);
+  transform: translate(calc(var(--beam) * 0.0049 * var(--dir) * var(--dir)), calc(var(--beam) * -0.0696 * var(--dir)));
+}
+
+.balance-pan-right {
+  right: calc(50% - var(--beam) / 2 - var(--pan) / 2);
+  transform: translate(calc(var(--beam) * -0.0049 * var(--dir) * var(--dir)), calc(var(--beam) * 0.0696 * var(--dir)));
+}
+
+/* the plate button: the blue dish, 44 px tall to the finger; the wheels sit on it */
+.balance-plate {
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  border: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(color-mix(in srgb, var(--color-accent) 85%, transparent) 16px, transparent 16px);
+  background-clip: content-box;
+  cursor: pointer;
+}
+
+.balance-plate:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.balance-pan-wheels {
+  position: absolute;
+  inset: auto 8px 44px;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 4px;
+}
+
+.balance-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 60px;
+  padding-bottom: var(--space-2);
+  border-bottom: 6px solid var(--decor-wood-dark);
+}
+
+.balance-wheel {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid color-mix(in srgb, var(--decor-gold) 75%, var(--decor-wood-dark));
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--decor-gold-light), var(--color-primary) 60%, color-mix(in srgb, var(--decor-gold) 80%, var(--decor-wood-dark)));
+  color: var(--color-primary-contrast);
+  font: 700 18px var(--font-body);
+  cursor: grab;
+  /* the finger drags the wheel, it does not scroll the page */
+  touch-action: none;
+  position: relative;
+  /* back where it was after a drop elsewhere (the global reduced-motion rule removes it) */
+  transition: transform 0.2s ease-out;
+}
+
+/* the dragged wheel follows the pointer, above the rest of the balance */
+.balance-wheel.is-dragging {
+  z-index: 5;
+  cursor: grabbing;
+  transition: none;
+  box-shadow: var(--shadow);
+}
+
+.balance-pan:has(.is-dragging),
+.balance-scale:has(.is-dragging) {
+  z-index: 5;
+}
+
+.balance-wheel.is-selected {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.balance-wheel:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.balance-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.balance-actions .btn {
+  flex: 1;
+  padding-inline: var(--space-3);
+}
+
+/* on a phone the panel rises for the balance, so the scale is seen without scrolling */
+@media (max-width: 767.98px) {
+  .panel:has(.balance) {
+    margin-top: 12vh;
+  }
+}
+
+/*
+ * On a computer the puzzle takes the whole screen under the garland (Benjamin, 2026-12-17 17:52), the progress pill
+ * straddling its top edge, its padding smaller at the top and bottom (2026-12-18); the solved panel keeps its place.
+ */
+@media (min-width: 900px) {
+  .panel:has(> .stack) {
+    top: 100px;
+    bottom: var(--space-3);
+    left: var(--space-4);
+    width: auto;
+    padding-block: var(--space-3) var(--space-2);
+  }
+
+  /*
+   * A big balance in the full-screen panel, without any scroll (Benjamin, 2026-12-17 18:21 and 18:27):
+   * the drawing and the shelf on the left; the prompt, the counter, the buttons, Mimoune's row and the rescue
+   * link in a column on the right. The puzzle's stack is the grid, the balance passes its children through.
+   * --w, the wheel, takes the largest size that fits both the width (the drawing is about 9.2 wheels wide,
+   * beside the column) and the height (the drawing, its result line and the shelf are about 2.9 wheels high,
+   * under the title), measured in the panel of 2026-12-18 (100 px from the top, 16 px from the bottom).
+   */
+  .stack:has(> .balance) {
+    --w: clamp(44px, min(calc((100vw - 560px) / 9.2), calc((100vh - 400px) / 2.9)), 120px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-rows: repeat(8, auto) 1fr;
+    gap: clamp(4px, 1vh, var(--space-2)) var(--space-5);
+    align-items: start;
+    /* down to the bottom of the panel (under its title and intro), so the drawing can sit in the middle */
+    min-height: calc(100vh - 232px);
+  }
+
+  .stack:has(> .balance) > *,
+  .balance > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .balance {
+    display: contents;
+  }
+
+  .balance > .balance-stage {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+  }
+
+  /* the text of the column tightens when the screen is short */
+  .balance-prompt {
+    font-size: clamp(calc(var(--font-size-body) * 0.85), 2vh, var(--font-size-body)); /* 15 px at least */
+    line-height: 1.3;
+  }
+
+  .stack:has(> .balance) .btn {
+    min-height: clamp(40px, 5.6vh, 52px);
+  }
+
+  .stack:has(> .balance) .badge {
+    width: clamp(48px, 9vh, 68px);
+    height: clamp(48px, 9vh, 68px);
+  }
+
+  .balance-scale {
+    --pan: calc(4 * var(--w) + 28px); /* four wheels a row: a plate never needs a second one */
+    --beam: calc(var(--pan) * 1.3);
+    --pan-h: calc(48px + var(--w));
+    --bh: calc(var(--w) * 0.18);
+  }
+
+  .balance-scale:has(.balance-pan-wheels > :nth-child(3)) {
+    --pan-h: calc(48px + var(--w));
+  }
+
+  /* the post, its foot and the beam thicken with the wheels */
+  .balance-post {
+    left: calc(50% - var(--w) * 0.15);
+    width: calc(var(--w) * 0.3);
+  }
+
+  .balance-post::after {
+    left: calc(var(--w) * -1.05);
+    width: calc(var(--w) * 2.4);
+  }
+
+  .balance-wheel {
+    width: var(--w);
+    height: var(--w);
+    font-size: calc(var(--w) * 0.4);
+  }
+
+  /*
+   * Five wheels or more on a plate (never a weighing: 8 wheels in all) shrink to six a row, so a second row rises
+   * only a fifth of a wheel above a full one and never reaches the panel's intro.
+   */
+  .balance-pan-wheels:has(> :nth-child(5)) > .balance-wheel {
+    width: calc(var(--w) * 0.6);
+    height: calc(var(--w) * 0.6);
+    font-size: calc(var(--w) * 0.24);
+  }
+
+  /* one row, centred, whatever is left on it */
+  .balance-shelf {
+    display: flex;
+    justify-content: center;
+    min-height: calc(var(--w) + var(--space-2));
+  }
+}
+
 /* ---------- home ---------- */
 
 .hero {
@@ -248,6 +770,296 @@ h2 {
     width: 140px;
     height: 140px;
   }
+
+  /* The resume (« Reprise » of home.html): its longer label fits in the round button, and the
+     screen fits a 390 × 844 phone without scrolling (the mock-up overflowed both, game-engine-4 T7). */
+  .hero-resume {
+    margin-top: 49vh;
+    padding-bottom: var(--space-4);
+  }
+
+  .hero-resume .hero-actions {
+    margin-top: var(--space-4);
+  }
+
+  .hero-resume .btn-hero {
+    width: 128px;
+    height: 128px;
+    padding: var(--space-2);
+    font-size: calc(var(--font-size-title) * 0.65);
+  }
+}
+
+/* ---------- visual novel dialogue ---------- */
+
+.vn-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 15%, transparent) 0%, color-mix(in srgb, var(--color-bg) 72%, transparent) 75%);
+}
+
+.vn {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 0 var(--space-4) var(--space-4);
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vn-stage {
+  position: relative;
+  max-width: 1120px;
+  height: 0;
+  margin: 0 auto;
+}
+
+.portrait {
+  position: absolute;
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: clamp(150px, 17vw, 250px);
+  aspect-ratio: 2 / 3;
+  padding: var(--space-2);
+  border: 2px dashed color-mix(in srgb, var(--color-primary) 70%, transparent);
+  border-radius: calc(var(--radius) * 1.5);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-surface) 92%, transparent));
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.portrait svg {
+  width: 84%;
+  margin-bottom: var(--space-2);
+  fill: color-mix(in srgb, var(--color-text) 24%, transparent);
+}
+
+.portrait.speaker {
+  left: var(--space-4);
+  animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.portrait.listener {
+  right: var(--space-4);
+  filter: brightness(0.45) saturate(0.6);
+}
+
+@keyframes pop {
+  from { transform: translateY(24px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.vn-box {
+  position: relative;
+  max-width: 1120px;
+  min-height: 140px;
+  margin: 0 auto;
+  padding: var(--space-5) calc(var(--space-5) + var(--space-3)) var(--space-4) var(--space-4);
+  border: 2px solid var(--color-primary);
+  border-radius: calc(var(--radius) * 1.5);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 14%, transparent), var(--shadow);
+}
+
+.vn-name {
+  position: absolute;
+  top: -20px;
+  left: var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.vn-box p {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * 1.08);
+}
+
+.vn-box p + p {
+  margin-top: var(--space-2);
+}
+
+.vn-next {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-title);
+  line-height: 1;
+  animation: nudge 1s ease-in-out infinite;
+}
+
+.vn-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+@media (max-width: 767.98px) {
+  .vn {
+    padding: 0 var(--space-2) var(--space-2);
+  }
+
+  .portrait {
+    width: 104px;
+    bottom: var(--space-4);
+    font-size: 0;
+  }
+
+  .portrait svg {
+    margin-bottom: 0;
+  }
+
+  .portrait.speaker {
+    left: var(--space-2);
+  }
+
+  .portrait.listener {
+    display: none;
+  }
+
+  .vn-box {
+    min-height: 0;
+    padding: var(--space-5) var(--space-5) var(--space-3) var(--space-3);
+  }
+}
+
+/* a portrait image (none yet: silhouettes) fills its frame */
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* a stage direction: told by no one, no name tab, in italics */
+.vn-box.is-narration {
+  padding-top: var(--space-4);
+}
+
+.vn-box.is-narration p {
+  font-style: italic;
+}
+
+/* while someone speaks, the label of Doudou's slot does not show through the veil */
+body:has(.vn) .scene .doudou-slot :is(.chip, text) {
+  visibility: hidden;
+}
+
+/* Read by screen readers, not shown (the full copy of a typed line). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- The Devil's note (game-engine-7) ---------- */
+
+/* The arrival panel, framed like a puzzle (the puzzle camera keeps the room beside it), waits for the 2.3 s entry into the chalet (setCamera in scene.ts); no wait with reduced motion. */
+.intro-arrival {
+  bottom: auto; /* a short text: the panel ends with it */
+  animation: arrive 0.4s ease-out 2.3s both;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+}
+
+.note-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: var(--space-4) var(--space-3);
+  background: color-mix(in srgb, var(--decor-sky-top) 55%, transparent);
+}
+
+/* the shadow on a wrapper: the paper's torn edges (clip-path) would cut it */
+.note {
+  width: min(100%, 460px);
+  filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--decor-black) 60%, transparent));
+  transform: rotate(-1.5deg);
+}
+
+.note-paper {
+  position: relative;
+  display: block;
+  padding: 88px var(--space-4) var(--space-4);
+  background: repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--decor-wood-dark) 14%, transparent) 31px 32px), radial-gradient(ellipse at center, var(--decor-house) 55%, var(--decor-house-shade));
+  color: var(--decor-black);
+  clip-path: polygon(0 1%, 6% 0, 14% 1.2%, 25% 0.2%, 38% 1%, 52% 0, 66% 1.1%, 80% 0.2%, 92% 1%, 100% 0, 99.4% 50%, 100% 100%, 85% 99%, 70% 100%, 52% 99.2%, 35% 100%, 18% 99.1%, 0 100%, 0.6% 50%);
+}
+
+/* focused by script when it opens (Intro.tsx), so that it is read first: no ring around the whole paper */
+.note-paper:focus {
+  outline: none;
+}
+
+.note-paper p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: calc(var(--font-size-body) * 1.1);
+  line-height: 32px;
+}
+
+.note-paper .note-sign {
+  margin-top: var(--space-3);
+  text-align: right;
+  font-size: calc(var(--font-size-title) * 0.8);
+  font-weight: 700;
+  color: var(--decor-roof-dark);
+}
+
+/* the red wax seal, a mask pressed in it */
+.note-seal {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, var(--decor-red-light), var(--decor-red) 55%, var(--decor-roof-dark));
+  box-shadow: 0 3px 6px color-mix(in srgb, var(--decor-black) 40%, transparent);
+}
+
+.note-seal::after {
+  content: "";
+  position: absolute;
+  inset: 17px 12px 20px;
+  background: var(--decor-roof-dark);
+  clip-path: polygon(0 0, 22% 30%, 78% 30%, 100% 0, 92% 70%, 60% 100%, 40% 100%, 8% 70%);
+}
+
+.note-actions {
+  margin-top: var(--space-4);
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -257,4 +1069,203 @@ h2 {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- the pipe maze (riddle 4) ---------- */
+
+.maze-prompt {
+  margin: 0 0 var(--space-3);
+}
+
+/* the plan above its buttons; on a computer, the plan as big as the window allows, the rest beside it */
+.maze-plan {
+  display: block;
+  width: 100%;
+  touch-action: none; /* a finger colours the pipes, it does not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.maze-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.maze-controls .btn {
+  min-height: 44px;
+}
+
+.maze-letters {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.maze-letters .btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.maze-controls .wrong {
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  /*
+   * The panel, its title and intro, the maze's parts and the rows under it (Mimoune, the rescue link) make one grid:
+   * the plan on the left, as big as the window allows, everything else in a column right beside it,
+   * the two centred in the panel, with no scroll at any window size (puzzles-4 T8).
+   */
+  .panel:has(.maze) {
+    --maze-col: clamp(20rem, 34vw, 34rem);
+    /*
+     * The panel's inner box: 100 at the top and 16 at the bottom, 16 + 8 of padding, 24 on each side and 2 x 24 of padding,
+     * 2 x 1 of border. The plan fills its height, or less when the width is short (348 x 578, the viewBox in Maze.tsx).
+     */
+    --maze-h: min(calc(100vh - 142px), calc((100vw - 98px - var(--maze-col) - var(--space-5)) * 578 / 348));
+    display: grid;
+    grid-template-columns: auto var(--maze-col);
+    grid-template-rows: repeat(6, auto) 1fr;
+    gap: var(--space-2) var(--space-5);
+    justify-content: center;
+    align-content: center;
+    /* shorter text on a low window, so the column stays as high as the plan */
+    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    line-height: 1.4;
+  }
+
+  .panel:has(.maze) > *,
+  .panel:has(.maze) > .stack > *,
+  .maze-prompt,
+  .maze-controls {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .panel:has(.maze) > .stack,
+  .maze,
+  .maze-body,
+  .maze-inner {
+    display: contents;
+  }
+
+  .maze-plan {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: auto;
+    height: var(--maze-h);
+  }
+
+  /* thicker pipes on a computer: at least 18 px on 1440 x 900 */
+  .maze-pipe {
+    stroke-width: 16;
+  }
+
+  .maze-paint {
+    stroke-width: 10;
+  }
+
+  .maze-cut {
+    stroke-width: 28;
+  }
+
+  /* A, B, C and the two clear buttons on one row when the column is wide enough */
+  .maze-controls {
+    margin-top: 0;
+  }
+
+  .maze-letters {
+    flex: 1 1 12rem;
+    width: auto;
+  }
+
+  .maze-controls > .btn {
+    flex: 1 1 auto;
+    padding-inline: var(--space-3);
+  }
+
+  .maze-letters .btn {
+    font-size: calc(var(--font-size-body) * 1.25);
+  }
+
+  .panel:has(.maze) .hint-row .btn {
+    padding-inline: var(--space-2);
+    white-space: normal;
+  }
+}
+
+.maze-house {
+  fill: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  stroke: color-mix(in srgb, var(--color-text-muted) 35%, transparent);
+}
+
+.maze-floor {
+  stroke: color-mix(in srgb, var(--color-text-muted) 50%, transparent);
+  stroke-dasharray: 6 6;
+}
+
+.maze-label {
+  fill: var(--color-text-muted);
+  font-size: calc(var(--font-size-input) * 0.8);
+  text-anchor: middle;
+}
+
+.maze-pipe,
+.maze-paint,
+.maze-cut {
+  stroke-linecap: round;
+}
+
+.maze-pipe {
+  stroke: color-mix(in srgb, var(--color-accent) 30%, var(--color-surface));
+  stroke-width: 14;
+}
+
+/* the dark band where a bridge's upper pipe passes over the lower one */
+.maze-cut {
+  stroke: var(--color-bg);
+  stroke-width: 24;
+  stroke-linecap: butt;
+}
+
+.maze-paint {
+  stroke-width: 8;
+}
+
+.maze-paint.maze-a { stroke: var(--decor-red-light); }
+.maze-paint.maze-b { stroke: var(--color-success); }
+.maze-paint.maze-c { stroke: var(--decor-gold); }
+
+.maze-end circle {
+  stroke-width: 4;
+}
+
+.maze-end text {
+  fill: var(--color-bg);
+  font-size: var(--font-size-input);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.maze-end.is-exit circle { fill: var(--color-bg); }
+.maze-end.is-exit text { fill: var(--color-text); }
+.maze-end.maze-a circle { stroke: var(--decor-red-light); }
+.maze-end.maze-b circle { stroke: var(--color-success); }
+.maze-end.maze-c circle { stroke: var(--decor-gold); }
+.maze-end.maze-a:not(.is-exit) circle { fill: var(--decor-red-light); }
+.maze-end.maze-b:not(.is-exit) circle { fill: var(--color-success); }
+.maze-end.maze-c:not(.is-exit) circle { fill: var(--decor-gold); }
+
+/* the colour being drawn: its valve wears a light ring */
+.maze-end.is-active circle {
+  stroke: var(--color-text);
+  stroke-width: 5;
+}
+
+.maze-hit {
+  fill: transparent;
+  cursor: pointer;
 }

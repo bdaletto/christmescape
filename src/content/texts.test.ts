@@ -16,9 +16,10 @@ test('a variable without a value stays as is', () => {
 })
 
 test('French non-breaking spaces inside « » and before ! ? : ;', () => {
-  const text = t('step1.success')
-  expect(text.startsWith('«\u00a0Ah, je t\'entends\u00a0! Bon.')).toBe(true)
-  expect(text.endsWith('dernière tranche.\u00a0»')).toBe(true)
+  // spoken lines have no quotes of their own (game-engine-5 T6): Pipoune quotes The Devil's name
+  const text = t('step4.pipoune')
+  expect(text.startsWith('T\'inquiète pas, Doudou, je sais comment te libérer\u00a0!')).toBe(true)
+  expect(text.endsWith('«\u00a0The Devil\u00a0»\u00a0!')).toBe(true)
   expect(text).not.toMatch(/ [!?:;»]|« /)
 })
 
