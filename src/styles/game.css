@@ -628,18 +628,19 @@ h2 {
    * A big balance in the full-screen panel, without any scroll (Benjamin, 2026-12-17 18:21 and 18:27):
    * the drawing and the shelf on the left; the prompt, the counter, the buttons, Mimoune's row and the rescue
    * link in a column on the right. The puzzle's stack is the grid, the balance passes its children through.
-   * --w, the wheel, takes the largest size that fits both the width (the drawing is about 10 wheels wide,
-   * beside the column) and the height (the drawing and the shelf are about 2.9 wheels high, under the title).
+   * --w, the wheel, takes the largest size that fits both the width (the drawing is about 9.2 wheels wide,
+   * beside the column) and the height (the drawing, its result line and the shelf are about 2.9 wheels high,
+   * under the title), measured in the panel of 2026-12-18 (100 px from the top, 16 px from the bottom).
    */
   .stack:has(> .balance) {
-    --w: clamp(44px, min(calc((100vw - 622px) / 10), calc((100vh - 462px) / 2.88)), 120px);
+    --w: clamp(44px, min(calc((100vw - 560px) / 9.2), calc((100vh - 400px) / 2.9)), 120px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 26rem;
+    grid-template-columns: minmax(0, 1fr) 22rem;
     grid-template-rows: repeat(8, auto) 1fr;
     gap: clamp(4px, 1vh, var(--space-2)) var(--space-5);
     align-items: start;
     /* down to the bottom of the panel (under its title and intro), so the drawing can sit in the middle */
-    min-height: calc(100vh - 290px);
+    min-height: calc(100vh - 232px);
   }
 
   .stack:has(> .balance) > *,
@@ -675,7 +676,7 @@ h2 {
 
   .balance-scale {
     --pan: calc(4 * var(--w) + 28px); /* four wheels a row: a plate never needs a second one */
-    --beam: calc(var(--pan) * 1.5);
+    --beam: calc(var(--pan) * 1.3);
     --pan-h: calc(48px + var(--w));
     --bh: calc(var(--w) * 0.18);
   }
@@ -699,6 +700,16 @@ h2 {
     width: var(--w);
     height: var(--w);
     font-size: calc(var(--w) * 0.4);
+  }
+
+  /*
+   * Five wheels or more on a plate (never a weighing: 8 wheels in all) shrink to six a row, so a second row rises
+   * only a fifth of a wheel above a full one and never reaches the panel's intro.
+   */
+  .balance-pan-wheels:has(> :nth-child(5)) > .balance-wheel {
+    width: calc(var(--w) * 0.6);
+    height: calc(var(--w) * 0.6);
+    font-size: calc(var(--w) * 0.24);
   }
 
   /* one row, centred, whatever is left on it */
