@@ -81,6 +81,10 @@ Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 - **Personnages** : Père Noël Doudou, Pipoune et Mimoune sont générés par IA par Benjamin, stylisés, à partir de ses photos de référence ; aucune photo réelle n'entre dans le repo.
 - **Style** : illustration de livre d'images, douce et lumineuse, de nuit ; lumière chaude du feu et des guirlandes contre le bleu nuit ; neige et étoiles en bleu clair et crème ; touches de Noël en rouge, or et vert sapin.
 - **Formats** : PNG à fond transparent pour les personnages, 1024 × 1024 à la génération ; aucun décor en image, il est dessiné (voir Décor dessiné).
+- **Fichiers présents** (nettoyés : RGBA, 1024 px au plus sur le grand côté, sans métadonnées) :
+  - `design/assets/` : `doudou-0.png` à `doudou-5.png`, `mimoune.png`, `devil-assis.png`, `devil-fuite.png` ;
+  - `design/assets/portraits/` : `doudou-etouffe`, `doudou-penaud`, `doudou-mauvaise-foi`, `doudou-ravi`, `pipoune-amusee`, `pipoune-pensive`, `pipoune-exasperee`, `pipoune-emue`, `mimoune-blasee`, `mimoune-malicieuse`, `mimoune-fiere`, `devil-sur-de-lui`, `devil-furieux` (`.png`) ;
+  - le cadeau, `design/assets/gift.png` (ou `.webp`, `.jpg`), viendra ensuite.
 
 ## Ce qu'on évite
 
