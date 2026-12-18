@@ -23,7 +23,7 @@ const at = (j: string, dx = 0, dy = 0) => {
 /** Put the finger down on `from`, slide it through `to`, lift it. */
 const drag = (from: string, ...to: string[]) => {
   fireEvent.pointerDown(svg(), at(from))
-  for (const j of to) fireEvent.pointerMove(svg(), at(j))
+  for (const j of to) fireEvent.pointerMove(svg(), { ...at(j), buttons: 1 }) // a button held, as a finger or a pressed mouse
   fireEvent.pointerUp(svg())
 }
 const painted = (l: string) => container.querySelectorAll(`.maze-paint.maze-${l}`).length
@@ -92,7 +92,7 @@ test('each letter checks that letter; a wrong one shows the message', async () =
 test('a slide that cuts a corner still colours both pipes, and near a junction is enough', () => {
   setup()
   fireEvent.pointerDown(svg(), at('3,10'))
-  fireEvent.pointerMove(svg(), at('2,9', 10, -8)) // skips 2,10, the corner, and lands off centre
+  fireEvent.pointerMove(svg(), { ...at('2,9', 10, -8), buttons: 1 }) // skips 2,10, the corner, and lands off centre
   fireEvent.pointerUp(svg())
   expect(painted('c')).toBe(2)
 })
@@ -108,4 +108,14 @@ test('a wrong way can be coloured too: nothing checks the path against the answe
   setup()
   drag('4,10', '4,8', '4,6', '6,6')
   expect(painted('b')).toBe(3)
+})
+
+test('a mouse released off the plan stops the drawing: a move without a button colours nothing', () => {
+  setup()
+  fireEvent.pointerDown(svg(), at('3,10'))
+  // the button was let go outside the plan, so no pointerup reached it
+  fireEvent.pointerMove(svg(), { ...at('3,9'), buttons: 0 })
+  expect(painted('c')).toBe(0)
+  fireEvent.pointerMove(svg(), { ...at('3,9'), buttons: 1 }) // the drawing is over: a later move with a button does not resume it
+  expect(painted('c')).toBe(0)
 })

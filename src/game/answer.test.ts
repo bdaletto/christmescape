@@ -14,6 +14,8 @@ test('normalize drops case, accents, punctuation and extra spaces', () => {
   expect(normalize('Noël !')).toBe('noel')
   expect(normalize("L'âtre")).toBe('l atre')
   expect(normalize('  TEST ! ')).toBe('test')
+  expect(normalize('Cœur')).toBe('coeur') // a ligature typed on a phone keyboard
+  expect(normalize('ÆTHER')).toBe('aether')
   expect(normalize('')).toBe('')
 })
 

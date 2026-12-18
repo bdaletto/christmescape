@@ -22,7 +22,8 @@ export function RescueField({ rescueHash, onSolve }: { rescueHash: string; onSol
   const submit = async () => {
     if (busy || !normalize(value)) return
     setBusy(true)
-    const ok = await checkRescue(value, rescueHash)
+    // a check that throws (crypto.subtle is missing outside https) counts as a wrong answer, never a locked button
+    const ok = await checkRescue(value, rescueHash).catch(() => false)
     setBusy(false)
     if (ok) onSolve()
     else setWrong(true)

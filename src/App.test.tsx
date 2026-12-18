@@ -171,6 +171,25 @@ test('a solved step is saved at once', async () => {
   enter()
   await answer('test')
   await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
+  await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 1, hints: {}, solved: true }))
+})
+
+test('a reload on the solved screen resumes on its dialogue, then the next puzzle', async () => {
+  const { unmount } = render(<App />)
+  enter()
+  await answer('test')
+  const heard = await waitFor(() => {
+    expect(document.querySelector('.vn')).not.toBeNull()
+    return document.querySelector('.vn .sr-only')?.textContent
+  })
+  await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!).solved).toBe(true))
+  unmount()
+
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  await waitFor(() => expect(document.querySelector('.vn .sr-only')?.textContent).toBe(heard))
+  await readDialogue()
+  expect(screen.getByRole('textbox', { name: 'Ta réponse' })).toBeTruthy()
   await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 1, hints: {} }))
 })
 

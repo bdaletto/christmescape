@@ -17,7 +17,8 @@ export default function App() {
     return initialState(load())
   })
   const { screen, done, hints } = state
-  useEffect(() => save({ v: 1, done, hints }), [done, hints])
+  const solved = screen === 'solved'
+  useEffect(() => save(solved ? { v: 1, done, hints, solved } : { v: 1, done, hints }), [done, hints, solved])
 
   const total = steps.length
   // a saved progress (a step done or a hint seen) turns the home screen into the resume

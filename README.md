@@ -13,6 +13,8 @@ tools/check-mockups.mjs le contrôle des textes et des couleurs (maquettes et je
 tools/capture-flow.mjs  une capture après des clics et une saisie (Edge installé) :
                         node tools/capture-flow.mjs <url> <out.png> --size 390x844 --click "Sauver Doudou" --wait 1000
                         --reload recharge la page en gardant le stockage (la reprise) : ... --click "Valider" --reload
+tools/probe-layout.mjs  la mise en page d'une énigme aux 6 tailles (5 ordinateurs, le Pixel Pro), sans défilement attendu :
+                        node tools/probe-layout.mjs http://localhost:5173/ --done 2   (--done N : l'énigme N + 1)
 tools/hash-answer.mjs   l'empreinte d'une réponse, à mettre dans src/content/steps.ts : node tools/hash-answer.mjs step1 "réponse"
 tools/measure-fps.mjs   les images/s au CPU ralenti 4× (Edge installé), pour comparer un avant et un après :
                         node tools/measure-fps.mjs <url> 390x844 10 --click "Sauver Doudou"

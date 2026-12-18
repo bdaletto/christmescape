@@ -101,6 +101,11 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
   const move = (e: PointerEvent<SVGSVGElement>) => {
     const l = drawing.current
     if (!l) return
+    // a mouse let go off the plan sent no pointerup here: no button held ends the drawing
+    if (e.buttons === 0) {
+      drawing.current = null
+      return
+    }
     // the nearest junction, not the element under the finger: a corner cut short still counts
     const j = junctionAt(e.clientX, e.clientY)
     if (j) setPaths(p => ({ ...p, [l]: reach(p, l, j) }))
@@ -114,7 +119,8 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
     checking.current = true
     setBusy(true)
     setWrong(false)
-    const ok = await check(l)
+    // a check that throws (crypto.subtle is missing outside https) counts as a wrong answer, never a locked button
+    const ok = await check(l).catch(() => false)
     checking.current = false
     if (!ok) {
       setWrong(true)
@@ -142,6 +148,7 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
       <div className="maze-body">
         <div className="maze-inner">
           <svg
+            data-probe="interactive"
             ref={svgRef}
           className="maze-plan"
             viewBox={`0 0 ${W} ${H}`}
