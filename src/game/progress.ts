@@ -21,7 +21,7 @@ export function load(): Progress {
     const p = JSON.parse(raw)
     if (p?.v !== 1 || !Number.isInteger(p.done) || p.done < 0 || p.done > steps.length) return empty()
     const hints = p.hints && typeof p.hints === 'object' ? p.hints : {}
-    return p.solved === true ? { v: 1, done: p.done, hints, solved: true } : { v: 1, done: p.done, hints }
+    return p.solved === true && p.done > 0 ? { v: 1, done: p.done, hints, solved: true } : { v: 1, done: p.done, hints }
   } catch {
     return empty()
   }

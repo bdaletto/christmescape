@@ -38,6 +38,8 @@ test('solved is kept only when it is true, and an older save without it still lo
   expect(load()).toEqual({ v: 1, done: 1, hints: {}, solved: true })
   localStorage.setItem(KEY, '{"v":1,"done":1,"hints":{},"solved":"yes"}')
   expect(load()).toEqual({ v: 1, done: 1, hints: {} })
+  localStorage.setItem(KEY, '{"v":1,"done":0,"hints":{},"solved":true}') // no step solved yet: nothing to show again
+  expect(load()).toEqual({ v: 1, done: 0, hints: {} })
   localStorage.setItem(KEY, '{"v":1,"done":1,"hints":{}}')
   expect(load()).toEqual({ v: 1, done: 1, hints: {} })
 })

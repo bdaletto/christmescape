@@ -1,7 +1,7 @@
 // Measure a puzzle screen at several window sizes, with the installed Microsoft Edge (no browser download).
 // Usage: node tools/probe-layout.mjs <url> [--done N] [--sizes 1280x720,...] [--out temp/probe]
 // --done N writes the save { v: 1, done: N, hints: {} } before the page loads, then taps "Reprendre la mission":
-// the probe lands on puzzle N + 1 without any answer. Without it, the probe measures the screen the url opens on.
+// the probe lands on puzzle N + 1 without any answer; never with ?reset=1 in the url, which clears that save. Without it, the probe measures the screen the url opens on.
 // One line per size: page and panel overflow (scrollHeight - clientHeight), the box of the first
 // [data-probe="interactive"] element, the smallest font size in the panel; and a capture <out>-<w>x<h>.png.
 // Exit 1 with a line "DÉFILEMENT <size>" when the page or the panel scrolls at a computer size (width >= 900).
