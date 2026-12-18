@@ -23,7 +23,8 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
     if (checking.current || !normalize(value)) return
     checking.current = true
     setBusy(true)
-    const ok = await check(value)
+    // a check that throws (crypto.subtle is missing outside https) counts as a wrong answer, never a locked button
+    const ok = await check(value).catch(() => false)
     checking.current = false
     if (!ok) {
       setWrong(true)

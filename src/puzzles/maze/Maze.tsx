@@ -119,7 +119,8 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
     checking.current = true
     setBusy(true)
     setWrong(false)
-    const ok = await check(l)
+    // a check that throws (crypto.subtle is missing outside https) counts as a wrong answer, never a locked button
+    const ok = await check(l).catch(() => false)
     checking.current = false
     if (!ok) {
       setWrong(true)

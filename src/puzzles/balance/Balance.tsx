@@ -89,7 +89,8 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
     }
     checking.current = true
     setBusy(true)
-    const ok = await check('proved')
+    // a check that throws (crypto.subtle is missing outside https) counts as a wrong answer, never a locked button
+    const ok = await check('proved').catch(() => false)
     checking.current = false
     if (!ok) {
       setBusy(false)

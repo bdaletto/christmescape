@@ -51,3 +51,15 @@ test('Enter submits, and a double submit checks once', async () => {
   await act(async () => resolve(false))
   expect(submit.disabled).toBe(false)
 })
+
+test('a check that throws counts as a wrong answer, and Valider works again', async () => {
+  const check = vi.fn().mockRejectedValueOnce(new TypeError('crypto.subtle is undefined')).mockResolvedValue(false)
+  const { field, submit } = setup(check)
+  fireEvent.change(field, { target: { value: 'raclette' } })
+  fireEvent.click(submit)
+  expect((await screen.findByRole('alert')).textContent).toBe(t('ui.wrong'))
+  expect(submit.disabled).toBe(false)
+  fireEvent.click(submit)
+  await act(async () => {})
+  expect(check).toHaveBeenCalledTimes(2)
+})
