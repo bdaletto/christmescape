@@ -7,7 +7,7 @@ test('Doudou image k follows the steps done, from 0 to 5', () => {
   expect(doudouImage(6)).toBe(5)
 })
 
-test('without an image, the slot shows the label and "(image à venir)"', () => {
-  // no image in design/assets yet (seen on 2026-12-16)
-  expect(doudouSlot(2)).toEqual({ label: 'Doudou — étape 2 (image à venir)' })
+test('the slot shows the label and Doudou\'s image', () => {
+  // doudou-0.png to doudou-5.png are in design/assets since puzzles-1
+  expect(doudouSlot(2)).toEqual({ label: 'Doudou — étape 2', image: expect.stringContaining('doudou-2') })
 })

@@ -29,12 +29,13 @@ test('types the line letter by letter, then shows it whole', () => {
   expect(container.querySelector('.vn-next')).not.toBeNull()
 })
 
-test('speaker, listener and name come from the line style; silhouettes while no portrait', () => {
+test('speaker, listener and name come from the line style; their portraits are shown', () => {
   const { container } = render(<Dialogue lines={lines} />)
   expect(container.querySelector('.portrait.speaker')?.getAttribute('aria-label')).toBe(t('name.doudou'))
   expect(container.querySelector('.portrait.listener')?.getAttribute('aria-label')).toBe(t('name.pipoune'))
   expect(container.querySelector('.vn-name')?.textContent).toBe(t('name.doudou'))
-  expect(container.querySelectorAll('.portrait svg')).toHaveLength(2)
+  // the portraits are in design/assets/portraits since puzzles-1
+  expect(container.querySelectorAll('.portrait img')).toHaveLength(2)
   expect(container.textContent).not.toContain('portrait à venir')
 })
 
