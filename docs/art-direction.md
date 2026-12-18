@@ -81,6 +81,10 @@ Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 - **Personnages** : Père Noël Doudou, Pipoune et Mimoune sont générés par IA par Benjamin, stylisés, à partir de ses photos de référence ; aucune photo réelle n'entre dans le repo.
 - **Style** : illustration de livre d'images, douce et lumineuse, de nuit ; lumière chaude du feu et des guirlandes contre le bleu nuit ; neige et étoiles en bleu clair et crème ; touches de Noël en rouge, or et vert sapin.
 - **Formats** : PNG à fond transparent pour les personnages, 1024 × 1024 à la génération ; aucun décor en image, il est dessiné (voir Décor dessiné).
+- **Fichiers présents** (nettoyés : RGBA, 1024 px au plus sur le grand côté, sans métadonnées) :
+  - `design/assets/` : `doudou-0.png` à `doudou-5.png`, `mimoune.png`, `devil-assis.png`, `devil-fuite.png` ;
+  - `design/assets/portraits/` : `doudou-etouffe`, `doudou-penaud`, `doudou-mauvaise-foi`, `doudou-ravi`, `pipoune-amusee`, `pipoune-pensive`, `pipoune-exasperee`, `pipoune-emue`, `mimoune-blasee`, `mimoune-malicieuse`, `mimoune-fiere`, `devil-sur-de-lui`, `devil-furieux` (`.png`) ;
+  - le cadeau, `design/assets/gift.png` (ou `.webp`, `.jpg`), viendra ensuite.
 
 ## Ce qu'on évite
 
@@ -158,7 +162,7 @@ Doudou a glissé d'un grand cran dans le conduit, son ventre est enfin passé, a
 Fichier : design/assets/doudou-4.png
 ```
 
-Résumé : étape 5 réussie (ou étape 4 si le jeu n'a que 4 énigmes), Doudou est tombé dans l'âtre, couvert de suie mais libre et ravi, son cadeau à la main.
+Résumé : étape 5 réussie, The Devil a perdu le duel : Doudou est tombé dans l'âtre, couvert de suie mais libre et ravi, son cadeau à la main.
 
 ```text
 Doudou est tombé du conduit et s'est retrouvé assis par terre, en bas (l'âtre est dessiné par la scène), couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée autour de lui.
@@ -312,4 +316,48 @@ Résumé : fière, quand Pipoune a trouvé.
 ```text
 Émotion : fière, le menton levé, la poitrine bombée, la queue dressée, les yeux fermés de satisfaction.
 Fichier : design/assets/portraits/mimoune-fiere.png
+```
+
+#### The Devil
+
+Le grand méchant (voir `docs/scenario.md`, Personnages) : un homme masqué de notre invention.
+Son masque est intégral : un écran noir et lisse qui couvre tout le visage, bouche comprise, où ses yeux et sa bouche s'affichent en points lumineux, comme un panneau à LED (révisé le 2026-12-18, sur la référence de Benjamin).
+Ses émotions se lisent sur le masque lui-même : les yeux et la bouche lumineux changent de forme selon ce qu'il ressent, et son corps les accompagne.
+Joins dans ton outil ton image de référence du masque, comme tes photos pour les visages ; elle reste hors du repo, et le masque est redessiné dans le style du livre d'images.
+Garde la même conversation pour ses quatre images : son costume et son masque ne doivent pas changer.
+
+Base de The Devil, à coller après le cadrage (portraits) ou après le style commun (images en pied) :
+
+```text
+Personnage : « The Devil », un homme mince et élégant en costume trois-pièces bleu nuit presque noir (#0F1B33), chemise noire, cravate rouge sombre (#B3262E), pochette dorée (#E3B04B), gants noirs. Son visage est entièrement caché par un masque intégral, inspiré de l'image de référence du masque : une surface noire et brillante, lisse comme un écran, qui couvre toute la tête de face, bouche comprise, sans aucun trait de visage dessiné. Ses yeux et sa bouche n'existent que comme des formes lumineuses affichées sur ce masque, faites de petits points de lumière bleu glacier (#7FB7E6, cœur presque blanc) comme un panneau à LED, avec un léger halo bleu sur le masque. Ces formes lumineuses montrent ses émotions. Le masque est redessiné dans le style du livre d'images, rond et doux. Un méchant de théâtre, plus vaniteux qu'inquiétant, jamais effrayant. Personnage inventé : aucun logo, aucun texte.
+```
+
+Résumé : sûr de lui, quand il arrive à la table du salon.
+
+```text
+Émotion : sûr de lui. Sur le masque, les yeux lumineux sont deux fentes en amande inclinées vers le centre, à demi plissées, et la bouche lumineuse est un large sourire en coin satisfait. Menton relevé, les doigts gantés joints en pointe devant la poitrine, la posture théâtrale de quelqu'un qui a déjà gagné.
+Fichier : design/assets/portraits/devil-sur-de-lui.png
+```
+
+Résumé : furieux, quand il perd le duel.
+
+```text
+Émotion : furieux et vexé. Sur le masque, les yeux lumineux sont deux triangles pointus froncés vers le bas, et la bouche lumineuse est grande ouverte en zigzag, comme un cri ; les points lumineux grésillent un peu, quelques points épars s'échappent autour. Les poings gantés levés, la cravate de travers : comique plutôt qu'effrayant.
+Fichier : design/assets/portraits/devil-furieux.png
+```
+
+Images en pied, pour le duel (`puzzles-6`) : format carré du style commun, sans le cadrage des portraits.
+
+Résumé : assis en face de Pipoune, prêt à jouer.
+
+```text
+The Devil assis bien droit sur une chaise, vu de face, les avant-bras posés devant lui comme sur une table (la table est dessinée par le jeu). Sur le masque, les yeux lumineux en amande et un sourire lumineux sûr de lui, prêt à jouer. Fond transparent.
+Fichier : design/assets/devil-assis.png
+```
+
+Résumé : il s'enfuit après sa défaite.
+
+```text
+The Devil qui s'enfuit en courant, vu de trois quarts vers la gauche pour qu'on voie encore son masque, une main gantée posée sur le masque, l'autre levée en l'air, la cravate qui vole. Sur le masque, les yeux lumineux sont deux petites croix et la bouche lumineuse une ligne ondulée de dépit : l'air vexé et ridicule. Fond transparent.
+Fichier : design/assets/devil-fuite.png
 ```

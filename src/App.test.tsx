@@ -163,7 +163,7 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
   expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
   // the slot and the save follow in effects, which an async update may flush after the button shows
-  await waitFor(() => expect(container.querySelector('.doudou-slot')?.getAttribute('aria-label')).toBe('Doudou — étape 1 (image à venir)'))
+  await waitFor(() => expect(container.querySelector('.doudou-slot')?.getAttribute('aria-label')).toBe('Doudou — étape 1'))
 })
 
 test('a solved step is saved at once', async () => {
