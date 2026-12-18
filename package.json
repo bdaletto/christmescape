@@ -8,7 +8,7 @@
     "dev": "vite",
     "prebuild": "node tools/build-texts.mjs",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint && node tools/check-mockups.mjs",
     "preview": "vite preview",
     "pretest": "node tools/build-texts.mjs",
     "test": "vitest run"
