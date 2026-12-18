@@ -1,8 +1,10 @@
 import type { StepContent } from './types.ts'
 
-/** Lower case, no accents, anything but [a-z0-9] turned into one space, trimmed: « L'âtre » → « l atre ». */
+/** Lower case, no accents, anything but [a-z0-9] turned into one space, trimmed: « L'âtre » → « l atre », « Cœur » → « coeur ». */
 export function normalize(s: string): string {
   return s
+    .replace(/œ/gi, 'oe') // NFD does not split ligatures
+    .replace(/æ/gi, 'ae')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
