@@ -84,3 +84,10 @@ test('riddles 1 and 2: five accepted forms each, three hints, and near misses re
   for (const wrong of ['59', '6O', '60 m']) expect(await checkAnswer(step1, wrong)).toBe(false)
   for (const wrong of ['15', '13', '14 kg']) expect(await checkAnswer(step2, wrong)).toBe(false)
 })
+
+test('riddles 1 and 2: a unit never starts a line (no-break space after each number)', () => {
+  for (const step of steps.slice(0, 2)) {
+    const texts = [(step.puzzle.config as { prompt: string }).prompt, ...step.hints]
+    for (const text of texts) expect(text).not.toMatch(/\d (m|g|km\/h|secondes)\b/)
+  }
+})
