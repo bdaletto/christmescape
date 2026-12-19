@@ -46,6 +46,13 @@ test('a config without prompt is refused', () => {
   expect(() => validateSteps(list)).toThrow('steps: step1: text puzzle: config needs a prompt')
 })
 
+test('riddle 1 shows the train, and an unknown drawing is refused', () => {
+  expect((steps[0].puzzle.config as { drawing?: string }).drawing).toBe('train')
+  const list = copy()
+  list[0].puzzle.config = { prompt: 'Énoncé', drawing: 'nope' }
+  expect(() => validateSteps(list)).toThrow('steps: step1: text puzzle: unknown drawing nope')
+})
+
 test('a hash that is not 64 hex digits is refused', () => {
   const list = copy()
   list[4].answerHashes = ['abc']

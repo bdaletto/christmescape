@@ -3,16 +3,16 @@ import { puzzleTypes } from '../puzzles/index.ts'
 
 // Test puzzles, replaced by the real ones at the integration (Feature-3-puzzles).
 // answerHashes: node tools/hash-answer.mjs step<n> "<answer>"
-const testStep = (n: number, answerHash: string): StepContent => ({
+const testStep = (n: number, answerHash: string, drawing?: string): StepContent => ({
   id: `step${n}` as StepContent['id'],
   // non-breaking spaces before ":" and inside « »: the prompt does not go through t() (game-engine-4 T7)
-  puzzle: { type: 'text', config: { prompt: `Énigme de test ${n} : la réponse est « test ».` } },
+  puzzle: { type: 'text', config: { prompt: `Énigme de test ${n} : la réponse est « test ».`, drawing } },
   answerHashes: [answerHash],
   hints: [1, 2, 3].map(h => `Indice de test ${h} de l'énigme ${n}.`),
 })
 
 export const steps: StepContent[] = [
-  testStep(1, 'ac406546c545c0e2c9bc4a7ebb35fb5b4298fe9232fdb14c992de7593176847b'),
+  testStep(1, 'ac406546c545c0e2c9bc4a7ebb35fb5b4298fe9232fdb14c992de7593176847b', 'train'),
   testStep(2, 'da79bdd424f89d137775601d66c7fa3c11a6e8a8ea930d82d6d04d663adba5be'),
   // riddle 3: the balance calls check('proved') only when its two weighings leave a single wheel (puzzles-3)
   {

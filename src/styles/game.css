@@ -1269,3 +1269,94 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   fill: transparent;
   cursor: pointer;
 }
+
+/* ---------- the drawings (riddles 1 and 2) ---------- */
+
+.text-drawing {
+  margin: 0;
+}
+
+.text-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.drawing-water { fill: color-mix(in srgb, var(--decor-sky-low) 70%, var(--color-bg)); }
+.drawing-rock { fill: var(--decor-stone); }
+.drawing-snow { fill: var(--decor-snow); }
+.drawing-wood { fill: var(--decor-wood); }
+.drawing-wood-dark { fill: var(--decor-wood-dark); }
+.drawing-red { fill: var(--decor-red); }
+.drawing-green { fill: var(--decor-green); }
+.drawing-gold { fill: var(--decor-gold); }
+.drawing-wheel { fill: var(--decor-black); stroke: var(--decor-gold); stroke-width: 2; }
+.drawing-smoke { fill: var(--decor-snow-shade); opacity: 0.7; }
+
+.drawing-brace,
+.drawing-rail,
+.drawing-measure path,
+.drawing-guide {
+  fill: none;
+}
+
+.drawing-brace { stroke: var(--decor-wood-dark); stroke-width: 3; }
+.drawing-rail { stroke: var(--decor-stone); stroke-width: 3; }
+.drawing-measure path { stroke: var(--color-text); stroke-width: 2; }
+.drawing-guide { stroke: var(--color-text-muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+
+.drawing-text {
+  fill: var(--color-text);
+  font-size: calc(var(--font-size-input) * 1.25);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* on a phone the panel rises for the drawing, as for the balance: one scroll at most */
+@media (max-width: 767.98px) {
+  .panel:has(.text-drawing) {
+    margin-top: 12vh;
+  }
+}
+
+/*
+ * On a computer, as the balance and the maze (decision log 2026-12-19 17:04): the drawing on the left, as big as the
+ * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 22rem on the right.
+ * 142 px: the full-screen panel's top (100), bottom (16), padding (16 + 8) and border (2), as for the maze.
+ */
+@media (min-width: 900px) {
+  .panel:has(.text-drawing) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-rows: repeat(8, auto) 1fr;
+    gap: var(--space-2) var(--space-5);
+    align-content: center;
+    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    line-height: 1.4;
+  }
+
+  .panel:has(.text-drawing) > *,
+  .panel:has(.text-drawing) > .stack > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .panel:has(.text-drawing) > .stack {
+    display: contents;
+  }
+
+  .panel:has(.text-drawing) > .stack > .text-drawing {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: calc(100vh - 142px);
+  }
+
+  .text-drawing svg {
+    height: 100%;
+  }
+
+  .panel:has(.text-drawing) .puzzle-box {
+    min-height: auto; /* its text, not the 132 px of the empty box: 0 would let the grid crush it */
+    padding: var(--space-2) var(--space-3);
+  }
+}
