@@ -59,6 +59,9 @@ try {
       }
       await resume.click();
     }
+    // the arrival in the room (game-engine-10) is skipped by a tap, as Pipoune can
+    const arrival = page.locator('.arrival');
+    if (await arrival.count()) await arrival.click();
     await page.waitForTimeout(800);
     const m = await page.evaluate(() => {
       const doc = document.scrollingElement ?? document.documentElement;
