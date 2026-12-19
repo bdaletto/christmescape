@@ -1397,3 +1397,49 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   margin: var(--space-2) 0 0;
   padding-left: 1.2em;
 }
+
+@media (min-width: 900px) {
+  /*
+   * Like the maze: the panel is one grid, the board on the left as big as the window allows, its credits under it,
+   * and everything else (title, status, rules, Mimoune's row, the rescue link) in a column on its right, centred, no scroll.
+   * --wg, the board: the panel's inner height (100vh - 142px, see .panel:has(.maze)) less the credits line,
+   * or less when the width is short (98 px of panel margins and padding, the column and the gap).
+   */
+  .panel:has(.wallgo) {
+    --wg-col: clamp(20rem, 30vw, 28rem);
+    --wg: min(calc(100vh - 142px - 2rem), calc(100vw - 98px - var(--wg-col) - var(--space-5)));
+    display: grid;
+    grid-template-columns: auto var(--wg-col);
+    grid-template-rows: repeat(7, auto) 1fr auto;
+    gap: var(--space-2) var(--space-5);
+    justify-content: center;
+    align-content: center;
+    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    line-height: 1.4;
+  }
+
+  .panel:has(.wallgo) > *,
+  .panel:has(.wallgo) > .stack > *,
+  .wallgo > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .panel:has(.wallgo) > .stack,
+  .wallgo {
+    display: contents;
+  }
+
+  .wallgo > .wallgo-board {
+    grid-column: 1;
+    grid-row: 1 / -2;
+    align-self: center;
+    width: var(--wg);
+    max-width: none;
+  }
+
+  .wallgo > .wallgo-credits {
+    grid-column: 1;
+    grid-row: -2;
+  }
+}
