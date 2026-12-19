@@ -49,6 +49,8 @@
   /* the rooms of the chalet (game-engine-8) */
   --decor-cardboard: #B4844F;
   --decor-cardboard-dark: #86602F;
+  --decor-copper: #C2693A;
+  --decor-steel: #9AA4B8;
 }
 
 .scene {
