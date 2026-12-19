@@ -37,16 +37,16 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(10) // the sky, 7 depths (the facade too), 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(6) // effects at 0.08, 0.18, 0.5, 0.51, 0.75, 1.1
+  expect(host.querySelectorAll('svg')).toHaveLength(14) // the sky, 11 depths (the facade and the four rooms too), 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
   expect(host.childElementCount).toBe(0)
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(10) // the sky, 7 depths (the facade too), 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(6) // effects at 0.08, 0.18, 0.5, 0.51, 0.75, 1.1
+  expect(host.querySelectorAll('svg')).toHaveLength(14) // the sky, 11 depths (the facade and the four rooms too), 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
   expect(host.querySelectorAll('svg, canvas')).toHaveLength(0)
@@ -120,7 +120,7 @@ test('the decor is never animated: only sprites keep a CSS animation, and each d
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
   const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
-  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.75', '0.5', '1.1']) // the facade over the house; Doudou's slot just under the foreground
+  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.52', '0.53', '0.54', '0.55', '0.75', '0.5', '1.1']) // the facade, then the rooms, over the house; Doudou's slot just under the foreground
   for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
   expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
   expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
@@ -220,11 +220,91 @@ test('with reduced motion, leaving the outside camera fades the facade and frame
   expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.facade\.is-hidden\s*\{\s*transition: opacity 0\.4s/)
 })
 
+test('from room to room, the room left stays whole under the next one while it fades in, then goes', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'attic' })
+  const parts = (name: string) => [...host.querySelectorAll(`.room[data-room="${name}"]`)]
+  const state = (name: string) => parts(name).map(el => [el.classList.contains('is-hidden'), el.classList.contains('is-behind')])
+  scene.setCamera('kitchen')
+  expect(state('attic')).toEqual([[true, true], [true, true]]) // hidden after the fade (scene.css)
+  expect(state('kitchen')).toEqual([[false, false], [false, false]])
+  window.dispatchEvent(new Event('resize')) // mid-fade: the attic stays whole under the kitchen
+  expect(state('attic')).toEqual([[true, true], [true, true]])
+  scene.setCamera('pantry')
+  expect(state('attic')).toEqual([[true, false], [true, false]])
+  expect(state('kitchen')).toEqual([[true, true], [true, true]])
+  scene.setCamera('table') // back to the living room: the room fades out over it
+  expect(state('kitchen')).toEqual([[true, false], [true, false]])
+  expect(state('pantry')).toEqual([[true, false], [true, false]])
+  scene.destroy()
+
+  const css = readFileSync('src/scene/scene.css', 'utf8')
+  expect(css).toMatch(/\.room\.is-hidden\.is-behind\s*\{\s*transition: opacity 0s linear 0\.6s, visibility 0s linear 0\.6s;/)
+  expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.room\.is-hidden\.is-behind\s*\{\s*transition: opacity 0s linear 0\.4s/)
+})
+
+test('with reduced motion, a room is framed at once', () => {
+  const real = window.matchMedia
+  window.matchMedia = (query: string) => ({ ...real(query), matches: true })
+  try {
+    const ref = document.createElement('div')
+    const attic = mountScene(ref, { camera: 'attic' })
+    const framed = ref.querySelector('svg')!.getAttribute('viewBox')
+    attic.destroy()
+    const host = document.createElement('div')
+    const scene = mountScene(host, { camera: 'home' })
+    scene.setCamera('attic')
+    expect(host.querySelector('svg')!.getAttribute('viewBox')).toBe(framed)
+    scene.destroy()
+  } finally {
+    window.matchMedia = real
+  }
+})
+
 test('the coffee table stands in the living room, The Devil\'s envelope on it, under the facade', () => {
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'home' })
   const table = host.querySelector('.coffee-table')!
   expect(table.closest<HTMLElement>('.depth')?.dataset.depth).toBe('0.5')
   expect(table.querySelector('.envelope')).not.toBeNull()
+  scene.destroy()
+})
+
+test('a room and its canvas show only from its camera, and hide the yard and the foreground in front of it', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home', doudou: { label: 'Doudou' } })
+  const attic = [...host.querySelectorAll('.room[data-room="attic"]')]
+  expect(attic.map(el => el.tagName)).toEqual(['DIV', 'CANVAS'])
+  const outdoor = [...host.querySelectorAll('.outdoor')]
+  expect(outdoor).toHaveLength(4) // the yard and the foreground, each with its canvas
+  const hidden = (els: Element[]) => els.map(el => el.classList.contains('is-hidden'))
+  expect(hidden(attic)).toEqual([true, true])
+  expect(hidden(outdoor)).toEqual([false, false, false, false])
+
+  scene.setCamera('attic')
+  expect(hidden(attic)).toEqual([false, false])
+  expect(hidden(outdoor)).toEqual([true, true, true, true])
+  expect(host.querySelector('.doudou-slot')!.closest('.depth')!.classList.contains('is-hidden')).toBe(false) // Doudou stays, in the flue
+
+  scene.setCamera('kitchen') // the next room: the attic goes, the kitchen comes
+  expect(hidden(attic)).toEqual([true, true])
+  expect(hidden([...host.querySelectorAll('.room[data-room="kitchen"]')])).toEqual([false, false])
+  expect(hidden(outdoor)).toEqual([true, true, true, true])
+
+  scene.setCamera('pantry')
+  expect(hidden([...host.querySelectorAll('.room[data-room="kitchen"]')])).toEqual([true, true])
+  expect(hidden([...host.querySelectorAll('.room[data-room="pantry"]')])).toEqual([false, false])
+
+  scene.setCamera('cellar')
+  expect(hidden([...host.querySelectorAll('.room[data-room="pantry"]')])).toEqual([true, true])
+  expect(hidden([...host.querySelectorAll('.room[data-room="cellar"]')])).toEqual([false, false])
+
+  scene.setCamera('table') // the duel, back in the living room: no room, the yard shows again
+  expect(hidden([...host.querySelectorAll('.room')]).every(Boolean)).toBe(true)
+  expect(hidden(outdoor)).toEqual([false, false, false, false])
+
+  scene.setCamera('home') // back in the living room
+  expect(hidden(attic)).toEqual([true, true])
+  expect(hidden(outdoor)).toEqual([false, false, false, false])
   scene.destroy()
 })

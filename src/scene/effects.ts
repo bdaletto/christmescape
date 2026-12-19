@@ -5,8 +5,8 @@
    Their timings copy the CSS keyframes they replace (twinkle, bulb, sparkle, flame, puff, shoot). */
 
 export interface Effect {
-  kind: 'twinkle' | 'bulb' | 'sparkle' | 'flame' | 'puff' | 'shooting'
-  x: number // centre; a rect's corner (w, h); a flame's foot; a shooting star's start
+  kind: 'twinkle' | 'bulb' | 'sparkle' | 'flame' | 'puff' | 'shooting' | 'fall'
+  x: number // centre; a rect's corner (w, h); a flame's foot; a shooting star's start; a falling flake's column (fall: drops h)
   y: number
   depth: number // parallax depth of the layer it belongs to
   colour: string // a --decor-* name
@@ -95,6 +95,10 @@ export function drawEffects(ctx: CanvasRenderingContext2D, effects: Effect[], co
       const a = p < 0.15 ? 0.55 * easeOut(p / 0.15) : 0.55 * (1 - easeOut((p - 0.15) / 0.85)), u = easeOut(p)
       ctx.globalAlpha = a
       ctx.beginPath(); ctx.arc(e.x + (e.dx ?? 30) * u, e.y - 170 * u, (e.r ?? 1) * lerp(0.4, 1.8, u), 0, Math.PI * 2); ctx.fill()
+    } else if (e.kind === 'fall') {
+      // a flake falling h units down its column, swaying dx, fading in and out at both ends (still: where its delay puts it)
+      ctx.globalAlpha = Math.min(1, p * 6, (1 - p) * 6)
+      ctx.beginPath(); ctx.arc(e.x + Math.sin(p * Math.PI * 2 + e.t) * (e.dx ?? 3), e.y + (e.h ?? 0) * p, e.r ?? 1.5, 0, Math.PI * 2); ctx.fill()
     } else if (e.kind === 'shooting' && now !== undefined) {
       // stroke-dasharray 220 run from offset 220 to -220: the visible part of the line slides along it
       const u = Math.min((now - e.t) / (e.d * 1000), 1), o = 220 - 440 * easeOut(u)
