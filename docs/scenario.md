@@ -137,6 +137,9 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.wallgo-wall-left` | Mur à gauche |
 | `ui.wallgo-wall-right` | Mur à droite |
 | `ui.wallgo-wall-bottom` | Mur en bas |
+| `ui.wallgo-lost` | Perdu, cette fois. Il faut gagner pour passer : rejoue ! |
+| `ui.wallgo-tie` | Égalité ! Il faut gagner pour passer : rejoue ! |
+| `ui.wallgo-replay` | Rejouer |
 | `name.doudou` | Doudou |
 | `name.pipoune` | Pipoune |
 | `name.mimoune` | Mimoune |

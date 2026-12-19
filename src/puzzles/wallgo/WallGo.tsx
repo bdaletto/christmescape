@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Dialogue } from '../../components/Dialogue.tsx'
 import { t } from '../../content/texts.ts'
 import type { PuzzleProps } from '../../game/types.ts'
 import { applyPlayerAction, buildWall, canBuildWall, makeInitialState, moveTo, placeStone, selectStone, type GameSnapshot, type PlayerAction, type Pos, type WallDir } from './rules.ts'
@@ -16,10 +17,16 @@ export type Opponent = (state: GameSnapshot) => Promise<PlayerAction>
 /** A position on the board as CSS variables (--x, --y in cells), for the walls laid over the grid. */
 const at = (x: number, y: number) => ({ '--x': x, '--y': y }) as CSSProperties
 
-/** The duel at Wall Go against the computer, which thinks in a Web Worker (`opponent` replaces it in the tests). */
-export function WallGo({ opponent }: PuzzleProps<WallGoConfig> & { opponent?: Opponent }) {
-  const [state, setState] = useState<GameSnapshot>(makeInitialState)
+/**
+ * The duel at Wall Go against the computer, which thinks in a Web Worker (`opponent` replaces it in the tests, `initial` the
+ * starting position). A win is checked as 'won'; a loss or a tie shows the score, a message (or the loseLineId dialogue) and "Rejouer".
+ */
+export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoConfig> & { opponent?: Opponent; initial?: GameSnapshot }) {
+  const [state, setState] = useState<GameSnapshot>(() => initial ?? makeInitialState())
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [lineSaid, setLineSaid] = useState(false)
+  // the finished game already checked: StrictMode's second effect run does not check it again
+  const checked = useRef<GameSnapshot | null>(null)
   const worker = useRef<Worker | null>(null)
   // the request for the state being thought about: StrictMode's second effect run reuses it
   const pending = useRef<{ state: GameSnapshot; action: Promise<PlayerAction> } | null>(null)
@@ -55,8 +62,21 @@ export function WallGo({ opponent }: PuzzleProps<WallGoConfig> & { opponent?: Op
   }, [state, opponent])
 
   const finished = state.phase === 'finished'
+  const winner = state.result?.tie ? undefined : state.result?.winner
+  const won = finished && !!winner && winner !== AI
   const myTurn = !finished && state.turn !== AI
   const { selected } = state
+
+  useEffect(() => {
+    if (!won || checked.current === state) return
+    checked.current = state
+    void check('won')
+  }, [won, state, check])
+
+  const replay = () => {
+    setState(makeInitialState())
+    setLineSaid(false)
+  }
 
   const touch = ({ x, y }: Pos) => {
     if (state.phase === 'placing') return setState(placeStone(state, { x, y }))
@@ -119,6 +139,20 @@ export function WallGo({ opponent }: PuzzleProps<WallGoConfig> & { opponent?: Op
       <p className="wallgo-status" role="status">
         {status}
       </p>
+      {finished && !won && (
+        <>
+          {config.loseLineId ? (
+            !lineSaid && <Dialogue lines={[{ lineId: config.loseLineId, text: [t(config.loseLineId)] }]} onDone={() => setLineSaid(true)} />
+          ) : (
+            <p className="wallgo-end">{t(state.result?.tie ? 'ui.wallgo-tie' : 'ui.wallgo-lost')}</p>
+          )}
+          {(!config.loseLineId || lineSaid) && (
+            <button className="btn" type="button" onClick={replay}>
+              {t('ui.wallgo-replay')}
+            </button>
+          )}
+        </>
+      )}
       <button className="btn btn-ghost wallgo-rules-toggle" type="button" aria-expanded={rulesOpen} onClick={() => setRulesOpen(o => !o)}>
         {t('ui.wallgo-rules')}
       </button>
