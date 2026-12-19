@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dialogue } from '../components/Dialogue.tsx'
+import { GiftSlot } from '../components/GiftSlot.tsx'
 import { t } from '../content/texts.ts'
 
 /**
@@ -8,6 +9,14 @@ import { t } from '../content/texts.ts'
  */
 export function Final() {
   const [time, setTime] = useState<1 | 2 | 3>(1)
+  const next = useRef<HTMLButtonElement>(null)
+
+  // the gift takes the focus from the closing dialogue, so Enter or Space shows Pipoune's answer
+  useEffect(() => {
+    if (time === 2) next.current?.focus()
+  }, [time])
+
+  const toPipoune = () => setTime(3)
   return (
     <main>
       {time === 1 && (
@@ -20,6 +29,34 @@ export function Final() {
             ]}
             onDone={() => setTime(2)}
           />
+        </>
+      )}
+      {time === 2 && (
+        <>
+          <div className="vn-dim" onClick={toPipoune} />
+          <div className="reveal" data-probe="interactive" onClick={toPipoune}>
+            <div className="rays" aria-hidden="true" />
+            <div className="glass">
+              <GiftSlot />
+            </div>
+            <div className="reveal-actions">
+              <button ref={next} className="btn" type="button">
+                {t('ui.next')}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+      {/* the end: no button, the gift and the scene stay */}
+      {time === 3 && (
+        <>
+          <div className="reveal small" data-probe="interactive">
+            <div className="rays" aria-hidden="true" />
+            <div className="glass">
+              <GiftSlot />
+            </div>
+          </div>
+          <Dialogue lines={[{ lineId: 'final.pipoune', text: [t('final.pipoune')] }]} />
         </>
       )}
     </main>
