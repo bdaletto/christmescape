@@ -51,6 +51,8 @@
   --decor-cardboard-dark: #86602F;
   --decor-copper: #C2693A;
   --decor-steel: #9AA4B8;
+  --decor-rock: #4E4858;
+  --decor-rock-dark: #35303F;
 }
 
 .scene {

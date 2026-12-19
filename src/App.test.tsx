@@ -270,3 +270,12 @@ test('the first puzzle is played in the attic, not in the living room', () => {
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step1.title'))
   expect(attic().classList.contains('is-hidden')).toBe(false)
 })
+
+test('the duel of step 5 comes back to the living room: no room shows', () => {
+  saved(4)
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  const rooms = [...container.querySelectorAll('.depth.room')]
+  expect(rooms).toHaveLength(4)
+  expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
+})
