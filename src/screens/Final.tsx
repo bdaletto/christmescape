@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Confetti } from '../components/Confetti.tsx'
 import { Dialogue } from '../components/Dialogue.tsx'
 import { GiftSlot } from '../components/GiftSlot.tsx'
 import { t } from '../content/texts.ts'
@@ -19,6 +20,8 @@ export function Final() {
   const toPipoune = () => setTime(3)
   return (
     <main>
+      {/* one burst when the gift arrives, still falling if Pipoune answers within its 5 s */}
+      {time > 1 && <Confetti />}
       {time === 1 && (
         <>
           <h1 className="game-title final-title">{t('final.title')}</h1>
