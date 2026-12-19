@@ -62,6 +62,8 @@ try {
     // the arrival in the room (game-engine-10) is skipped by a tap, as Pipoune can
     const arrival = page.locator('.arrival');
     if (await arrival.count()) await arrival.click();
+    // the screen to measure: the puzzle's panel, or The Devil's dialogue at step 5
+    await page.locator('.panel, .vn').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(800);
     const m = await page.evaluate(() => {
       const doc = document.scrollingElement ?? document.documentElement;

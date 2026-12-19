@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { steps } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { LOOK_MS, TITLE_MS } from './arrival.ts'
-import { Puzzle } from './Puzzle.tsx'
+import { Puzzle, Solved } from './Puzzle.tsx'
 
 // reduced motion: the dialogues show their lines whole
 const media = window.matchMedia
@@ -46,6 +46,24 @@ test('Enter skips it too, during the number', () => {
   wait(LOOK_MS)
   fireEvent.keyDown(window, { key: 'Enter' })
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step3.title'))
+})
+
+test('Space skips it, during the room alone', () => {
+  open(4)
+  fireEvent.keyDown(window, { key: ' ' })
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step4.title'))
+})
+
+test('a puzzle opened again (the resume) plays the arrival again; the solved screen has none', () => {
+  const { unmount } = open(1)
+  fireEvent.click(document.querySelector('.arrival')!)
+  unmount()
+  open(1)
+  expect(document.querySelector('.arrival')).not.toBeNull()
+  cleanup()
+  render(<Solved step={steps[0]} onNext={() => {}} />)
+  expect(document.querySelector('.arrival')).toBeNull()
+  expect(document.querySelector('.vn')).not.toBeNull()
 })
 
 test('a wrong answer does not play the arrival again', async () => {
