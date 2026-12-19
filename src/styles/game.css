@@ -1269,3 +1269,131 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   fill: transparent;
   cursor: pointer;
 }
+
+/* ---------- the duel at Wall Go (riddle 5) ---------- */
+
+/* The board: 7 x 7 buttons on the coffee table's wood; the walls and the walls to build are laid over it (--x, --y in cells). */
+.wallgo-board {
+  --cell: calc(100% / 7);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  width: 100%;
+  max-width: calc(100vh - 300px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 3px solid var(--decor-wood-dark);
+  border-radius: 6px;
+  background: var(--decor-wood);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wallgo-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--decor-wood-dark) 70%, transparent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.wallgo-cell:disabled {
+  cursor: default;
+}
+
+.wallgo-cell:focus-visible,
+.wallgo-build:focus-visible {
+  outline: 3px solid var(--decor-gold-light);
+  outline-offset: -3px;
+}
+
+/* where the selected stone can go */
+.wallgo-cell.is-legal::after {
+  content: "";
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--decor-gold-light) 75%, transparent);
+}
+
+.wallgo-cell.is-selected {
+  background: color-mix(in srgb, var(--decor-gold) 35%, transparent);
+}
+
+.wallgo-stone {
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid;
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--decor-black) 50%, transparent);
+}
+
+.wallgo-stone.is-mine {
+  background: var(--decor-red);
+  border-color: var(--decor-red-light);
+}
+
+.wallgo-stone.is-theirs {
+  background: var(--decor-soot);
+  border-color: var(--decor-black);
+}
+
+/* a wall on the top (is-h) or the left (is-v) edge of cell (--x, --y), in its author's colour */
+.wallgo-wall,
+.wallgo-build {
+  position: absolute;
+  left: calc(var(--x) * var(--cell));
+  top: calc(var(--y) * var(--cell));
+  border-radius: 4px;
+}
+
+.wallgo-wall.is-h {
+  width: var(--cell);
+  height: 8px;
+  translate: 0 -50%;
+}
+
+.wallgo-wall.is-v {
+  width: 8px;
+  height: var(--cell);
+  translate: -50% 0;
+}
+
+.wallgo-wall.is-mine { background: var(--decor-red-light); }
+.wallgo-wall.is-theirs { background: var(--decor-soot); box-shadow: 0 0 0 1px var(--decor-black); }
+
+/* the walls the moved stone can build: a dashed bar on each free side of its cell, 22 px thick to the finger */
+.wallgo-build {
+  padding: 0;
+  border: 2px dashed var(--decor-gold-light);
+  background: color-mix(in srgb, var(--decor-gold-light) 30%, transparent);
+  cursor: pointer;
+}
+
+.wallgo-build.is-h {
+  width: calc(var(--cell) * 0.8);
+  height: 22px;
+  translate: 12.5% -50%;
+}
+
+.wallgo-build.is-v {
+  width: 22px;
+  height: calc(var(--cell) * 0.8);
+  translate: -50% 12.5%;
+}
+
+.wallgo-credits {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: calc(var(--font-size-input) * 0.75);
+  text-align: center;
+}
+
+.wallgo-rules {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.2em;
+}

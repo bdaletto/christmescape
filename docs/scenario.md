@@ -120,6 +120,23 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.balance-plate-left` | Plateau de gauche |
 | `ui.balance-plate-right` | Plateau de droite |
 | `ui.balance-shelf` | L'étagère |
+| `ui.wallgo-rules` | Règles |
+| `ui.wallgo-rules-1` | Pose d'abord deux pions de plus, chacune à ton tour ; ensuite, déplace un de tes pions de deux cases au plus, sans traverser de mur ni de pion. |
+| `ui.wallgo-rules-2` | Après chaque déplacement, construis un mur sur un côté de la case de ce pion. |
+| `ui.wallgo-rules-3` | Quand chaque zone fermée ne contient plus que des pions d'une seule couleur, la partie s'arrête : celle qui a le plus de cases dans ses zones gagne. |
+| `ui.wallgo-place` | Pose un pion sur une case libre. |
+| `ui.wallgo-move` | Touche un de tes pions, puis la case où il va (ou construis un mur sans bouger). |
+| `ui.wallgo-wall` | Construis un mur autour de ton pion. |
+| `ui.wallgo-thinking` | L'ordinateur réfléchit… |
+| `ui.wallgo-score` | Toi : {me} cases, l'ordinateur : {them} cases. |
+| `ui.wallgo-credits` | Go bloqueur d'après Wall Go de Gary Chu (licence MIT) |
+| `ui.wallgo-cell` | Ligne {row}, colonne {col} |
+| `ui.wallgo-mine` | ton pion |
+| `ui.wallgo-theirs` | pion de l'ordinateur |
+| `ui.wallgo-wall-top` | Mur en haut |
+| `ui.wallgo-wall-left` | Mur à gauche |
+| `ui.wallgo-wall-right` | Mur à droite |
+| `ui.wallgo-wall-bottom` | Mur en bas |
 | `name.doudou` | Doudou |
 | `name.pipoune` | Pipoune |
 | `name.mimoune` | Mimoune |
