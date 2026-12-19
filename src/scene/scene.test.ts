@@ -228,6 +228,8 @@ test('from room to room, the room left stays whole under the next one while it f
   scene.setCamera('kitchen')
   expect(state('attic')).toEqual([[true, true], [true, true]]) // hidden after the fade (scene.css)
   expect(state('kitchen')).toEqual([[false, false], [false, false]])
+  window.dispatchEvent(new Event('resize')) // mid-fade: the attic stays whole under the kitchen
+  expect(state('attic')).toEqual([[true, true], [true, true]])
   scene.setCamera('pantry')
   expect(state('attic')).toEqual([[true, false], [true, false]])
   expect(state('kitchen')).toEqual([[true, true], [true, true]])

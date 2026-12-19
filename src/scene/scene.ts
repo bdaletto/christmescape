@@ -578,7 +578,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     const behind = left !== undefined && roomShown !== undefined && roomShown > left ? left : undefined
     for (const r of roomParts) for (const el of r.els) {
       el.classList.toggle('is-hidden', r.name !== cam)
-      el.classList.toggle('is-behind', r.depth === behind)
+      if (roomShown !== left) el.classList.toggle('is-behind', r.depth === behind) // a resize mid-fade keeps the room left under the new one
     }
     for (const el of outdoorParts) el.classList.toggle('is-hidden', roomShown !== undefined)
   }
