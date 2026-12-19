@@ -1556,3 +1556,104 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   font-size: var(--font-size-input);
   font-weight: 700;
 }
+
+/* ---------- final reveal (game-engine-6) ---------- */
+
+.final-title {
+  position: fixed;
+  top: 11vh;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 0 var(--space-3);
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .final-title {
+    top: 9vh;
+    font-size: var(--font-size-title);
+  }
+}
+
+.reveal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 6;
+  width: min(560px, 86vw);
+  transform: translate(-50%, -50%);
+}
+
+.reveal .rays {
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--color-primary) 34%, transparent) 0deg 10deg, transparent 10deg 24deg);
+  -webkit-mask: radial-gradient(circle, var(--color-bg) 22%, transparent 66%);
+  mask: radial-gradient(circle, var(--color-bg) 22%, transparent 66%);
+  animation: spin 24s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.reveal .glass {
+  padding: var(--space-3);
+  animation: unwrap 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+@keyframes unwrap {
+  from { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.gift-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+}
+
+/* the real picture, whatever its format, fits the slot (no frame around it: decision-log 2026-12-19 17:04) */
+.gift-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* the drawn parcel, while the picture is not in the repo, in the dashed frame of the mock-up */
+.gift-slot.is-drawn {
+  border: 2px dashed var(--color-primary);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--color-primary) 22%, transparent), color-mix(in srgb, var(--color-bg) 70%, transparent));
+}
+
+.gift-slot svg {
+  width: 60%;
+  height: 80%;
+}
+
+.gift-box { fill: var(--decor-red); }
+.gift-ribbon { fill: var(--decor-gold-light); }
+
+.reveal-actions {
+  margin-top: var(--space-3);
+  text-align: center;
+}
+
+.reveal.small {
+  top: 14vh;
+  width: min(380px, 64vw);
+  transform: translate(-50%, 0);
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

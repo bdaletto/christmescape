@@ -84,7 +84,7 @@ Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 - **Fichiers présents** (nettoyés : RGBA, 1024 px au plus sur le grand côté, sans métadonnées) :
   - `design/assets/` : `doudou-0.png` à `doudou-5.png`, `mimoune.png`, `devil-assis.png`, `devil-fuite.png` ;
   - `design/assets/portraits/` : `doudou-etouffe`, `doudou-penaud`, `doudou-mauvaise-foi`, `doudou-ravi`, `pipoune-amusee`, `pipoune-pensive`, `pipoune-exasperee`, `pipoune-emue`, `mimoune-blasee`, `mimoune-malicieuse`, `mimoune-fiere`, `devil-sur-de-lui`, `devil-furieux` (`.png`) ;
-  - le cadeau, `design/assets/gift.png` (ou `.webp`, `.jpg`), viendra ensuite.
+  - le cadeau, `design/assets/gift.png`, `gift.webp` ou `gift.jpg` (un seul ; quelles que soient ses proportions, l'écran final le montre entier, sans cadre), déposé par Benjamin à l'intégration ; tant qu'il manque, l'écran final montre un paquet dessiné.
 
 ## Ce qu'on évite
 
