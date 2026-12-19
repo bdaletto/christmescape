@@ -46,6 +46,9 @@
   --decor-cat-eye: #F2C230;
   --decor-soot: #3A3A44;
   --decor-carrot: #F08A24;
+  /* the rooms of the chalet (game-engine-8) */
+  --decor-cardboard: #B4844F;
+  --decor-cardboard-dark: #86602F;
 }
 
 .scene {
@@ -88,12 +91,17 @@
 }
 
 /* The chalet's front (its depth and its canvas) hides the cut-away house from the outside camera only;
-   entering the chalet fades it out in 0.5 s (0.4 s with reduced motion: a fade, no move). */
-.scene .facade {
+   entering the chalet fades it out in 0.5 s (0.4 s with reduced motion: a fade, no move).
+   A room of the chalet (game-engine-8) and the yard in front of it come and go the same way. */
+.scene .facade,
+.scene .room,
+.scene .outdoor {
   transition: opacity 0.5s linear;
 }
 
-.scene .facade.is-hidden {
+.scene .facade.is-hidden,
+.scene .room.is-hidden,
+.scene .outdoor.is-hidden {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s linear, visibility 0s linear 0.5s;
@@ -166,6 +174,8 @@
     transition: none !important;
   }
 
+  .scene .room.is-hidden,
+  .scene .outdoor.is-hidden,
   .scene .facade.is-hidden {
     transition: opacity 0.4s linear, visibility 0s linear 0.4s !important;
   }

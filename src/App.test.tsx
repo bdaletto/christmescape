@@ -261,3 +261,12 @@ test('a reload on the note, before the first puzzle, plays the entry again', () 
   expect(screen.getByRole('button', { name: 'Sauver Doudou' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Reprendre la mission' })).toBeNull()
 })
+
+test('the first puzzle is played in the attic, not in the living room', () => {
+  const { container } = render(<App />)
+  const attic = () => container.querySelector('.depth.room[data-room="attic"]')!
+  expect(attic().classList.contains('is-hidden')).toBe(true)
+  enter()
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step1.title'))
+  expect(attic().classList.contains('is-hidden')).toBe(false)
+})

@@ -37,16 +37,16 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(10) // the sky, 7 depths (the facade too), 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(6) // effects at 0.08, 0.18, 0.5, 0.51, 0.75, 1.1
+  expect(host.querySelectorAll('svg')).toHaveLength(11) // the sky, 8 depths (the facade and the attic too), 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(7) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
   expect(host.childElementCount).toBe(0)
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(10) // the sky, 7 depths (the facade too), 2 sprites
-  expect(host.querySelectorAll('canvas')).toHaveLength(6) // effects at 0.08, 0.18, 0.5, 0.51, 0.75, 1.1
+  expect(host.querySelectorAll('svg')).toHaveLength(11) // the sky, 8 depths (the facade and the attic too), 2 sprites
+  expect(host.querySelectorAll('canvas')).toHaveLength(7) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
   expect(host.querySelectorAll('svg, canvas')).toHaveLength(0)
@@ -120,7 +120,7 @@ test('the decor is never animated: only sprites keep a CSS animation, and each d
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
   const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
-  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.75', '0.5', '1.1']) // the facade over the house; Doudou's slot just under the foreground
+  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.52', '0.75', '0.5', '1.1']) // the facade, then the attic, over the house; Doudou's slot just under the foreground
   for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
   expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
   expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
@@ -226,5 +226,27 @@ test('the coffee table stands in the living room, The Devil\'s envelope on it, u
   const table = host.querySelector('.coffee-table')!
   expect(table.closest<HTMLElement>('.depth')?.dataset.depth).toBe('0.5')
   expect(table.querySelector('.envelope')).not.toBeNull()
+  scene.destroy()
+})
+
+test('a room and its canvas show only from its camera, and hide the yard and the foreground in front of it', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'home', doudou: { label: 'Doudou' } })
+  const attic = [...host.querySelectorAll('.room[data-room="attic"]')]
+  expect(attic.map(el => el.tagName)).toEqual(['DIV', 'CANVAS'])
+  const outdoor = [...host.querySelectorAll('.outdoor')]
+  expect(outdoor).toHaveLength(4) // the yard and the foreground, each with its canvas
+  const hidden = (els: Element[]) => els.map(el => el.classList.contains('is-hidden'))
+  expect(hidden(attic)).toEqual([true, true])
+  expect(hidden(outdoor)).toEqual([false, false, false, false])
+
+  scene.setCamera('attic')
+  expect(hidden(attic)).toEqual([false, false])
+  expect(hidden(outdoor)).toEqual([true, true, true, true])
+  expect(host.querySelector('.doudou-slot')!.closest('.depth')!.classList.contains('is-hidden')).toBe(false) // Doudou stays, in the flue
+
+  scene.setCamera('home') // back in the living room
+  expect(hidden(attic)).toEqual([true, true])
+  expect(hidden(outdoor)).toEqual([false, false, false, false])
   scene.destroy()
 })

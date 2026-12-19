@@ -4,8 +4,10 @@
    The SVG is fixed markup built from numbers only; the one variable text (Doudou's label) goes through textContent.
    The SVG does not move: what twinkles, flickers or smokes is listed as effects and drawn on canvases (effects.ts). */
 import { drawEffects, project, readColours, type Effect } from './effects.ts'
+import { attic } from './rooms/attic.ts'
 
-export type CameraName = 'outside' | 'home' | 'puzzle' | 'final'
+// the rooms of the chalet (game-engine-8), one per puzzle; `table` is the living room framed on the coffee table, for the duel
+export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'table' | 'final'
 export interface DoudouSlot { label: string; image?: string } // image: URL of an image already imported by Vite
 export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot }
 export interface SceneHandle {
@@ -434,6 +436,22 @@ const yard = () => {
   return s + '</g>'
 }
 
+/* ---------- the rooms ---------- */
+
+/** What a room's drawing (src/scene/rooms/) uses from the scene: fills, strokes, effects at the room's depth, and a few pieces. */
+export const kit = { f, st, effect, bricks, gift, garlandLine, HALO }
+export type Kit = typeof kit
+
+// Each room is a full-frame layer over the living room, at its own depth (the effect canvases are kept per depth),
+// drawn in the living room's coordinates with the chimney flue at x 740..860, so that Doudou's slot falls in it.
+const ROOMS: Partial<Record<CameraName, { depth: number; draw: (k: Kit) => string }>> = {
+  attic: { depth: 0.52, draw: attic },
+}
+const rooms = () => Object.entries(ROOMS).map(([name, room]) => {
+  depth = room.depth
+  return `<g class="layer" data-depth="${room.depth}" data-room="${name}">${room.draw(kit)}</g>`
+}).join('')
+
 const foreground = () => {
   depth = 1.1
   return `<g class="layer" data-depth="1.1">
@@ -447,11 +465,16 @@ const foreground = () => {
 
 interface Shot { fx: number; fy: number; fw: number; fh: number; sx: number; sy: number; aw: number; ah: number }
 // focus point (fx, fy) of the world shown at screen fraction (sx, sy); region fw x fh must fit in (aw, ah) of the screen
+const ROOM_SHOT = { d: { fx: 800, fy: 450, fw: 1100, fh: 800, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 800, fh: 640, sx: 0.5, sy: 0.3, aw: 1, ah: 0.5 } }
 const CAMERAS: Record<CameraName, { d: Shot; m: Shot }> = {
   outside: { d: { fx: 800, fy: 430, fw: 1300, fh: 900, sx: 0.64, sy: 0.55, aw: 0.6, ah: 0.92 }, m: { fx: 800, fy: 420, fw: 900, fh: 640, sx: 0.5, sy: 0.3, aw: 1, ah: 0.5 } },
   home: { d: { fx: 800, fy: 400, fw: 900, fh: 760, sx: 0.66, sy: 0.56, aw: 0.62, ah: 0.95 }, m: { fx: 800, fy: 370, fw: 560, fh: 700, sx: 0.5, sy: 0.3, aw: 1, ah: 0.55 } },
   puzzle: { d: { fx: 800, fy: 420, fw: 620, fh: 700, sx: 0.19, sy: 0.53, aw: 0.36, ah: 0.86 }, m: { fx: 800, fy: 400, fw: 540, fh: 660, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
   final: { d: { fx: 800, fy: 470, fw: 700, fh: 560, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 460, fh: 560, sx: 0.5, sy: 0.33, aw: 1, ah: 0.56 } },
+  // a room: centred on a computer (the puzzle covers it, the solved screen shows it whole); on a phone, over the panel,
+  // about 800 units wide so that the puzzle's object stands beside Doudou (decision-log 2026-12-19 17:04)
+  attic: ROOM_SHOT, kitchen: ROOM_SHOT, pantry: ROOM_SHOT, cellar: ROOM_SHOT,
+  table: { d: { fx: 800, fy: 560, fw: 560, fh: 440, sx: 0.5, sy: 0.5, aw: 1, ah: 0.9 }, m: { fx: 800, fy: 540, fw: 460, fh: 480, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
 }
 
 /** The viewBox [x, y, w, h] that frames `camera` on this svg. */
@@ -490,7 +513,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   fx = []
   host.innerHTML = `<svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky()}</svg>
     <svg xmlns="${SVG_NS}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      ${worldDefs()}${hills()}${house()}${facade()}${yard()}${foreground()}
+      ${worldDefs()}${hills()}${house()}${facade()}${rooms()}${yard()}${foreground()}
     </svg>`
   const [svg, worldSvg] = [...host.querySelectorAll('svg')]
   svg.append(worldSvg.querySelector('defs')!) // the sky's SVG keeps every def; the layers refer to them by id
@@ -525,14 +548,26 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     // from the outside camera the facade hides the room: the house's canvas keeps only the chimney smoke (above the roof)
     return { depth: d, canvas: c, ctx: c.getContext('2d'), list, outside: d === 0.5 ? list.filter(e => e.y < 298) : list }
   })
-  // the facade and its canvas show only from the outside camera
+  /** A depth's div and its canvas, if it has one. */
+  const partsAt = (d: number) => [host.querySelector<HTMLElement>(`.depth[data-depth="${d}"]`)!, planes.find(p => p.depth === d)?.canvas].filter(e => e !== undefined)
+  // the facade and its canvas show only from the outside camera; a room and its canvas only from its own camera,
+  // and the yard and the foreground in front of it are hidden then (the room is opaque, only its canvas is drawn)
   const facadePlane = planes.find(p => p.depth === 0.51)
-  const facadeParts = [host.querySelector<HTMLElement>('.depth[data-depth="0.51"]')!, facadePlane?.canvas].filter(e => e !== undefined)
+  const facadeParts = partsAt(0.51)
   for (const el of facadeParts) el.classList.add('facade')
+  const roomParts = Object.entries(ROOMS).map(([name, room]) => ({ name, depth: room.depth, els: partsAt(room.depth) }))
+  for (const r of roomParts) for (const el of r.els) { el.classList.add('room'); el.dataset.room = r.name }
+  const roomDepths = new Set(roomParts.map(r => r.depth))
+  const outdoorParts = [...partsAt(0.75), ...partsAt(1.1)]
+  for (const el of outdoorParts) el.classList.add('outdoor')
   let facadeShown = true
-  const showFacade = (show: boolean) => {
-    facadeShown = show
-    for (const el of facadeParts) el.classList.toggle('is-hidden', !show)
+  let roomShown: number | undefined // the depth of the room shown, if any
+  const showDecor = (cam: CameraName) => {
+    facadeShown = cam === 'outside'
+    for (const el of facadeParts) el.classList.toggle('is-hidden', !facadeShown)
+    roomShown = roomParts.find(r => r.name === cam)?.depth
+    for (const r of roomParts) for (const el of r.els) el.classList.toggle('is-hidden', r.name !== cam)
+    for (const el of outdoorParts) el.classList.toggle('is-hidden', roomShown !== undefined)
   }
   const shots: Effect[] = [] // shooting stars, on the sky's plane
   let layers = [...host.querySelectorAll<HTMLElement>('.depth')]
@@ -606,13 +641,13 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   }
   const draw = (now?: number) => {
     for (const p of planes) {
-      if (!p.ctx || (p === facadePlane && !facadeShown)) continue
+      if (!p.ctx || (p === facadePlane && !facadeShown) || (roomShown === undefined ? roomDepths.has(p.depth) : p.depth !== roomShown)) continue
       p.ctx.setTransform(1, 0, 0, 1, 0, 0)
       p.ctx.clearRect(0, 0, W * dpr, H * dpr)
       const list = facadeShown ? p.outside : p.list
       drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...list, ...shots] : list, colours, box, W, H, dpr, offset, now)
     }
-    if (snowCtx) {
+    if (snowCtx && roomShown === undefined) {
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const snow = colours.get('snow') ?? 'transparent'
       snowCtx.fillStyle = snow
@@ -665,24 +700,24 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     cancelAnimationFrame(cameraFrame)
     const to = viewBoxFor(svg, next)
     const from = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
-    if (reduced || from.length !== 4 || from.some(Number.isNaN)) { showFacade(next === 'outside'); frameTo(to); return }
-    if (!entering) { showFacade(next === 'outside'); glide(from, [{ to, ms: 600, ease: easeOut }]); return }
+    if (reduced || from.length !== 4 || from.some(Number.isNaN)) { showDecor(next); frameTo(to); return }
+    if (!entering) { showDecor(next); glide(from, [{ to, ms: 600, ease: easeOut }]); return }
     const door = boxOn(800, 600, 260)
     glide(from, [
-      { to: door, ms: 1200, ease: easeInOut, then: () => showFacade(false) },
+      { to: door, ms: 1200, ease: easeInOut, then: () => showDecor(next) },
       { to: door, ms: 500, ease: p => p }, // still: the facade's canvas is no longer redrawn while it fades
       { to, ms: 600, ease: easeOut },
     ])
   }
 
-  showFacade(camera === 'outside')
+  showDecor(camera)
   size()
   makeFlakes()
   frameTo(viewBoxFor(svg, camera))
   let lastW = innerWidth, lastH = innerHeight
   listen('resize', () => {
     cancelAnimationFrame(cameraFrame)
-    showFacade(camera === 'outside') // an entry cut short lands inside
+    showDecor(camera) // an entry cut short lands inside
     size()
     // a phone's address bar showing or hiding changes only the height a little: keep the flakes
     if (innerWidth !== lastW || Math.abs(innerHeight - lastH) >= 120) { lastW = innerWidth; lastH = innerHeight; makeFlakes() }
