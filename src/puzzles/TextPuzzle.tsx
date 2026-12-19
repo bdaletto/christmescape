@@ -3,6 +3,7 @@ import { t } from '../content/texts.ts'
 import { normalize } from '../game/answer.ts'
 import { assetUrl } from '../game/assets.ts'
 import type { PuzzleProps } from '../game/types.ts'
+import { drawings } from './drawings/index.ts'
 import type { TextConfig } from './textPuzzleType.ts'
 
 /** The prompt, the answer field and "Valider", as views 1 and 3 of design/mockups/puzzle.html. */
@@ -13,6 +14,7 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
   const checking = useRef(false) // a second click in the same tick must not check twice
   const field = useRef<HTMLInputElement>(null)
   const image = config.image ? assetUrl(config.image) : undefined
+  const Drawing = config.drawing && drawings[config.drawing]
 
   // focus the field on a computer, not on a phone (no keyboard popping up at once)
   useEffect(() => {
@@ -34,6 +36,11 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
 
   return (
     <>
+      {Drawing && (
+        <figure className="text-drawing" data-probe="interactive">
+          <Drawing />
+        </figure>
+      )}
       <div className="puzzle-box">
         <span>{config.prompt}</span>
         {image && <img src={image} alt="" />}

@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { t } from '../content/texts.ts'
+import { steps } from '../content/steps.ts'
 import { TextPuzzle } from './TextPuzzle.tsx'
+import { TextPuzzleType } from './textPuzzleType.ts'
 
 afterEach(cleanup)
 
@@ -62,4 +64,16 @@ test('a check that throws counts as a wrong answer, and Valider works again', as
   fireEvent.click(submit)
   await act(async () => {})
   expect(check).toHaveBeenCalledTimes(2)
+})
+
+test('the drawing of step 1 is shown above the prompt, found by its role', () => {
+  const config = TextPuzzleType.parse(steps[0].puzzle.config)
+  render(<TextPuzzle stepId="step1" config={config} check={vi.fn()} />)
+  const drawing = screen.getByRole('img', { name: /train/ })
+  expect(drawing.closest('figure')?.getAttribute('data-probe')).toBe('interactive')
+})
+
+test('no drawing, no figure', () => {
+  setup(vi.fn())
+  expect(screen.queryByRole('img')).toBeNull()
 })
