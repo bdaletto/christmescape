@@ -271,6 +271,23 @@ test('the first puzzle is played in the attic, not in the living room', () => {
   expect(attic().classList.contains('is-hidden')).toBe(false)
 })
 
+test('a reload after step 2 resumes in the pantry', () => {
+  saved(2)
+  const { container } = render(<App />)
+  const pantry = () => container.querySelector('.depth.room[data-room="pantry"]')!
+  expect(pantry().classList.contains('is-hidden')).toBe(true) // the welcome back stays in the living room
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(pantry().classList.contains('is-hidden')).toBe(false)
+})
+
+test('a reload on the solved screen of step 1 resumes in the attic', () => {
+  localStorage.setItem(KEY, JSON.stringify({ v: 1, done: 1, hints: {}, solved: true }))
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.depth.room[data-room="attic"]')!.classList.contains('is-hidden')).toBe(false)
+  expect(container.querySelector('.depth.room[data-room="kitchen"]')!.classList.contains('is-hidden')).toBe(true)
+})
+
 test('the duel of step 5 comes back to the living room: no room shows', () => {
   saved(4)
   const { container } = render(<App />)

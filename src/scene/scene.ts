@@ -571,8 +571,15 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   const showDecor = (cam: CameraName) => {
     facadeShown = cam === 'outside'
     for (const el of facadeParts) el.classList.toggle('is-hidden', !facadeShown)
+    const left = roomShown
     roomShown = roomParts.find(r => r.name === cam)?.depth
-    for (const r of roomParts) for (const el of r.els) el.classList.toggle('is-hidden', r.name !== cam)
+    // the next room fades in over the one left, which stays whole under it until then (is-behind, scene.css):
+    // the living room never shows between two rooms
+    const behind = left !== undefined && roomShown !== undefined && roomShown > left ? left : undefined
+    for (const r of roomParts) for (const el of r.els) {
+      el.classList.toggle('is-hidden', r.name !== cam)
+      el.classList.toggle('is-behind', r.depth === behind)
+    }
     for (const el of outdoorParts) el.classList.toggle('is-hidden', roomShown !== undefined)
   }
   const shots: Effect[] = [] // shooting stars, on the sky's plane

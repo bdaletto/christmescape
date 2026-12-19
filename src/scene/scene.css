@@ -111,6 +111,19 @@
   transition: opacity 0.5s linear, visibility 0s linear 0.5s;
 }
 
+/* From room to room (game-engine-8): the next room fades in over 0.6 s; the room left stays whole under it, then goes at once. */
+.scene .room {
+  transition: opacity 0.6s linear;
+}
+
+.scene .room.is-hidden {
+  transition: opacity 0.6s linear, visibility 0s linear 0.6s;
+}
+
+.scene .room.is-hidden.is-behind {
+  transition: opacity 0s linear 0.6s, visibility 0s linear 0.6s;
+}
+
 /* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
 .scene .sprite .boots {
   transform-box: fill-box;
@@ -182,5 +195,14 @@
   .scene .outdoor.is-hidden,
   .scene .facade.is-hidden {
     transition: opacity 0.4s linear, visibility 0s linear 0.4s !important;
+  }
+
+  /* the fade alone between rooms, 0.4 s; the camera does not move */
+  .scene .room {
+    transition: opacity 0.4s linear !important;
+  }
+
+  .scene .room.is-hidden.is-behind {
+    transition: opacity 0s linear 0.4s, visibility 0s linear 0.4s !important;
   }
 }

@@ -220,6 +220,45 @@ test('with reduced motion, leaving the outside camera fades the facade and frame
   expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.facade\.is-hidden\s*\{\s*transition: opacity 0\.4s/)
 })
 
+test('from room to room, the room left stays whole under the next one while it fades in, then goes', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'attic' })
+  const parts = (name: string) => [...host.querySelectorAll(`.room[data-room="${name}"]`)]
+  const state = (name: string) => parts(name).map(el => [el.classList.contains('is-hidden'), el.classList.contains('is-behind')])
+  scene.setCamera('kitchen')
+  expect(state('attic')).toEqual([[true, true], [true, true]]) // hidden after the fade (scene.css)
+  expect(state('kitchen')).toEqual([[false, false], [false, false]])
+  scene.setCamera('pantry')
+  expect(state('attic')).toEqual([[true, false], [true, false]])
+  expect(state('kitchen')).toEqual([[true, true], [true, true]])
+  scene.setCamera('table') // back to the living room: the room fades out over it
+  expect(state('kitchen')).toEqual([[true, false], [true, false]])
+  expect(state('pantry')).toEqual([[true, false], [true, false]])
+  scene.destroy()
+
+  const css = readFileSync('src/scene/scene.css', 'utf8')
+  expect(css).toMatch(/\.room\.is-hidden\.is-behind\s*\{\s*transition: opacity 0s linear 0\.6s, visibility 0s linear 0\.6s;/)
+  expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.room\.is-hidden\.is-behind\s*\{\s*transition: opacity 0s linear 0\.4s/)
+})
+
+test('with reduced motion, a room is framed at once', () => {
+  const real = window.matchMedia
+  window.matchMedia = (query: string) => ({ ...real(query), matches: true })
+  try {
+    const ref = document.createElement('div')
+    const attic = mountScene(ref, { camera: 'attic' })
+    const framed = ref.querySelector('svg')!.getAttribute('viewBox')
+    attic.destroy()
+    const host = document.createElement('div')
+    const scene = mountScene(host, { camera: 'home' })
+    scene.setCamera('attic')
+    expect(host.querySelector('svg')!.getAttribute('viewBox')).toBe(framed)
+    scene.destroy()
+  } finally {
+    window.matchMedia = real
+  }
+})
+
 test('the coffee table stands in the living room, The Devil\'s envelope on it, under the facade', () => {
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'home' })
