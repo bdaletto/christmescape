@@ -6,6 +6,7 @@
 import { drawEffects, project, readColours, type Effect } from './effects.ts'
 import { attic } from './rooms/attic.ts'
 import { kitchen } from './rooms/kitchen.ts'
+import { pantry } from './rooms/pantry.ts'
 
 // the rooms of the chalet (game-engine-8), one per puzzle; `table` is the living room framed on the coffee table, for the duel
 export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'table' | 'final'
@@ -448,6 +449,7 @@ export type Kit = typeof kit
 const ROOMS: Partial<Record<CameraName, { depth: number; draw: (k: Kit) => string }>> = {
   attic: { depth: 0.52, draw: attic },
   kitchen: { depth: 0.53, draw: kitchen },
+  pantry: { depth: 0.54, draw: pantry },
 }
 const rooms = () => Object.entries(ROOMS).map(([name, room]) => {
   depth = room.depth
