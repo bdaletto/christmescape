@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { hashAnswer } from '../game/answer.ts'
+import { checkAnswer, hashAnswer } from '../game/answer.ts'
 import type { StepContent } from '../game/types.ts'
 import { steps, validateSteps } from './steps.ts'
 
@@ -71,4 +71,16 @@ test('a maze config without prompt is refused', () => {
   const list = copy()
   list[3].puzzle.config = {}
   expect(() => validateSteps(list)).toThrow('steps: step4: maze puzzle: config needs a prompt')
+})
+
+test('riddles 1 and 2: five accepted forms each, three hints, and near misses refused', async () => {
+  const [step1, step2] = steps
+  for (const step of [step1, step2]) {
+    expect(step.answerHashes).toHaveLength(5)
+    expect(new Set(step.answerHashes).size).toBe(5)
+    expect(step.hints).toHaveLength(3)
+  }
+  // wrong on purpose: one off, and a letter O for the zero
+  for (const wrong of ['59', '6O', '60 m']) expect(await checkAnswer(step1, wrong)).toBe(false)
+  for (const wrong of ['15', '13', '14 kg']) expect(await checkAnswer(step2, wrong)).toBe(false)
 })
