@@ -1317,6 +1317,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   .panel:has(.text-drawing) {
     margin-top: 12vh;
   }
+
+  .panel:has(.text-drawing) .puzzle-box {
+    padding: var(--space-2);
+    line-height: 1.35;
+  }
 }
 
 /*
@@ -1329,10 +1334,15 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 22rem;
     grid-template-rows: repeat(8, auto) 1fr;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-1) var(--space-5);
     align-content: center;
-    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
-    line-height: 1.4;
+    /* tighter than the maze: the real prompts are longer (decision log 2026-12-19 20:50); 15 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.84), 2.2vh, var(--font-size-body));
+    line-height: 1.3;
+  }
+
+  .panel:has(.text-drawing) h2 {
+    font-size: var(--font-size-title);
   }
 
   .panel:has(.text-drawing) > *,
@@ -1357,7 +1367,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
   .panel:has(.text-drawing) .puzzle-box {
     min-height: auto; /* its text, not the 132 px of the empty box: 0 would let the grid crush it */
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-1) var(--space-2);
   }
 }
 
