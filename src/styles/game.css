@@ -1269,3 +1269,22 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   fill: transparent;
   cursor: pointer;
 }
+
+/* ---------- final reveal (game-engine-6) ---------- */
+
+.final-title {
+  position: fixed;
+  top: 11vh;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 0 var(--space-3);
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .final-title {
+    top: 9vh;
+    font-size: var(--font-size-title);
+  }
+}

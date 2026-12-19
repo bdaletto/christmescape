@@ -1,10 +1,27 @@
+import { useState } from 'react'
+import { Dialogue } from '../components/Dialogue.tsx'
 import { t } from '../content/texts.ts'
 
-/** Provisional: the title of the final screen only (game-engine-6 completes it). */
+/**
+ * The final screen (design/mockups/final.html), in three times: Doudou, free, speaks; the gift; Pipoune answers.
+ * The camera, the hidden boots, Doudou and the garland come from App.
+ */
 export function Final() {
+  const [time, setTime] = useState<1 | 2 | 3>(1)
   return (
-    <main className="hero">
-      <h1 className="game-title">{t('final.title')}</h1>
+    <main>
+      {time === 1 && (
+        <>
+          <h1 className="game-title final-title">{t('final.title')}</h1>
+          <Dialogue
+            lines={[
+              { lineId: 'final.text', text: [t('final.text')] },
+              { lineId: 'final.doudou', text: [t('final.doudou')] },
+            ]}
+            onDone={() => setTime(2)}
+          />
+        </>
+      )}
     </main>
   )
 }

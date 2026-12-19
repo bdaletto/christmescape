@@ -105,6 +105,7 @@ test('the whole game: the balance at step 3, the maze at step 4, each solved wit
   expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.title'))
   expect(container.querySelectorAll('.garland .on')).toHaveLength(5)
+  expect(await readDialogue()).toEqual([line(undefined, 'final.text'), line('doudou', 'final.doudou')])
 })
 
 test("The Devil's arrival plays once per opening, not after a wrong answer", async () => {
@@ -211,11 +212,12 @@ test('a first visit has no resume and starts before the chalet, seen from afar',
   expect(screen.queryByRole('button', { name: 'Reprendre la mission' })).toBeNull()
 })
 
-test('after the last step and a reload, the resume leads to the final screen', () => {
+test('after the last step and a reload, the resume leads to the final screen', async () => {
   saved(5)
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.title'))
+  expect(await readDialogue()).toEqual([line(undefined, 'final.text'), line('doudou', 'final.doudou')])
 })
 
 test('?reset=1 clears the progress and leaves the address', () => {
