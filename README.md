@@ -30,4 +30,6 @@ npm test        lance les tests (Vitest)
 npm run build   construit le site dans dist/
 ```
 
+Crédits : Go bloqueur d'après Wall Go de Gary Chu (licence MIT) — https://github.com/schaoss/wall-go, code repris dans `src/puzzles/wallgo/vendor/` avec sa licence.
+
 Jeu privé : merci de ne pas spoiler.
