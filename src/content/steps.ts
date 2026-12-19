@@ -13,7 +13,7 @@ const testStep = (n: number, answerHash: string, drawing?: string): StepContent 
 
 export const steps: StepContent[] = [
   testStep(1, 'ac406546c545c0e2c9bc4a7ebb35fb5b4298fe9232fdb14c992de7593176847b', 'train'),
-  testStep(2, 'da79bdd424f89d137775601d66c7fa3c11a6e8a8ea930d82d6d04d663adba5be'),
+  testStep(2, 'da79bdd424f89d137775601d66c7fa3c11a6e8a8ea930d82d6d04d663adba5be', 'scales'),
   // riddle 3: the balance calls check('proved') only when its two weighings leave a single wheel (puzzles-3)
   {
     id: 'step3',
