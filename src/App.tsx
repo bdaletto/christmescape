@@ -11,6 +11,9 @@ import { Home } from './screens/Home.tsx'
 import { Intro } from './screens/Intro.tsx'
 import { Puzzle, Solved } from './screens/Puzzle.tsx'
 
+// the room of each step: the attic, the kitchen, the pantry, the cellar, then the duel at the living room's table
+const ROOMS: CameraName[] = ['attic', 'kitchen', 'pantry', 'cellar', 'table']
+
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, () => {
     resetFromUrl()
@@ -23,8 +26,10 @@ export default function App() {
   const total = steps.length
   // a saved progress (a step done or a hint seen) turns the home screen into the resume
   const resume = isFresh(state) ? undefined : { done, total }
-  // a first visit starts before the chalet, seen from afar; the resume stays in the living room
-  const camera: CameraName = screen === 'home' ? (resume ? 'home' : 'outside') : screen === 'final' ? 'final' : 'puzzle'
+  // a first visit starts before the chalet, seen from afar; the resume stays in the living room; The Devil's note is read
+  // at the living room's table; each step is played in its room, and its solved screen too (game-engine-8)
+  const camera: CameraName = screen === 'home' ? (resume ? 'home' : 'outside') : screen === 'final' ? 'final'
+    : screen === 'intro' ? 'puzzle' : ROOMS[screen === 'solved' ? done - 1 : done]
   return (
     <>
       {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16),

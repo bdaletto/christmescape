@@ -46,6 +46,13 @@
   --decor-cat-eye: #F2C230;
   --decor-soot: #3A3A44;
   --decor-carrot: #F08A24;
+  /* the rooms of the chalet (game-engine-8) */
+  --decor-cardboard: #B4844F;
+  --decor-cardboard-dark: #86602F;
+  --decor-copper: #C2693A;
+  --decor-steel: #9AA4B8;
+  --decor-rock: #4E4858;
+  --decor-rock-dark: #35303F;
 }
 
 .scene {
@@ -88,15 +95,33 @@
 }
 
 /* The chalet's front (its depth and its canvas) hides the cut-away house from the outside camera only;
-   entering the chalet fades it out in 0.5 s (0.4 s with reduced motion: a fade, no move). */
-.scene .facade {
+   entering the chalet fades it out in 0.5 s (0.4 s with reduced motion: a fade, no move).
+   A room of the chalet (game-engine-8) and the yard in front of it come and go the same way. */
+.scene .facade,
+.scene .room,
+.scene .outdoor {
   transition: opacity 0.5s linear;
 }
 
-.scene .facade.is-hidden {
+.scene .facade.is-hidden,
+.scene .room.is-hidden,
+.scene .outdoor.is-hidden {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s linear, visibility 0s linear 0.5s;
+}
+
+/* From room to room (game-engine-8): the next room fades in over 0.6 s; the room left stays whole under it, then goes at once. */
+.scene .room {
+  transition: opacity 0.6s linear;
+}
+
+.scene .room.is-hidden {
+  transition: opacity 0.6s linear, visibility 0s linear 0.6s;
+}
+
+.scene .room.is-hidden.is-behind {
+  transition: opacity 0s linear 0.6s, visibility 0s linear 0.6s;
 }
 
 /* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
@@ -166,7 +191,18 @@
     transition: none !important;
   }
 
+  .scene .room.is-hidden,
+  .scene .outdoor.is-hidden,
   .scene .facade.is-hidden {
     transition: opacity 0.4s linear, visibility 0s linear 0.4s !important;
+  }
+
+  /* the fade alone between rooms, 0.4 s; the camera does not move */
+  .scene .room {
+    transition: opacity 0.4s linear !important;
+  }
+
+  .scene .room.is-hidden.is-behind {
+    transition: opacity 0s linear 0.4s, visibility 0s linear 0.4s !important;
   }
 }
