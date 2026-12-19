@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { t } from './content/texts.ts'
 
-// a made-up rescue code for the test, never the real one: node tools/hash-answer.mjs rescue "secours-de-test"
+// a made-up rescue code for the test, never the real one: node tools/hash-answer.mjs rescue "secours-de-test"; it also solves riddles 1 and 2, whose answers stay out of the repo
 vi.mock('./content/steps.ts', async importOriginal => ({
   ...(await importOriginal<typeof import('./content/steps.ts')>()),
   rescueHash: 'd66f13867a1cc2a2f32301849a6826d5763c255a406c8899bcbb776dc71e6ef4',
@@ -93,7 +93,7 @@ test('the whole game: the balance at step 3, the maze at step 4, each solved wit
   enter()
   for (let n = 1; n <= 4; n++) {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t(`step${n}.title`))
-    await (n === 3 ? proveOnTheBalance() : n === 4 ? answerMaze() : answer('test'))
+    await (n === 3 ? proveOnTheBalance() : n === 4 ? answerMaze() : answer('secours-de-test'))
     expect(await readDialogue()).toEqual([line('doudou', `step${n}.success`), line('pipoune', `step${n}.pipoune`)])
   }
   // step 5: The Devil arrives, the puzzle shows its title only; after it, his defeat, then Doudou and Pipoune
@@ -160,7 +160,7 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   const field = screen.getByRole('textbox', { name: 'Ta réponse' })
   expect(field.getAttribute('aria-invalid')).toBe('true')
   expect((field as HTMLInputElement).value).toBe('raclette')
-  await answer('Test')
+  await answer('Secours-De-Test')
   await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
   expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
   // the slot and the save follow in effects, which an async update may flush after the button shows
@@ -170,7 +170,7 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
 test('a solved step is saved at once', async () => {
   render(<App />)
   enter()
-  await answer('test')
+  await answer('secours-de-test')
   await waitFor(() => expect(document.querySelector('.vn')).not.toBeNull())
   await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 1, hints: {}, solved: true }))
 })
@@ -178,7 +178,7 @@ test('a solved step is saved at once', async () => {
 test('a reload on the solved screen resumes on its dialogue, then the next puzzle', async () => {
   const { unmount } = render(<App />)
   enter()
-  await answer('test')
+  await answer('secours-de-test')
   const heard = await waitFor(() => {
     expect(document.querySelector('.vn')).not.toBeNull()
     return document.querySelector('.vn .sr-only')?.textContent
@@ -236,7 +236,7 @@ test('a storage that throws: the game plays without resume', async () => {
   }
   render(<App />)
   enter()
-  await answer('test')
+  await answer('secours-de-test')
   await readDialogue()
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step2.title'))
 })
@@ -262,4 +262,39 @@ test('a reload on the note, before the first puzzle, plays the entry again', () 
   render(<App />)
   expect(screen.getByRole('button', { name: 'Sauver Doudou' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Reprendre la mission' })).toBeNull()
+})
+
+test('the first puzzle is played in the attic, not in the living room', () => {
+  const { container } = render(<App />)
+  const attic = () => container.querySelector('.depth.room[data-room="attic"]')!
+  expect(attic().classList.contains('is-hidden')).toBe(true)
+  enter()
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step1.title'))
+  expect(attic().classList.contains('is-hidden')).toBe(false)
+})
+
+test('a reload after step 2 resumes in the pantry', () => {
+  saved(2)
+  const { container } = render(<App />)
+  const pantry = () => container.querySelector('.depth.room[data-room="pantry"]')!
+  expect(pantry().classList.contains('is-hidden')).toBe(true) // the welcome back stays in the living room
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(pantry().classList.contains('is-hidden')).toBe(false)
+})
+
+test('a reload on the solved screen of step 1 resumes in the attic', () => {
+  localStorage.setItem(KEY, JSON.stringify({ v: 1, done: 1, hints: {}, solved: true }))
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.depth.room[data-room="attic"]')!.classList.contains('is-hidden')).toBe(false)
+  expect(container.querySelector('.depth.room[data-room="kitchen"]')!.classList.contains('is-hidden')).toBe(true)
+})
+
+test('the duel of step 5 comes back to the living room: no room shows', () => {
+  saved(4)
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  const rooms = [...container.querySelectorAll('.depth.room')]
+  expect(rooms).toHaveLength(4)
+  expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
 })

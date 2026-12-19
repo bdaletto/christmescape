@@ -6,7 +6,7 @@ export interface StepContent {
   id: StepId
   /** type: a key of puzzleTypes */
   puzzle: { type: string; config: unknown }
-  /** hashAnswer(id, answer) for each accepted form ("60", "60 km/h") */
+  /** hashAnswer(id, answer) for each accepted form ("42", "42 kg") */
   answerHashes: string[]
   /** 0 to 3 hints, in order */
   hints: string[]
