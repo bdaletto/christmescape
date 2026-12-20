@@ -10,6 +10,7 @@ const lines = [
   'step5.intro',
   'step5.devil',
   'devil.defeat',
+  'devil.win',
   'final.text',
   'final.doudou',
   'final.pipoune',
