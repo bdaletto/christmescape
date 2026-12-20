@@ -42,6 +42,7 @@ export default function App() {
         <Puzzle
           key={steps[done].id}
           step={steps[done]}
+          number={done + 1}
           hintsSeen={hints[steps[done].id] ?? 0}
           onSolve={() => dispatch({ type: 'solve' })}
           onHint={() => dispatch({ type: 'showHint' })}

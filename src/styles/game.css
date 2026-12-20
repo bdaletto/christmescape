@@ -71,6 +71,48 @@ p {
   }
 }
 
+/* the arrival in a room (Puzzle): the room alone, then the puzzle number below Doudou; a tap anywhere skips it */
+.arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 8vh;
+  cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+  .arrival {
+    place-items: center;
+    padding-bottom: 0;
+  }
+}
+
+/* fades in and out over TITLE_MS (src/screens/arrival.ts); the reduced-motion rule shows it still */
+.arrival-title {
+  margin: 0;
+  text-align: center;
+  animation: arrival-title 1.5s ease both;
+}
+
+@keyframes arrival-title {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  25%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 h2 {
   margin: 0 0 var(--space-2);
   font-family: var(--font-display);

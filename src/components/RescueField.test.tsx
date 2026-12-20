@@ -11,6 +11,9 @@ vi.mock('../content/steps.ts', async importOriginal => ({
   rescueHash: 'd66f13867a1cc2a2f32301849a6826d5763c255a406c8899bcbb776dc71e6ef4',
 }))
 
+// no arrival in the room (game-engine-10): its timing has its own test, src/screens/arrival.test.tsx
+vi.mock('../screens/arrival.ts', () => ({ LOOK_MS: 0, TITLE_MS: 0 }))
+
 afterEach(() => {
   cleanup()
   delete puzzleTypes.fake
@@ -30,7 +33,7 @@ const type = (text: string) => {
 
 test('"J\'ai un code" opens the rescue field; the answer of the puzzle fails there, the rescue code passes', async () => {
   const onSolve = vi.fn()
-  render(<Puzzle step={withoutField()} hintsSeen={0} onSolve={onSolve} onHint={() => {}} />)
+  render(<Puzzle step={withoutField()} number={1} hintsSeen={0} onSolve={onSolve} onHint={() => {}} />)
   expect(screen.queryByRole('textbox')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: t('ui.rescue-open') }))
   type('test')
@@ -42,6 +45,6 @@ test('"J\'ai un code" opens the rescue field; the answer of the puzzle fails the
 
 test('a typed-answer puzzle has no rescue link: its own field takes the code', () => {
   const step: StepContent = { ...withoutField(), puzzle: { type: 'text', config: { prompt: 'Énigme' } } }
-  render(<Puzzle step={step} hintsSeen={0} onSolve={() => {}} onHint={() => {}} />)
+  render(<Puzzle step={step} number={1} hintsSeen={0} onSolve={() => {}} onHint={() => {}} />)
   expect(screen.queryByRole('button', { name: t('ui.rescue-open') })).toBeNull()
 })

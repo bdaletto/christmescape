@@ -85,6 +85,7 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 
 | id | texte |
 | :--- | :--- |
+| `puzzle.number` | ÉNIGME {n} |
 | `ui.start` | Sauver Doudou |
 | `ui.submit` | Valider |
 | `ui.answer-placeholder` | Ta réponse |

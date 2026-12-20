@@ -1,0 +1,3 @@
+/** The arrival in a room (decision-log 2026-12-19 23:42): the room alone, then the puzzle number. Zero skips it. */
+export const LOOK_MS = 2500
+export const TITLE_MS = 1500

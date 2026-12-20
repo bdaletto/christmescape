@@ -34,6 +34,9 @@ try {
       await page.reload({ waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
     } else if (kind === '--click') {
+      // a click on the puzzle skips the arrival in the room first (game-engine-10); capture it with --wait alone
+      const arrival = page.locator('.arrival');
+      if (await arrival.count()) await arrival.click();
       // exact: the whole name, case included ("coincé" must not click the title)
       let target = page.getByRole('button', { name: text, exact: true });
       if (!(await target.count())) target = page.getByRole('link', { name: text, exact: true });
