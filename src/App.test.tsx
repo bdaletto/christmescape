@@ -114,9 +114,9 @@ test('the whole game: the balance at step 3, the maze at step 4, each solved wit
   await rescue('secours-de-test')
   expect(container.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false)
   expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
-  // The Devil runs away (his image, hidden under reduced motion by its CSS), and Doudou's boots leave the flue
-  expect(container.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
+  // The Devil runs away (his image, hidden under reduced motion by its CSS), then Doudou's boots leave the flue
   expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
+  expect(container.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.title'))
   expect(container.querySelectorAll('.garland .on')).toHaveLength(5)
   expect(await readDialogue()).toEqual([line(undefined, 'final.text'), line('doudou', 'final.doudou')])
@@ -134,8 +134,10 @@ test('the duel: The Devil sits over the board, and a reload on its solved screen
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
   expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
   expect(document.querySelector('.devil-flight')).not.toBeNull()
+  expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false) // the boots wait for his run
   expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
   expect(document.querySelector('.devil-flight')).toBeNull()
+  expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
 })
 
 test("The Devil's arrival plays once per opening, not after a wrong answer", async () => {

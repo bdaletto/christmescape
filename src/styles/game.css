@@ -1314,7 +1314,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* ---------- the duel at Wall Go (riddle 5) ---------- */
 
-/* The Devil seated across the table, over the board (decision-log 2026-12-20 13:53) */
+/* The Devil seated across the table, over the board (decision-log 2026-12-20 13:54) */
 .duel-devil {
   display: block;
   height: 150px;

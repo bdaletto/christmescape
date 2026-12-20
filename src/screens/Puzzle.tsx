@@ -15,7 +15,7 @@ const said = (lineId: string): DialogueLine => ({ lineId, text: [t(lineId)] })
 
 // The Devil waits at step 5: his arrival is told before the puzzle, which then shows its title only.
 const DEVIL_STEP = 'step5'
-// The Devil seated across the table, and running away (decision-log 2026-12-20 13:53); undefined while an image is missing
+// The Devil seated across the table, and running away (decision-log 2026-12-20 13:54); undefined while an image is missing
 const DEVIL_SEATED = assetUrl('devil-assis.png')
 const DEVIL_RUNNING = assetUrl('devil-fuite.png')
 /** His run across the screen, as long as .devil-flight's animation; none under reduced motion. */
@@ -74,25 +74,26 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
 
 /**
  * The step solved: Doudou speaks, then Pipoune answers (view 4 of design/mockups/puzzle.html), and "Continuer" goes on.
- * At step 5, The Devil first shouts his defeat, then runs away across the screen while onDevilGone frees the boots (puzzles-6).
+ * At step 5, The Devil first shouts his defeat, then runs away across the screen; once he is gone, onDevilGone frees the boots (puzzles-6).
  */
 export function Solved({ step, onNext, onDevilGone = () => {} }: { step: StepContent; onNext(): void; onDevilGone?: () => void }) {
   const [stage, setStage] = useState<'defeat' | 'flight' | 'done'>(step.id === DEVIL_STEP ? 'defeat' : 'done')
   useEffect(() => {
     if (stage !== 'flight') return
     const still = !DEVIL_RUNNING || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = setTimeout(() => setStage('done'), still ? 0 : FLIGHT_MS)
+    const timer = setTimeout(() => {
+      onDevilGone()
+      setStage('done')
+    }, still ? 0 : FLIGHT_MS)
     return () => clearTimeout(timer)
-  }, [stage])
+    // onDevilGone left out: a new callback at each render of App would restart the run
+  }, [stage]) // eslint-disable-line react-hooks/exhaustive-deps
   if (stage === 'defeat') {
     return (
       <Dialogue
         key="defeat"
         lines={[said('devil.defeat')]}
-        onDone={() => {
-          onDevilGone()
-          setStage('flight')
-        }}
+        onDone={() => setStage('flight')}
       />
     )
   }
