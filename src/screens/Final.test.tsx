@@ -26,7 +26,7 @@ const spoken = () => document.querySelector('.vn .sr-only')?.textContent
 
 test('time 1: the title, then the stage direction and Doudou, in that order', () => {
   const { container } = render(<Final />)
-  expect(container.querySelector('h1.final-title')?.textContent).toBe(t('final.title'))
+  expect(container.querySelector('.final-band h1.final-title')?.textContent).toBe(t('final.title'))
   expect(spoken()).toBe(t('final.text'))
   expect(container.querySelector('.vn-name')).toBeNull() // a stage direction: no name
   fireEvent.click(container.querySelector('.vn')!)

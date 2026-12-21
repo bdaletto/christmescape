@@ -24,7 +24,10 @@ export function Final() {
       {time > 1 && <Confetti />}
       {time === 1 && (
         <>
-          <h1 className="game-title final-title">{t('final.title')}</h1>
+          {/* a dark band across the chalet: the title no longer sits on the roof, its lights and its window */}
+          <div className="final-band">
+            <h1 className="game-title final-title">{t('final.title')}</h1>
+          </div>
           <Dialogue
             lines={[
               { lineId: 'final.text', text: [t('final.text')] },

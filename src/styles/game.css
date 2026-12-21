@@ -1635,19 +1635,35 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* ---------- final reveal (game-engine-6) ---------- */
 
-.final-title {
+/* the title on a dark band across the chalet, gold on the band's colour (8.6:1) */
+.final-band {
   position: fixed;
-  top: 11vh;
+  top: 12vh;
   left: 0;
   right: 0;
   z-index: 3;
-  padding: 0 var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-bg) 85%, transparent) 18%, color-mix(in srgb, var(--color-bg) 85%, transparent) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-block: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.final-title {
+  margin: 0;
   text-align: center;
 }
 
 @media (max-width: 767.98px) {
+  /* no blur on phones (recomputed every frame of the scene): a darker band instead */
+  .final-band {
+    top: 8vh;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 75%, transparent), color-mix(in srgb, var(--color-bg) 90%, transparent) 50%, color-mix(in srgb, var(--color-bg) 75%, transparent));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   .final-title {
-    top: 9vh;
     font-size: var(--font-size-title);
   }
 }
