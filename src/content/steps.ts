@@ -1,16 +1,7 @@
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
 
-// Test puzzles, replaced by the real ones at the integration (Feature-3-puzzles).
 // answerHashes: node tools/hash-answer.mjs step<n> "<answer>"
-const testStep = (n: number, answerHash: string): StepContent => ({
-  id: `step${n}` as StepContent['id'],
-  // non-breaking spaces before ":" and inside « »: the prompt does not go through t() (game-engine-4 T7)
-  puzzle: { type: 'text', config: { prompt: `Énigme de test ${n} : la réponse est « test ».` } },
-  answerHashes: [answerHash],
-  hints: [1, 2, 3].map(h => `Indice de test ${h} de l'énigme ${n}.`),
-})
-
 export const steps: StepContent[] = [
   // Riddle 1, the attic's little train (puzzles-2): the fingerprints of its 5 normalized forms only.
   {
@@ -91,7 +82,18 @@ export const steps: StepContent[] = [
       'C ne passe pas par le toit : elle remonte la colonne de gauche par deux ponts, traverse presque tout en haut du plan, puis redescend sur C′. Avec elle en place, il ne reste plus qu\'un chemin à chacune des deux autres.',
     ],
   },
-  testStep(5, '313ca6d06a4b32360f7eba0ad25a43f0baca8681654579573da4a0017b63269e'),
+  // Riddle 5, the duel against The Devil at the living room's table (puzzles-6): a won game checks 'won'; a lost or tied
+  // one gets his line devil.win, then "Rejouer"
+  {
+    id: 'step5',
+    puzzle: { type: 'wallgo', config: { loseLineId: 'devil.win' } },
+    answerHashes: ['3d1a4c426a32d277e131e88349b7a5abcf70f27d4f07aac19046257c7de19a8f'],
+    hints: [
+      'Mrrr… Ne cours pas après ses pions. Ferme d\'abord un grand coin pour toi, avec tes murs.',
+      'Chaque mur compte double : il agrandit ta zone et rétrécit la sienne. Construis là où il voudrait passer.',
+      'Garde tes pions proches : deux pions qui se soutiennent ferment une zone bien plus vite. Moi, je retourne dormir.',
+    ],
+  },
 ]
 
 // Benjamin's rescue code, known to him only: it solves the current step like its answer (plan B of the day).

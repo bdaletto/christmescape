@@ -35,6 +35,13 @@ const enter = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
 }
 
+// a puzzle without an answer field: "J'ai un code", then the code
+const rescue = async (code: string) => {
+  fireEvent.click(screen.getByRole('button', { name: t('ui.rescue-open') }))
+  fireEvent.change(screen.getByRole('textbox', { name: t('ui.rescue-placeholder') }), { target: { value: code } })
+  fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
+}
+
 const answer = async (text: string) => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Ta réponse' }), { target: { value: text } })
   fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
@@ -99,16 +106,38 @@ test('the whole game: the balance at step 3, the maze at step 4, each solved wit
     await (n === 3 ? proveOnTheBalance() : n === 4 ? answerMaze() : answer('secours-de-test'))
     expect(await readDialogue()).toEqual([line('doudou', `step${n}.success`), line('pipoune', `step${n}.pipoune`)])
   }
-  // step 5: The Devil arrives, the puzzle shows its title only; after it, his defeat, then Doudou and Pipoune
+  // step 5: The Devil arrives, the duel shows its title only; after it, his defeat, then Doudou and Pipoune
   expect(await readDialogue()).toEqual([line(undefined, 'step5.intro'), line('devil', 'step5.devil')])
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step5.title'))
   expect(screen.queryByText(t('step5.intro'))).toBeNull()
-  await answer('test')
+  expect(document.querySelector('.wallgo-board')).not.toBeNull()
+  await rescue('secours-de-test')
+  expect(container.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false)
   expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
+  // The Devil runs away (his image, hidden under reduced motion by its CSS), then Doudou's boots leave the flue
   expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
+  expect(container.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.title'))
   expect(container.querySelectorAll('.garland .on')).toHaveLength(5)
   expect(await readDialogue()).toEqual([line(undefined, 'final.text'), line('doudou', 'final.doudou')])
+})
+
+test('the duel: The Devil sits over the board, and a reload on its solved screen plays his defeat and his run again', async () => {
+  saved(4)
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  await readDialogue()
+  expect(container.querySelector('.panel .duel-devil')).not.toBeNull()
+  cleanup()
+  localStorage.setItem(KEY, JSON.stringify({ v: 1, done: 5, hints: {}, solved: true }))
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
+  expect(document.querySelector('.devil-flight')).not.toBeNull()
+  expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false) // the boots wait for his run
+  expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
+  expect(document.querySelector('.devil-flight')).toBeNull()
+  expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
 })
 
 test("The Devil's arrival plays once per opening, not after a wrong answer", async () => {
@@ -117,7 +146,7 @@ test("The Devil's arrival plays once per opening, not after a wrong answer", asy
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
   expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
   await readDialogue()
-  await answer('raclette')
+  await rescue('raclette')
   await screen.findByRole('alert')
   expect(document.querySelector('.vn')).toBeNull()
 })

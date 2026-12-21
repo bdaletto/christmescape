@@ -5,6 +5,7 @@ import { RescueField } from '../components/RescueField.tsx'
 import { rescueHash } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
+import { assetUrl } from '../game/assets.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
 import { LOOK_MS, TITLE_MS } from './arrival.ts'
@@ -14,6 +15,11 @@ const said = (lineId: string): DialogueLine => ({ lineId, text: [t(lineId)] })
 
 // The Devil waits at step 5: his arrival is told before the puzzle, which then shows its title only.
 const DEVIL_STEP = 'step5'
+// The Devil seated across the table, and running away (decision-log 2026-12-20 13:54); undefined while an image is missing
+const DEVIL_SEATED = assetUrl('devil-assis.png')
+const DEVIL_RUNNING = assetUrl('devil-fuite.png')
+/** His run across the screen, as long as .devil-flight's animation; none under reduced motion. */
+export const FLIGHT_MS = 1200
 
 /**
  * The puzzle screen: first the room alone, then "ÉNIGME n" (a tap, Enter or Space skips both), then the step's title and
@@ -53,6 +59,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   if (!arrived) return <Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />
   return (
     <main className="panel glass">
+      {devil && DEVIL_SEATED && <img className="duel-devil" src={DEVIL_SEATED} alt="" />}
       <h2>{t(`${step.id}.title`)}</h2>
       {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
@@ -67,21 +74,30 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
 
 /**
  * The step solved: Doudou speaks, then Pipoune answers (view 4 of design/mockups/puzzle.html), and "Continuer" goes on.
- * At step 5, The Devil first shouts his defeat; onDevilGone then plays his escape and the boots (puzzles-6).
+ * At step 5, The Devil first shouts his defeat, then runs away across the screen; once he is gone, onDevilGone frees the boots (puzzles-6).
  */
 export function Solved({ step, onNext, onDevilGone = () => {} }: { step: StepContent; onNext(): void; onDevilGone?: () => void }) {
-  const [devilGone, setDevilGone] = useState(step.id !== DEVIL_STEP)
-  if (!devilGone) {
+  const [stage, setStage] = useState<'defeat' | 'flight' | 'done'>(step.id === DEVIL_STEP ? 'defeat' : 'done')
+  useEffect(() => {
+    if (stage !== 'flight') return
+    const still = !DEVIL_RUNNING || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = setTimeout(() => {
+      onDevilGone()
+      setStage('done')
+    }, still ? 0 : FLIGHT_MS)
+    return () => clearTimeout(timer)
+    // onDevilGone left out: a new callback at each render of App would restart the run
+  }, [stage]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (stage === 'defeat') {
     return (
       <Dialogue
         key="defeat"
         lines={[said('devil.defeat')]}
-        onDone={() => {
-          onDevilGone()
-          setDevilGone(true)
-        }}
+        onDone={() => setStage('flight')}
       />
     )
   }
+  // hidden under reduced motion by its CSS
+  if (stage === 'flight') return DEVIL_RUNNING ? <img className="devil-flight" src={DEVIL_RUNNING} alt="" /> : null
   return <Dialogue key="success" lines={[said(`${step.id}.success`), said(`${step.id}.pipoune`)]} onDone={onNext} />
 }

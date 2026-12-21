@@ -68,6 +68,7 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `step5.intro` | Quand tu reviens au salon, un homme masqué est assis à la table basse. |
 | `step5.devil` | Bravo, Pipoune. Quatre verrous sur cinq… Le dernier, c'est moi. Une partie de Go bloqueur. Gagnez, et votre Père Noël est libre. |
 | `devil.defeat` | C'est impossible!!! Personne ne devrait pouvoir me battre! Je reviendrai un jour, vous verrez! |
+| `devil.win` | Ha ha ! Déjà fini ? Votre Père Noël va prendre racine dans ce conduit. Allez, rejouez : j'adore gagner. |
 | `step5.success` | Plus rien ne me retient ! Attention, j'arriiive ! |
 
 ### Répliques de Pipoune
@@ -128,12 +129,12 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.wallgo-place` | Pose un pion sur une case libre. |
 | `ui.wallgo-move` | Touche un de tes pions, puis la case où il va (ou construis un mur sans bouger). |
 | `ui.wallgo-wall` | Construis un mur autour de ton pion. |
-| `ui.wallgo-thinking` | L'ordinateur réfléchit… |
-| `ui.wallgo-score` | Toi : {me} cases, l'ordinateur : {them} cases. |
+| `ui.wallgo-thinking` | The Devil réfléchit… |
+| `ui.wallgo-score` | Toi : {me} cases, The Devil : {them} cases. |
 | `ui.wallgo-credits` | Go bloqueur d'après Wall Go de Gary Chu (licence MIT) |
 | `ui.wallgo-cell` | Ligne {row}, colonne {col} |
 | `ui.wallgo-mine` | ton pion |
-| `ui.wallgo-theirs` | pion de l'ordinateur |
+| `ui.wallgo-theirs` | pion de The Devil |
 | `ui.wallgo-wall-top` | Mur en haut |
 | `ui.wallgo-wall-left` | Mur à gauche |
 | `ui.wallgo-wall-right` | Mur à droite |
@@ -173,6 +174,7 @@ Une didascalie (ce qui décrit la scène, sans être dit par un personnage) parl
 | step5.intro | narration | - | - | - |
 | step5.devil | devil | sur-de-lui | pipoune | pensive |
 | devil.defeat | devil | furieux | pipoune | amusee |
+| devil.win | devil | sur-de-lui | pipoune | exasperee |
 | step5.success | doudou | ravi | pipoune | amusee |
 | step5.pipoune | pipoune | amusee | doudou | ravi |
 | final.text | narration | - | - | - |

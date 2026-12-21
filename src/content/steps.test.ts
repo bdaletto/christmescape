@@ -18,6 +18,13 @@ test('step 3 is the balance, with three hints and the fingerprint of a proof', a
   expect(step.answerHashes).toEqual([await hashAnswer('step3', 'proved')])
 })
 
+test('step 5 is the duel: The Devil says devil.win when he wins, a won game checks won, and Mimoune has 3 hints', async () => {
+  const step = steps[4]
+  expect(step.puzzle).toEqual({ type: 'wallgo', config: { loseLineId: 'devil.win' } })
+  expect(step.hints).toHaveLength(3)
+  expect(step.answerHashes).toEqual([await hashAnswer('step5', 'won')])
+})
+
 test('four steps are refused', () => {
   refused(copy().slice(0, 4))
 })

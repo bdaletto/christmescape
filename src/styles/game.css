@@ -1314,6 +1314,35 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* ---------- the duel at Wall Go (riddle 5) ---------- */
 
+/* The Devil seated across the table, over the board (decision-log 2026-12-20 13:54) */
+.duel-devil {
+  display: block;
+  height: 150px;
+  width: auto;
+  margin: 0 auto calc(-1 * var(--space-2));
+}
+
+/* his run to the left after his defeat, FLIGHT_MS long (src/screens/Puzzle.tsx) */
+.devil-flight {
+  position: fixed;
+  left: 50%;
+  bottom: 8vh;
+  z-index: 5;
+  height: min(50vh, 420px);
+  width: auto;
+  pointer-events: none;
+  animation: devil-flight 1.2s ease-in forwards;
+}
+
+@keyframes devil-flight {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(calc(-50vw - 100%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devil-flight { display: none; }
+}
+
 /* The board: 7 x 7 buttons on the coffee table's wood; the walls and the walls to build are laid over it (--x, --y in cells). */
 .wallgo-board {
   --cell: calc(100% / 7);
@@ -1482,6 +1511,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   .wallgo > .wallgo-credits {
     grid-column: 1;
     grid-row: -2;
+  }
+
+  .panel:has(.wallgo) > .duel-devil {
+    height: min(34vh, 260px);
+    justify-self: center;
   }
 }
 

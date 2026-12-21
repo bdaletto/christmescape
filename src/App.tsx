@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { Garland } from './components/Garland.tsx'
 import { steps } from './content/steps.ts'
 import { doudouSlot } from './game/doudou.ts'
@@ -20,6 +20,8 @@ export default function App() {
     return initialState(load())
   })
   const { screen, done, hints } = state
+  // The Devil gone, Doudou's boots leave the flue (puzzles-6); a reload on the solved screen plays his defeat again
+  const [bootsFree, setBootsFree] = useState(false)
   const solved = screen === 'solved'
   useEffect(() => save(solved ? { v: 1, done, hints, solved } : { v: 1, done, hints }), [done, hints, solved])
 
@@ -34,7 +36,7 @@ export default function App() {
     <>
       {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16),
           nor on The Devil's note: the boots, the table and the envelope stay in sight; the garland comes with the first puzzle */}
-      <Scene camera={camera} boots={screen !== 'final'} doudou={screen === 'home' || screen === 'intro' ? undefined : doudouSlot(done)} />
+      <Scene camera={camera} boots={screen !== 'final' && !bootsFree} doudou={screen === 'home' || screen === 'intro' ? undefined : doudouSlot(done)} />
       {screen !== 'home' && screen !== 'intro' && <Garland lit={screen === 'final' ? total : done} done={done} total={total} showText={screen !== 'final'} />}
       {screen === 'home' && <Home onStart={() => dispatch({ type: 'start' })} resume={resume} />}
       {screen === 'intro' && <Intro onNext={() => dispatch({ type: 'next' })} />}
@@ -48,7 +50,7 @@ export default function App() {
           onHint={() => dispatch({ type: 'showHint' })}
         />
       )}
-      {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} />}
+      {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} onDevilGone={() => setBootsFree(true)} />}
       {screen === 'final' && <Final />}
     </>
   )
