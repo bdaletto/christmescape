@@ -1898,6 +1898,19 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   margin-top: var(--space-3);
 }
 
+/* on a computer, below the chalet (about 130 px left under it at 1366 x 650): "Fin" and its line side by side, just
+   above "Revoir le cadeau", so that they no longer cover Doudou in the hearth nor the table (game-engine-17) */
+@media (min-width: 900px) {
+  .the-end {
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    padding-bottom: var(--space-2);
+  }
+  .the-end-title { font-size: min(calc(var(--font-size-title-lg) * 1.9), 7.5vh); line-height: 1; }
+  .the-end-actions { grid-column: 1 / -1; margin-top: 0; }
+}
+
 @media (max-width: 767.98px) {
   .the-end { padding-bottom: 10vh; }
   .the-end-title { font-size: calc(var(--font-size-title) * 2); }
