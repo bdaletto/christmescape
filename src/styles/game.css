@@ -1635,19 +1635,35 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* ---------- final reveal (game-engine-6) ---------- */
 
-.final-title {
+/* the title on a dark band across the chalet, gold on the band's colour (8.6:1) */
+.final-band {
   position: fixed;
-  top: 11vh;
+  top: 12vh;
   left: 0;
   right: 0;
   z-index: 3;
-  padding: 0 var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-bg) 85%, transparent) 18%, color-mix(in srgb, var(--color-bg) 85%, transparent) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-block: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.final-title {
+  margin: 0;
   text-align: center;
 }
 
 @media (max-width: 767.98px) {
+  /* no blur on phones (recomputed every frame of the scene): a darker band instead */
+  .final-band {
+    top: 8vh;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 75%, transparent), color-mix(in srgb, var(--color-bg) 90%, transparent) 50%, color-mix(in srgb, var(--color-bg) 75%, transparent));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   .final-title {
-    top: 9vh;
     font-size: var(--font-size-title);
   }
 }
@@ -1657,7 +1673,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   top: 50%;
   left: 50%;
   z-index: 6;
-  width: min(560px, 86vw);
+  width: min(440px, 86vw);
   transform: translate(-50%, -50%);
 }
 
@@ -1676,14 +1692,133 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   to { transform: rotate(360deg); }
 }
 
-.reveal .glass {
-  padding: var(--space-3);
-  animation: unwrap 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+/* the gift as a voucher of the game's world: cream paper, dark ink (caption 8.2:1, kicker 5.4:1, signature 4.9:1) */
+.voucher {
+  position: relative;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-radius: 6px;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--decor-white) 50%, transparent), transparent 60%), var(--decor-house);
+  color: var(--decor-wood-dark);
+  box-shadow: var(--shadow), 0 0 0 6px color-mix(in srgb, var(--decor-house) 40%, transparent);
+  text-align: center;
+  overflow: hidden;
+  animation: unwrap 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
 }
 
 @keyframes unwrap {
   from { transform: scale(0.6) rotate(-6deg); opacity: 0; }
   to { transform: none; opacity: 1; }
+}
+
+/* a gold ribbon across the top right corner, and its bow */
+.voucher-ribbon {
+  position: absolute;
+  top: 26px;
+  right: -46px;
+  width: 170px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--decor-gold-light), var(--decor-gold));
+  transform: rotate(45deg);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-bg) 30%, transparent);
+}
+
+.voucher-bow {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 54px;
+  fill: var(--decor-gold-light);
+  stroke: var(--decor-gold);
+  stroke-width: 1;
+  transform: rotate(45deg);
+}
+
+.voucher-kicker {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: calc(var(--font-size-title) * 0.8);
+  color: var(--decor-red);
+  letter-spacing: 0.02em;
+}
+
+/* the photo, as a print slightly askew on the paper */
+.voucher .gift-slot {
+  aspect-ratio: 1;
+  padding: var(--space-2);
+  border-radius: 2px;
+  background: var(--decor-white);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-bg) 35%, transparent);
+  transform: rotate(-1.5deg);
+}
+
+/* no picture yet: the drawn parcel, in a gold dashed frame on the white print */
+.voucher .gift-slot.is-drawn {
+  border-color: var(--decor-gold);
+  background: var(--decor-white);
+}
+
+.voucher-caption {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: calc(var(--font-size-body) * 1.15);
+  line-height: 1.3;
+  color: var(--decor-wood-dark);
+}
+
+.voucher-from {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * 0.8);
+  font-style: italic;
+  color: var(--decor-wood);
+}
+
+/* the wrapping paper over the voucher: two red halves opening left and right, one gold ribbon on their seam */
+.voucher-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.voucher-wrap-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  animation: wrap-open 0.9s 0.35s cubic-bezier(0.6, 0, 0.4, 1) both;
+}
+
+.voucher-wrap-half.left {
+  left: 0;
+  --to: -105%;
+  background: linear-gradient(90deg, transparent calc(100% - 12px), var(--decor-gold-light) calc(100% - 12px)), repeating-linear-gradient(45deg, var(--decor-red) 0 14px, var(--decor-red-light) 14px 18px);
+}
+
+.voucher-wrap-half.right {
+  right: 0;
+  --to: 105%;
+  background: linear-gradient(90deg, var(--decor-gold-light) 12px, transparent 12px), repeating-linear-gradient(45deg, var(--decor-red) 0 14px, var(--decor-red-light) 14px 18px);
+}
+
+/* the ribbon's horizontal band */
+.voucher-wrap-half::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: var(--decor-gold-light);
+}
+
+@keyframes wrap-open {
+  to { transform: translateX(var(--to)); }
+}
+
+/* reduced motion: never a paper (GiftSlot does not render it; this keeps it from staying shut under the global rule) */
+@media (prefers-reduced-motion: reduce) {
+  .voucher-wrap { display: none; }
 }
 
 .gift-slot {
@@ -1720,9 +1855,52 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 }
 
 .reveal.small {
-  top: 14vh;
-  width: min(380px, 64vw);
+  top: 8vh;
+  width: min(300px, 56vw);
   transform: translate(-50%, 0);
+}
+
+.reveal.small .voucher { padding: var(--space-3) var(--space-3) var(--space-2); }
+.reveal.small .voucher-kicker { font-size: calc(var(--font-size-body) * 1.05); }
+.reveal.small .voucher-caption { margin-top: var(--space-2); font-size: calc(var(--font-size-body) * 0.85); }
+.reveal.small .voucher-from { display: none; }
+
+/* the end, below Doudou: the lower half darkened as under a dialogue */
+.the-end {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-content: end center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) 7vh;
+  background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--color-bg) 85%, transparent) 80%);
+  text-align: center;
+  animation: rise 0.6s both;
+}
+
+.the-end-title {
+  margin: 0;
+  font-size: calc(var(--font-size-title-lg) * 1.9);
+  line-height: 1.1;
+}
+
+.the-end-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: calc(var(--font-size-body) * 1.3);
+  color: var(--color-text);
+}
+
+.the-end-actions {
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 767.98px) {
+  .the-end { padding-bottom: 10vh; }
+  .the-end-title { font-size: calc(var(--font-size-title) * 2); }
 }
 
 #confetti {
