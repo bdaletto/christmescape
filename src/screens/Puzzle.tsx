@@ -6,6 +6,7 @@ import { rescueHash } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
 import { assetUrl } from '../game/assets.ts'
+import { play } from '../game/sound.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
 import { FLIGHT_MS, LOOK_MS, TITLE_MS } from './arrival.ts'
@@ -44,7 +45,9 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   const type = puzzleTypes[step.puzzle.type]
   const check = async (candidate: string) => {
     const ok = await checkAnswer(step, candidate, rescueHash)
+    // a lost game of the duel does not call check: no sound for it
     if (ok) onSolve()
+    else play('wrong')
     return ok
   }
   if (stage !== 'done') {

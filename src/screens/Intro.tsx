@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../content/texts.ts'
+import { play } from '../game/sound.ts'
 
 /**
  * The arrival in the living room (game-engine-7): intro.text and "Ouvrir l'enveloppe", once the camera is in
@@ -24,7 +25,10 @@ export function Intro({ onNext }: { onNext(): void }) {
     return (
       <main className="panel glass intro-arrival" ref={panel} inert={!ready}>
         <p>{t('intro.text')}</p>
-        <button ref={openButton} className="btn" type="button" onClick={() => setOpen(true)}>{t('ui.open-note')}</button>
+        <button ref={openButton} className="btn" type="button" onClick={() => {
+          play('note')
+          setOpen(true)
+        }}>{t('ui.open-note')}</button>
       </main>
     )
   }

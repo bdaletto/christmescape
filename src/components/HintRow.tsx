@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../content/texts.ts'
 import { assetUrl } from '../game/assets.ts'
+import { play } from '../game/sound.ts'
 import { Dialogue, type DialogueLine } from './Dialogue.tsx'
 import { Cat } from './silhouettes.tsx'
 
@@ -21,6 +22,7 @@ export function HintRow({ hints, seen, onHint }: { hints: string[]; seen: number
   if (!hints.length) return null
   const more = seen < hints.length
   const ask = () => {
+    play('hint')
     if (more) onHint()
     setOpen({ count: more ? seen + 1 : seen, none: !more })
   }

@@ -5,7 +5,7 @@ import { steps } from './content/steps.ts'
 import { doudouSlot } from './game/doudou.ts'
 import { initialState, isFresh, reducer } from './game/game.ts'
 import { load, resetFromUrl, save } from './game/progress.ts'
-import { type Place, setPlace, unlock } from './game/sound.ts'
+import { type Place, play, setPlace, unlock } from './game/sound.ts'
 import type { CameraName } from './scene/scene.ts'
 import { Scene } from './scene/Scene.tsx'
 import { Final } from './screens/Final.tsx'
@@ -55,7 +55,11 @@ export default function App() {
           step={steps[done]}
           number={done + 1}
           hintsSeen={hints[steps[done].id] ?? 0}
-          onSolve={() => dispatch({ type: 'solve' })}
+          onSolve={() => {
+            // every puzzle type and the rescue code come through here
+            play('right')
+            dispatch({ type: 'solve' })
+          }}
           onHint={() => dispatch({ type: 'showHint' })}
         />
       )}
