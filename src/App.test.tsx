@@ -138,8 +138,11 @@ test('the duel: The Devil sits over the board, and a reload on its solved screen
   expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false) // the boots wait for his run
   expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(false) // and the fire too
   // The Devil gone, the fire goes out while Doudou still shouts from the flue (game-engine-17)
-  await waitFor(() => expect(document.querySelector('.vn-name')?.textContent).toBe(t('name.doudou')))
-  expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(true)
+  // both in the wait: the scene's effects run after the render that shows Doudou's line
+  await waitFor(() => {
+    expect(document.querySelector('.vn-name')?.textContent).toBe(t('name.doudou'))
+    expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(true)
+  })
   expect(document.querySelector('.doudou-slot svg')?.getAttribute('y')).toBe('330')
   expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
   expect(document.querySelector('.devil-flight')).toBeNull()
