@@ -1733,3 +1733,47 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   height: 100%;
   pointer-events: none;
 }
+
+/* ---------- the sound button (game-engine-12) ---------- */
+
+/* top right on every screen, above the dialogues and the confetti */
+.sound-toggle {
+  position: fixed;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.sound-toggle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound-toggle .speaker {
+  fill: currentColor;
+}
+
+.sound-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* on a phone the garland leaves room for the button on each side */
+@media (max-width: 767.98px) {
+  .garland {
+    width: min(460px, calc(100vw - 2 * 56px));
+  }
+}
