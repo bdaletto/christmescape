@@ -80,10 +80,10 @@ Le moteur choisira s'il les charge ainsi ou s'il les embarque.
 - **Libres de droits** : téléchargées par Benjamin ; chacune a sa source, sa licence et l'attribution demandée dans `design/assets/CREDITS.md`, créé par la première session qui ajoute une image.
 - **Personnages** : Père Noël Doudou, Pipoune et Mimoune sont générés par IA par Benjamin, stylisés, à partir de ses photos de référence ; aucune photo réelle n'entre dans le repo.
 - **Style** : illustration de livre d'images, douce et lumineuse, de nuit ; lumière chaude du feu et des guirlandes contre le bleu nuit ; neige et étoiles en bleu clair et crème ; touches de Noël en rouge, or et vert sapin.
-- **Formats** : PNG à fond transparent pour les personnages, 1024 × 1024 à la génération ; aucun décor en image, il est dessiné (voir Décor dessiné).
+- **Formats** : PNG à fond transparent pour les personnages, 1024 × 1024 à la génération, puis converti en WebP pour le jeu (Pillow, `quality=90, method=6, alpha_quality=100`, même taille, transparence gardée : 24,4 Mo de PNG devenus 2,55 Mo le 2026-12-21) ; aucun décor en image, il est dessiné (voir Décor dessiné).
 - **Fichiers présents** (nettoyés : RGBA, 1024 px au plus sur le grand côté, sans métadonnées) :
-  - `design/assets/` : `doudou-0.png` à `doudou-5.png`, `mimoune.png`, `devil-assis.png`, `devil-fuite.png` ;
-  - `design/assets/portraits/` : `doudou-etouffe`, `doudou-penaud`, `doudou-mauvaise-foi`, `doudou-ravi`, `pipoune-amusee`, `pipoune-pensive`, `pipoune-exasperee`, `pipoune-emue`, `mimoune-blasee`, `mimoune-malicieuse`, `mimoune-fiere`, `devil-sur-de-lui`, `devil-furieux` (`.png`) ;
+  - `design/assets/` : `doudou-0.webp` à `doudou-5.webp`, `mimoune.webp`, `devil-assis.webp`, `devil-fuite.webp` ;
+  - `design/assets/portraits/` : `doudou-etouffe`, `doudou-penaud`, `doudou-mauvaise-foi`, `doudou-ravi`, `pipoune-amusee`, `pipoune-pensive`, `pipoune-exasperee`, `pipoune-emue`, `mimoune-blasee`, `mimoune-malicieuse`, `mimoune-fiere`, `devil-sur-de-lui`, `devil-furieux` (`.webp`) ;
   - le cadeau, `design/assets/gift.png`, `gift.webp` ou `gift.jpg` (un seul ; quelles que soient ses proportions, l'écran final le montre entier, sans cadre), déposé par Benjamin à l'intégration ; tant qu'il manque, l'écran final montre un paquet dessiné.
 
 ## Ce qu'on évite
@@ -131,42 +131,42 @@ Résumé : état initial, Doudou coincé en haut du conduit, le visage bien visi
 
 ```text
 Doudou est coincé tout en haut du conduit, complètement bloqué. Son visage est entièrement visible et reconnaissable, seulement taché de suie : des traces noires sur le nez, les joues et la barbe, la bouche pleine de suie, les joues gonflées, l'air de crier « mmmpf » sans qu'on le comprenne. Aucun nuage devant son visage. Les deux bras plaqués le long du corps, son ventre rond le bloque, seules ses bottes pendent en dessous. Quelques petites bouffées de suie autour de lui, jamais devant le visage.
-Fichier : design/assets/doudou-0.png
+Fichier : design/assets/doudou-0.webp
 ```
 
 Résumé : étape 1 réussie, il a recraché la suie, il parle enfin.
 
 ```text
 Même position, toujours coincé en haut du conduit, mais sa bouche est libérée de la suie : il parle, un peu gêné, sourire penaud, le visage encore un peu taché de suie. Les bras toujours plaqués, le ventre bloque toujours, les bottes pendent.
-Fichier : design/assets/doudou-1.png
+Fichier : design/assets/doudou-1.webp
 ```
 
 Résumé : étape 2 réussie, le bras droit est libre, il fait coucou.
 
 ```text
 Même position, toujours coincé dans le conduit, le visage encore un peu taché de suie, son bras droit est maintenant libre et fait joyeusement coucou. Le bras gauche toujours plaqué le long du corps, le ventre bloque toujours, les bottes pendent.
-Fichier : design/assets/doudou-2.png
+Fichier : design/assets/doudou-2.webp
 ```
 
 Résumé : étape 3 réussie, le bras gauche est libre aussi et serre le sac de cadeaux.
 
 ```text
 Même position, toujours coincé dans le conduit, les deux bras sont maintenant libres ; sa main gauche tient fièrement un sac de cadeaux rouge noué d'un ruban doré, à l'abri de la suie. Son ventre rond bouche toujours le conduit, les bottes pendent.
-Fichier : design/assets/doudou-3.png
+Fichier : design/assets/doudou-3.webp
 ```
 
 Résumé : étape 4 réussie, le ventre est passé, Doudou a glissé d'un grand cran et ses bottes touchent presque l'âtre.
 
 ```text
 Doudou a glissé d'un grand cran dans le conduit, son ventre est enfin passé, air soulagé, les deux bras libres, il tient le sac de cadeaux. Seules ses bottes restent accrochées au dernier coude, juste au-dessus de l'âtre. Quelques pommes de terre et un morceau de fromage à raclette tombent avec la suie.
-Fichier : design/assets/doudou-4.png
+Fichier : design/assets/doudou-4.webp
 ```
 
 Résumé : étape 5 réussie, The Devil a perdu le duel : Doudou est tombé dans l'âtre, couvert de suie mais libre et ravi, son cadeau à la main.
 
 ```text
 Doudou est tombé du conduit et s'est retrouvé assis par terre, en bas (l'âtre est dessiné par la scène), couvert de suie mais libre et rayonnant, le bonnet de travers, il tend un petit cadeau emballé dans du papier rouge avec un nœud doré, le sac de cadeaux à côté de lui. Une douce lueur dorée autour de lui.
-Fichier : design/assets/doudou-5.png
+Fichier : design/assets/doudou-5.webp
 ```
 
 ### Pipoune
@@ -188,7 +188,7 @@ Résumé : Mimoune, la chatte noire, assise, l'air de savoir des choses, pas imp
 ```text
 Personnage : « Mimoune », une chatte noire au pelage lisse et aux yeux jaune doré brillants, assise bien droite, la queue enroulée autour des pattes, un regard entendu, un peu blasé, une petite trace de suie sur le nez, un petit ruban rouge avec un grelot doré autour du cou. En pied, de face.
 Fond : transparent.
-Fichier : design/assets/mimoune.png
+Fichier : design/assets/mimoune.webp
 ```
 
 ### Le salon
@@ -229,28 +229,28 @@ Résumé : étouffé, au début, quand on l'entend à peine dans la suie.
 
 ```text
 Émotion : étouffé, le visage bien visible mais taché de suie, sans nuage devant, la bouche pleine de suie, les joues gonflées, les yeux plissés, une main près de la bouche, l'air de crier « mmmpf ».
-Fichier : design/assets/portraits/doudou-etouffe.png
+Fichier : design/assets/portraits/doudou-etouffe.webp
 ```
 
 Résumé : penaud, quand il avoue ses raclettes.
 
 ```text
 Émotion : penaud, sourire gêné, sourcils relevés, une main qui se gratte la nuque, le regard qui fuit un peu sur le côté.
-Fichier : design/assets/portraits/doudou-penaud.png
+Fichier : design/assets/portraits/doudou-penaud.webp
 ```
 
 Résumé : de mauvaise foi, « c'était une petite raclette ».
 
 ```text
 Émotion : de mauvaise foi, le menton levé, les yeux mi-clos, l'index levé comme pour expliquer quelque chose d'évident, un petit sourire en coin.
-Fichier : design/assets/portraits/doudou-mauvaise-foi.png
+Fichier : design/assets/portraits/doudou-mauvaise-foi.webp
 ```
 
 Résumé : ravi, quand une partie de lui est libérée et à la fin.
 
 ```text
 Émotion : ravi, grand sourire, les yeux brillants, les deux bras ouverts, le bonnet un peu de travers.
-Fichier : design/assets/portraits/doudou-ravi.png
+Fichier : design/assets/portraits/doudou-ravi.webp
 ```
 
 #### Pipoune
@@ -265,28 +265,28 @@ Résumé : amusée, son air habituel face à Doudou.
 
 ```text
 Émotion : amusée, sourire en coin, un sourcil levé, les bras croisés, l'air de bien rire de la situation.
-Fichier : design/assets/portraits/pipoune-amusee.png
+Fichier : design/assets/portraits/pipoune-amusee.webp
 ```
 
 Résumé : pensive, quand elle cherche la solution d'une énigme.
 
 ```text
 Émotion : pensive, le regard levé, une main sous le menton, les lèvres pincées, concentrée.
-Fichier : design/assets/portraits/pipoune-pensive.png
+Fichier : design/assets/portraits/pipoune-pensive.webp
 ```
 
 Résumé : exaspérée, mais tendrement, devant la mauvaise foi de Doudou.
 
 ```text
 Émotion : exaspérée mais tendre, les yeux levés au ciel, un petit soupir, une main sur la hanche, un sourire qui se devine malgré tout.
-Fichier : design/assets/portraits/pipoune-exasperee.png
+Fichier : design/assets/portraits/pipoune-exasperee.webp
 ```
 
 Résumé : émue, quand Doudou lui offre son cadeau.
 
 ```text
 Émotion : émue, les mains jointes contre la poitrine, les yeux brillants, un grand sourire attendri.
-Fichier : design/assets/portraits/pipoune-emue.png
+Fichier : design/assets/portraits/pipoune-emue.webp
 ```
 
 #### Mimoune
@@ -301,21 +301,21 @@ Résumé : blasée, pas impressionnée par Doudou.
 
 ```text
 Émotion : blasée, les yeux mi-clos, les oreilles un peu de côté, l'air de s'ennuyer poliment.
-Fichier : design/assets/portraits/mimoune-blasee.png
+Fichier : design/assets/portraits/mimoune-blasee.webp
 ```
 
 Résumé : malicieuse, quand elle souffle un indice.
 
 ```text
 Émotion : malicieuse, les yeux plissés, la tête légèrement penchée, une patte levée comme pour faire signe, l'air de savoir quelque chose.
-Fichier : design/assets/portraits/mimoune-malicieuse.png
+Fichier : design/assets/portraits/mimoune-malicieuse.webp
 ```
 
 Résumé : fière, quand Pipoune a trouvé.
 
 ```text
 Émotion : fière, le menton levé, la poitrine bombée, la queue dressée, les yeux fermés de satisfaction.
-Fichier : design/assets/portraits/mimoune-fiere.png
+Fichier : design/assets/portraits/mimoune-fiere.webp
 ```
 
 #### The Devil
@@ -336,14 +336,14 @@ Résumé : sûr de lui, quand il arrive à la table du salon.
 
 ```text
 Émotion : sûr de lui. Sur le masque, les yeux lumineux sont deux fentes en amande inclinées vers le centre, à demi plissées, et la bouche lumineuse est un large sourire en coin satisfait. Menton relevé, les doigts gantés joints en pointe devant la poitrine, la posture théâtrale de quelqu'un qui a déjà gagné.
-Fichier : design/assets/portraits/devil-sur-de-lui.png
+Fichier : design/assets/portraits/devil-sur-de-lui.webp
 ```
 
 Résumé : furieux, quand il perd le duel.
 
 ```text
 Émotion : furieux et vexé. Sur le masque, les yeux lumineux sont deux triangles pointus froncés vers le bas, et la bouche lumineuse est grande ouverte en zigzag, comme un cri ; les points lumineux grésillent un peu, quelques points épars s'échappent autour. Les poings gantés levés, la cravate de travers : comique plutôt qu'effrayant.
-Fichier : design/assets/portraits/devil-furieux.png
+Fichier : design/assets/portraits/devil-furieux.webp
 ```
 
 Images en pied, pour le duel (`puzzles-6`) : format carré du style commun, sans le cadrage des portraits.
@@ -352,12 +352,12 @@ Résumé : assis en face de Pipoune, prêt à jouer.
 
 ```text
 The Devil assis bien droit sur une chaise, vu de face, les avant-bras posés devant lui comme sur une table (la table est dessinée par le jeu). Sur le masque, les yeux lumineux en amande et un sourire lumineux sûr de lui, prêt à jouer. Fond transparent.
-Fichier : design/assets/devil-assis.png
+Fichier : design/assets/devil-assis.webp
 ```
 
 Résumé : il s'enfuit après sa défaite.
 
 ```text
 The Devil qui s'enfuit en courant, vu de trois quarts vers la gauche pour qu'on voie encore son masque, une main gantée posée sur le masque, l'autre levée en l'air, la cravate qui vole. Sur le masque, les yeux lumineux sont deux petites croix et la bouche lumineuse une ligne ondulée de dépit : l'air vexé et ridicule. Fond transparent.
-Fichier : design/assets/devil-fuite.png
+Fichier : design/assets/devil-fuite.webp
 ```

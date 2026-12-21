@@ -37,7 +37,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(14) // the sky, 11 depths (the facade and the four rooms too), 2 sprites
+  expect(host.querySelectorAll('svg')).toHaveLength(15) // the sky, 11 depths (the facade and the four rooms too), 3 sprites
   expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
@@ -45,7 +45,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(14) // the sky, 11 depths (the facade and the four rooms too), 2 sprites
+  expect(host.querySelectorAll('svg')).toHaveLength(15) // the sky, 11 depths (the facade and the four rooms too), 3 sprites
   expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
@@ -113,21 +113,22 @@ test('effects land where the viewBox puts the world', () => {
   expect(ox).toBe(-200)
 })
 
-test('the decor is never animated: only sprites keep a CSS animation, and each depth has its own SVG', () => {
+test("the decor is never animated: only sprites and Doudou's slot keep a CSS animation, and each depth has its own SVG", () => {
 
   const css = readFileSync('src/scene/scene.css', 'utf8') // vitest runs from the repo's root
   const animated = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(([, , body]) => /animation\s*:/.test(body) && !/animation\s*:\s*none/.test(body))
     .map(([, selector]) => selector.trim())
   expect(animated.length).toBeGreaterThan(0)
-  for (const selector of animated) expect(selector).toMatch(/\.sprite /)
+  // the sprites and Doudou's slot each have their own small SVG: only they are repainted
+  for (const selector of animated) expect(selector).toMatch(/\.sprite |\.doudou-slot /)
 
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
   const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
   expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.52', '0.53', '0.54', '0.55', '0.75', '0.5', '1.1']) // the facade, then the rooms, over the house; Doudou's slot just under the foreground
   for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
-  expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat'])
+  expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat', 'hearth-out'])
   expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
   scene.destroy()
 })
@@ -312,4 +313,44 @@ test('a room and its canvas show only from its camera, and hide the yard and the
   expect(hidden(attic)).toEqual([true, true])
   expect(hidden(outdoor)).toEqual([false, false, false, false])
   scene.destroy()
+})
+
+test('the fire goes out: no halo, embers, a puff of soot; mounted out, at once and without a puff', () => {
+  const host = document.createElement('div')
+  const scene = mountScene(host, { camera: 'table' })
+  expect(host.querySelector('.fire-glow')).not.toBeNull()
+  expect(host.querySelector('.sprite > .hearth-out .hearth-smoke')).not.toBeNull() // embers and soot in their own small SVG
+  expect(host.classList.contains('fire-out')).toBe(false)
+  scene.setFire(false)
+  expect(host.classList.contains('fire-out')).toBe(true)
+  expect(host.classList.contains('puffing')).toBe(true)
+  scene.setFire(true)
+  expect(host.classList.contains('fire-out')).toBe(false)
+  scene.destroy()
+
+  const again = mountScene(host, { camera: 'final', fire: false })
+  expect(host.classList.contains('fire-out')).toBe(true)
+  expect(host.classList.contains('puffing')).toBe(false)
+  again.destroy()
+})
+
+test('Doudou in the hearth: sitting in the firebox, falling there only when he comes from the flue', () => {
+  const host = document.createElement('div')
+  const slot = { label: 'Doudou', image: 'doudou-5.webp', box: [94, 113, 849, 837] as const }
+  const fit = () => host.querySelector('.doudou-slot svg')
+  const scene = mountScene(host, { camera: 'table', doudou: slot })
+  expect([fit()?.getAttribute('x'), fit()?.getAttribute('y')]).toEqual(['740', '330'])
+  scene.setDoudou({ ...slot, hearth: true })
+  expect([fit()?.getAttribute('x'), fit()?.getAttribute('y'), fit()?.getAttribute('width'), fit()?.getAttribute('height')]).toEqual(['730', '530', '140', '108'])
+  expect(fit()?.getAttribute('preserveAspectRatio')).toBe('xMidYMax meet')
+  expect(host.querySelector('.doudou-slot .is-falling')).not.toBeNull()
+  scene.setDoudou({ ...slot, hearth: true })
+  expect(host.querySelector('.doudou-slot .is-falling')).toBeNull() // already there
+  scene.destroy()
+
+  // a reload on the final screen: already in the hearth, no fall
+  const again = mountScene(host, { camera: 'final', doudou: { ...slot, hearth: true } })
+  expect(fit()?.getAttribute('y')).toBe('530')
+  expect(host.querySelector('.doudou-slot .is-falling')).toBeNull()
+  again.destroy()
 })

@@ -84,6 +84,9 @@ function leave(a: Ambience, fade: number): void {
   g.linearRampToValueAtTime(0, t + fade)
   a.stopAt = t + fade
   a.source?.stop(a.stopAt)
+  // the place left frees its decoded loop (several MB each); its source keeps it until the fade ends, and a return
+  // fetches it again from the HTTP cache
+  buffers.delete(a.place)
 }
 
 /** In the player's gesture: the audio starts (or resumes), with the place kept; nothing while the sound is off. */

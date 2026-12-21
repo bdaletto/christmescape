@@ -11,12 +11,14 @@ import { cellar } from './rooms/cellar.ts'
 
 // the rooms of the chalet (game-engine-8), one per puzzle; `table` is the living room framed on the coffee table, for the duel
 export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'table' | 'final'
-export interface DoudouSlot { label: string; image?: string; box?: readonly [number, number, number, number] } // image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px
-export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot }
+// image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px; hearth: sitting in the hearth, not stuck in the flue
+export interface DoudouSlot { label: string; image?: string; box?: readonly [number, number, number, number]; hearth?: boolean }
+export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot; fire?: boolean }
 export interface SceneHandle {
   setCamera(camera: CameraName): void
   setBoots(show: boolean): void
   setDoudou(slot?: DoudouSlot): void // undefined: no slot
+  setFire(lit: boolean): void // out: no flames, no halo, embers; on screen, a puff of soot
   destroy(): void // removes listeners, loops and the DOM
 }
 
@@ -207,7 +209,7 @@ const house = () => {
       <rect x="676" y="512" width="248" height="16" rx="3" ${f('wood')}/>
       <rect x="676" y="524" width="248" height="5" ${f('wood-dark')}/>
       <path d="M728 640 V578 Q800 532 872 578 V640 Z" ${f('black')}/>
-      <ellipse cx="800" cy="610" rx="150" ry="95" fill="url(#fireGlow)" ${HALO}/>
+      <ellipse class="fire-glow" cx="800" cy="610" rx="150" ry="95" fill="url(#fireGlow)" ${HALO}/>
       <ellipse cx="800" cy="632" rx="52" ry="8" ${f('wood-dark')}/>
       <rect x="760" y="622" width="80" height="12" rx="6" ${f('wood')} transform="rotate(-8 800 628)"/>
       <rect x="760" y="622" width="80" height="12" rx="6" ${f('wood-dark')} transform="rotate(9 800 628)"/>
@@ -217,6 +219,17 @@ const house = () => {
     ['fire', 0.7, 0.2, 'M800 628 C782 622 784 598 796 586 C796 600 806 602 806 590 C816 604 822 616 814 624 C810 630 804 630 800 628Z'],
     ['fire-hot', 0.6, 0.1, 'M800 628 C790 624 792 610 798 602 C800 610 806 610 806 604 C812 612 812 622 806 626Z'],
   ] as const) effect({ kind: 'flame', x: 800, y: 630, colour, d, t, path })
+  // The fire out (game-engine-17): embers on the logs, and the puff of soot played when it goes out and when Doudou lands
+  s += `<g class="hearth-out">
+      <ellipse cx="800" cy="614" rx="46" ry="9" ${f('fire-deep')} opacity="0.35"/>
+      <circle cx="782" cy="614" r="2.6" ${f('fire-deep')}/><circle cx="796" cy="617" r="2" ${f('fire')}/>
+      <circle cx="812" cy="613" r="2.4" ${f('fire-deep')}/><circle cx="824" cy="616" r="1.8" ${f('fire')}/>
+      <circle cx="770" cy="617" r="1.6" ${f('fire')}/>
+      <g class="hearth-smoke">
+        <circle cx="792" cy="600" r="16" ${f('soot')} opacity="0.8"/><circle cx="812" cy="590" r="20" ${f('soot')} opacity="0.7"/>
+        <circle cx="800" cy="566" r="24" ${f('soot')} opacity="0.55"/><circle cx="784" cy="578" r="14" ${f('soot')} opacity="0.6"/>
+      </g>
+    </g>`
   // Stockings on the mantel
   for (const [x, c] of [[716, 'red'], [866, 'green']] as const) {
     s += `<path d="M${x} 528 h22 v34 q0 14 -14 14 h-20 q-10 0 -8 -9 q2 -7 12 -7 h8 Z" ${f(c)}/><rect x="${x - 2}" y="526" width="26" height="10" rx="3" ${f('white')}/>`
@@ -476,7 +489,8 @@ const CAMERAS: Record<CameraName, { d: Shot; m: Shot }> = {
   outside: { d: { fx: 800, fy: 430, fw: 1300, fh: 900, sx: 0.64, sy: 0.55, aw: 0.6, ah: 0.92 }, m: { fx: 800, fy: 420, fw: 900, fh: 640, sx: 0.5, sy: 0.3, aw: 1, ah: 0.5 } },
   home: { d: { fx: 800, fy: 400, fw: 900, fh: 760, sx: 0.66, sy: 0.56, aw: 0.62, ah: 0.95 }, m: { fx: 800, fy: 370, fw: 560, fh: 700, sx: 0.5, sy: 0.3, aw: 1, ah: 0.55 } },
   puzzle: { d: { fx: 800, fy: 420, fw: 620, fh: 700, sx: 0.19, sy: 0.53, aw: 0.36, ah: 0.86 }, m: { fx: 800, fy: 400, fw: 540, fh: 660, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
-  final: { d: { fx: 800, fy: 470, fw: 700, fh: 560, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 460, fh: 560, sx: 0.5, sy: 0.33, aw: 1, ah: 0.56 } },
+  // Doudou in the hearth stays above the dialogue on a computer (game-engine-17); the phone's shot keeps the whole house
+  final: { d: { fx: 800, fy: 540, fw: 700, fh: 560, sx: 0.5, sy: 0.5, aw: 1, ah: 1 }, m: { fx: 800, fy: 470, fw: 460, fh: 560, sx: 0.5, sy: 0.33, aw: 1, ah: 0.56 } },
   // a room: centred on a computer (the puzzle covers it, the solved screen shows it whole); on a phone, over the panel,
   // about 800 units wide so that the puzzle's object stands beside Doudou (decision-log 2026-12-19 17:04)
   attic: ROOM_SHOT, kitchen: ROOM_SHOT, pantry: ROOM_SHOT, cellar: ROOM_SHOT,
@@ -512,7 +526,8 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     addEventListener(type, fn)
     listeners.push([type, fn as EventListener])
   }
-  let loopFrame = 0, cameraFrame = 0, shootTimer: ReturnType<typeof setTimeout> | undefined
+  let loopFrame = 0, cameraFrame = 0, shootTimer: ReturnType<typeof setTimeout> | undefined, landTimer: ReturnType<typeof setTimeout> | undefined
+  let fireLit = options.fire ?? true
 
   // back to front: the sky, then one SVG per depth (each in a div moved by transform: composited, the decor is
   // never repainted by the parallax), each followed by the canvas of its effects; the last canvas also draws the snow
@@ -539,7 +554,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   worldSvg.remove()
   // what still moves in CSS (boots, cat) gets its own small SVG over the house: only that one is repainted
   const houseDiv = host.querySelector('.depth[data-depth="0.5"]')!
-  for (const piece of ['.boots', '.cat']) {
+  for (const piece of ['.boots', '.cat', '.hearth-out']) {
     const sprite = svg.cloneNode(false) as SVGSVGElement
     sprite.classList.add('sprite')
     sprite.append(houseDiv.querySelector(piece)!)
@@ -552,7 +567,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     host.querySelector(`.depth[data-depth="${d}"]`)!.after(c)
     const list = effects.filter(e => e.depth === d)
     // from the outside camera the facade hides the room: the house's canvas keeps only the chimney smoke (above the roof)
-    return { depth: d, canvas: c, ctx: c.getContext('2d'), list, outside: d === 0.5 ? list.filter(e => e.y < 298) : list }
+    return { depth: d, canvas: c, ctx: c.getContext('2d'), list, unlit: list.filter(e => e.kind !== 'flame'), outside: d === 0.5 ? list.filter(e => e.y < 298) : list }
   })
   /** A depth's div and its canvas, if it has one. */
   const partsAt = (d: number) => [host.querySelector<HTMLElement>(`.depth[data-depth="${d}"]`)!, planes.find(p => p.depth === d)?.canvas].filter(e => e !== undefined)
@@ -605,15 +620,32 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     chip.setAttribute('width', String(w))
     chip.setAttribute('x', String(800 - w / 2))
   }
+  /** The puff of soot in the hearth, played again from its start (scene.css; none under reduced motion). */
+  const puff = () => {
+    host.classList.remove('puffing')
+    void host.offsetWidth // a new animation, not the one that ended
+    host.classList.add('puffing')
+  }
+  let inHearth = options.doudou?.hearth === true // mounted in the hearth (a reload on the final screen): no fall
   const setDoudou = (slot?: DoudouSlot) => {
     host.querySelector('.doudou-slot')?.closest('.depth')?.remove()
+    clearTimeout(landTimer)
+    const falls = !!slot?.image && slot.hearth === true && !inHearth && !reduced
+    inHearth = slot?.hearth === true
     if (slot) {
       const g = svgEl('g', { class: 'doudou-slot layer', 'data-depth': 0.5, role: 'img', 'aria-label': slot.label })
       if (slot.image) {
-        // stuck in the flue: his opaque part as wide as the bricks (x 740..860), his hat at the top of the cut-open flue
-        const fit = svgEl('svg', { x: 740, y: 330, width: 120, height: 260, viewBox: (slot.box ?? [0, 0, 1024, 1024]).join(' '), preserveAspectRatio: 'xMidYMin meet', overflow: 'hidden' })
+        const fit = slot.hearth
+          // sitting on the hearth's floor, under the mantel, his boots at the coffee table's edge
+          ? svgEl('svg', { x: 730, y: 530, width: 140, height: 108, viewBox: (slot.box ?? [0, 0, 1024, 1024]).join(' '), preserveAspectRatio: 'xMidYMax meet', overflow: 'hidden' })
+          // stuck in the flue: his opaque part as wide as the bricks (x 740..860), his hat at the top of the cut-open flue
+          : svgEl('svg', { x: 740, y: 330, width: 120, height: 260, viewBox: (slot.box ?? [0, 0, 1024, 1024]).join(' '), preserveAspectRatio: 'xMidYMin meet', overflow: 'hidden' })
         fit.append(svgEl('image', { href: slot.image, x: 0, y: 0, width: 1024, height: 1024 }))
-        g.append(fit)
+        // from the flue to the hearth: he falls once the camera has glided (scene.css), in a last puff of soot
+        const drop = svgEl('g', { class: falls ? 'drop is-falling' : 'drop' })
+        drop.append(fit)
+        g.append(drop)
+        if (falls) landTimer = setTimeout(puff, 1050)
       } else g.append(svgEl('rect', { class: 'frame', x: 646, y: 324, width: 308, height: 308, rx: 18 }))
       if (!slot.image) {
         const text = svgEl('text', { x: 800, y: 316, 'text-anchor': 'middle' })
@@ -635,6 +667,17 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
 
   const setBoots = (show: boolean) => host.querySelector('.boots')?.classList.toggle('is-hidden', !show)
   setBoots(options.boots ?? true)
+
+  /* The fire (game-engine-17): out, the canvases skip the flames, the halo fades and the embers show (scene.css);
+     going out on screen, the puff of soot covers the flames' end. Mounted out (a reload), it is out at once. */
+  host.classList.toggle('fire-out', !fireLit)
+  const setFire = (lit: boolean) => {
+    if (lit === fireLit) return
+    fireLit = lit
+    host.classList.toggle('fire-out', !lit)
+    if (!lit) puff()
+    if (reduced) draw() // no loop to redraw the still frame
+  }
 
   /* Canvases: one per depth with effects; the last one draws the snow on top of everything.
      No 2D context, nothing drawn. With reduced motion, one still frame, redrawn when the camera or the size changes. */
@@ -661,7 +704,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
       if (!p.ctx || (p === facadePlane && !facadeShown) || (roomShown === undefined ? roomDepths.has(p.depth) : p.depth !== roomShown)) continue
       p.ctx.setTransform(1, 0, 0, 1, 0, 0)
       p.ctx.clearRect(0, 0, W * dpr, H * dpr)
-      const list = facadeShown ? p.outside : p.list
+      const list = facadeShown ? p.outside : fireLit ? p.list : p.unlit
       drawEffects(p.ctx, p.depth === 0.08 && shots.length ? [...list, ...shots] : list, colours, box, W, H, dpr, offset, now)
     }
     if (snowCtx && roomShown === undefined) {
@@ -797,6 +840,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     setCamera,
     setBoots,
     setDoudou,
+    setFire,
     destroy() {
       destroyed = true
       for (const [type, fn] of listeners) removeEventListener(type, fn)
@@ -805,6 +849,8 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
       cancelAnimationFrame(loopFrame)
       cancelAnimationFrame(cameraFrame)
       clearTimeout(shootTimer)
+      clearTimeout(landTimer)
+      host.classList.remove('fire-out', 'puffing')
       host.replaceChildren()
     },
   }

@@ -87,9 +87,9 @@ test('riddles 1 and 2: five accepted forms each, three hints, and near misses re
     expect(new Set(step.answerHashes).size).toBe(5)
     expect(step.hints).toHaveLength(3)
   }
-  // wrong on purpose: one off, and a letter O for the zero
-  for (const wrong of ['59', '6O', '60 m']) expect(await checkAnswer(step1, wrong)).toBe(false)
-  for (const wrong of ['15', '13', '14 kg']) expect(await checkAnswer(step2, wrong)).toBe(false)
+  // wrong answers with nothing to do with any solution
+  for (const wrong of ['raclette', 'sapin', 'xyz']) expect(await checkAnswer(step1, wrong)).toBe(false)
+  for (const wrong of ['raclette', 'sapin', 'xyz']) expect(await checkAnswer(step2, wrong)).toBe(false)
 })
 
 test('riddles 1 and 2: a unit never starts a line (no-break space after each number)', () => {

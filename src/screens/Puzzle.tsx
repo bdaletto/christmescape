@@ -5,7 +5,8 @@ import { RescueField } from '../components/RescueField.tsx'
 import { rescueHash } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
-import { assetUrl } from '../game/assets.ts'
+import { assetUrl, preload } from '../game/assets.ts'
+import { doudouSlot } from '../game/doudou.ts'
 import { play } from '../game/sound.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
@@ -17,8 +18,8 @@ const said = (lineId: string): DialogueLine => ({ lineId, text: [t(lineId)] })
 // The Devil waits at step 5: his arrival is told before the puzzle, which then shows its title only.
 const DEVIL_STEP = 'step5'
 // The Devil seated across the table, and running away (decision-log 2026-12-20 13:54); undefined while an image is missing
-const DEVIL_SEATED = assetUrl('devil-assis.png')
-const DEVIL_RUNNING = assetUrl('devil-fuite.png')
+const DEVIL_SEATED = assetUrl('devil-assis.webp')
+const DEVIL_RUNNING = assetUrl('devil-fuite.webp')
 
 /**
  * The puzzle screen: first the room alone, then "ÉNIGME n" (a tap, Enter or Space skips both), then the step's title and
@@ -40,6 +41,11 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
     }
   }, [stage])
   const devil = step.id === DEVIL_STEP
+  // in the cache before they show: Doudou's image once this step is solved (it changes at the solve itself), and The Devil's
+  useEffect(() => {
+    preload(doudouSlot(number).image)
+    if (devil) for (const url of [DEVIL_SEATED, DEVIL_RUNNING]) preload(url)
+  }, [number, devil])
   // once per opening (the screen is keyed by step): not played again after a wrong answer
   const [arrived, setArrived] = useState(!devil)
   const type = puzzleTypes[step.puzzle.type]

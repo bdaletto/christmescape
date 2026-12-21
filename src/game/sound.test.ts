@@ -121,3 +121,36 @@ test('without AudioContext nothing throws', async () => {
     sound.setMuted(false)
   }).not.toThrow()
 })
+
+test('the ambience left is freed: back to a place, its file is fetched again; the small sounds stay', async () => {
+  const sound = await fresh()
+  sound.setPlace('kitchen')
+  sound.unlock()
+  await settle()
+  for (const place of ['living', 'attic', 'kitchen'] as const) sound.setPlace(place)
+  sound.play('right')
+  sound.play('right')
+  await settle()
+  const calls = (url: string) => vi.mocked(fetch).mock.calls.filter(([u]) => u === url).length
+  expect(calls('kitchen.mp3')).toBe(2)
+  expect(calls('right.mp3')).toBe(1)
+})
+
+test('a hidden tab pauses the sound, and showing it again resumes it unless the sound is off', async () => {
+  const sound = await fresh()
+  sound.unlock()
+  const ctx = contexts[0]
+  const show = (state: 'hidden' | 'visible') => {
+    Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+  ctx.resume.mockClear()
+  show('hidden')
+  expect(ctx.suspend).toHaveBeenCalledTimes(1)
+  show('visible')
+  expect(ctx.resume).toHaveBeenCalledTimes(1)
+  sound.setMuted(true)
+  show('hidden')
+  show('visible')
+  expect(ctx.resume).toHaveBeenCalledTimes(1)
+})

@@ -25,6 +25,8 @@ export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoC
   const [state, setState] = useState<GameSnapshot>(() => initial ?? makeInitialState())
   const [rulesOpen, setRulesOpen] = useState(false)
   const [lineSaid, setLineSaid] = useState(false)
+  // a win whose check failed (false or an error): the game can be played again rather than stay stuck
+  const [unchecked, setUnchecked] = useState(false)
   // the finished game already checked: StrictMode's second effect run does not check it again
   const checked = useRef<GameSnapshot | null>(null)
   const worker = useRef<Worker | null>(null)
@@ -48,7 +50,12 @@ export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoC
           new Promise((resolve, reject) => {
             const w = (worker.current ??= new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' }))
             w.onmessage = (e: MessageEvent<{ action?: PlayerAction; error?: string }>) => (e.data.action ? resolve(e.data.action) : reject(new Error(e.data.error)))
-            w.onerror = e => reject(new Error(e.message))
+            // a worker that fails is dead: the next move asks a new one instead of waiting for ever
+            w.onerror = e => {
+              w.terminate()
+              worker.current = null
+              reject(new Error(e.message))
+            }
             w.postMessage({ ...s, legal: [...s.legal] })
           }))
       // a worker that fails still plays: a random legal move rather than a game stuck on "thinking"
@@ -71,11 +78,14 @@ export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoC
     if (!won || checked.current === state) return
     checked.current = state
     void check('won')
+      .catch(() => false)
+      .then(ok => ok || setUnchecked(true))
   }, [won, state, check])
 
   const replay = () => {
     setState(makeInitialState())
     setLineSaid(false)
+    setUnchecked(false)
   }
 
   const touch = ({ x, y }: Pos) => {
@@ -139,6 +149,11 @@ export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoC
       <p className="wallgo-status" role="status">
         {status}
       </p>
+      {won && unchecked && (
+        <button className="btn" type="button" onClick={replay}>
+          {t('ui.wallgo-replay')}
+        </button>
+      )}
       {finished && !won && (
         <>
           {config.loseLineId ? (

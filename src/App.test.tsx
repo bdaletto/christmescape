@@ -136,9 +136,30 @@ test('the duel: The Devil sits over the board, and a reload on its solved screen
   expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
   expect(document.querySelector('.devil-flight')).not.toBeNull()
   expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false) // the boots wait for his run
+  expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(false) // and the fire too
+  // The Devil gone, the fire goes out while Doudou still shouts from the flue (game-engine-17)
+  // both in the wait: the scene's effects run after the render that shows Doudou's line
+  await waitFor(() => {
+    expect(document.querySelector('.vn-name')?.textContent).toBe(t('name.doudou'))
+    expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(true)
+  })
+  expect(document.querySelector('.doudou-slot svg')?.getAttribute('y')).toBe('330')
   expect(await readDialogue()).toEqual([line('doudou', 'step5.success'), line('pipoune', 'step5.pipoune')])
   expect(document.querySelector('.devil-flight')).toBeNull()
   expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(true)
+  // "Continuer" after Pipoune's line: the final screen, Doudou in the hearth
+  expect(document.querySelector('.doudou-slot svg')?.getAttribute('y')).toBe('530')
+  expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(true)
+})
+
+test('a reload on the final screen: Doudou already in the hearth, the fire out', () => {
+  saved(5)
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.title'))
+  expect(document.querySelector('.doudou-slot svg')?.getAttribute('y')).toBe('530')
+  expect(document.querySelector('.doudou-slot .is-falling')).toBeNull()
+  expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(true)
 })
 
 test("The Devil's arrival plays once per opening, not after a wrong answer", async () => {
@@ -332,4 +353,23 @@ test('the duel of step 5 comes back to the living room: no room shows', () => {
   const rooms = [...container.querySelectorAll('.depth.room')]
   expect(rooms).toHaveLength(4)
   expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
+})
+
+test('a puzzle asks ahead for the next image of Doudou, and the duel for The Devil\'s two', () => {
+  const asked: string[] = []
+  vi.stubGlobal('Image', class { set src(url: string) { asked.push(url) } })
+  try {
+    saved(1)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+    expect(asked).toEqual([expect.stringContaining('doudou-2')])
+    cleanup()
+    asked.length = 0
+    saved(4)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+    expect(asked).toEqual([expect.stringContaining('doudou-5'), expect.stringContaining('devil-assis'), expect.stringContaining('devil-fuite')])
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
