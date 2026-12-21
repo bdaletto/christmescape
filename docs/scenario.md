@@ -155,6 +155,9 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `final.text` | Dans un dernier nuage de suie, le Père Noël Doudou atterrit dans l'âtre. Il se relève, s'époussette, et te tend un paquet pendant que Mimoune renifle sa barbe pleine de fromage. |
 | `final.doudou` | Merci, Pipoune. Et merci Mimoune. Ça, c'est pour toi. Joyeux Noël ! |
 | `final.image-alt` | Le cadeau de Pipoune |
+| `final.voucher` | Bon cadeau |
+| `final.caption` | Bon pour un atelier de peinture dans le noir, à deux, rien que toi et moi. |
+| `final.from` | De la part du Père Noël Doudou |
 
 ### Émotions des dialogues
 

@@ -42,9 +42,7 @@ export function Final() {
           <div className="vn-dim" onClick={toPipoune} />
           <div className="reveal" data-probe="interactive" onClick={toPipoune}>
             <div className="rays" aria-hidden="true" />
-            <div className="glass">
-              <GiftSlot />
-            </div>
+            <GiftSlot wrapped />
             <div className="reveal-actions">
               <button ref={next} className="btn" type="button">
                 {t('ui.next')}
@@ -58,9 +56,7 @@ export function Final() {
         <>
           <div className="reveal small" data-probe="interactive">
             <div className="rays" aria-hidden="true" />
-            <div className="glass">
-              <GiftSlot />
-            </div>
+            <GiftSlot />
           </div>
           <Dialogue lines={[{ lineId: 'final.pipoune', text: [t('final.pipoune')] }]} />
         </>
