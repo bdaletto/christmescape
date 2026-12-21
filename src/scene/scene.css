@@ -163,6 +163,49 @@
   50% { transform: rotate(-12deg); }
 }
 
+/* The fire out (game-engine-17): the halo fades, the embers show; the puff of soot rises and fades when the fire goes out
+   and when Doudou lands in the hearth. shortcut: the halo's fade repaints the house's layer for 0.8 s, once a game. */
+.scene .fire-glow {
+  transition: opacity 0.8s linear;
+}
+
+.scene.fire-out .fire-glow {
+  opacity: 0;
+}
+
+.scene .hearth-out {
+  display: none;
+}
+
+.scene.fire-out .hearth-out {
+  display: inline;
+}
+
+.scene .hearth-smoke {
+  opacity: 0;
+}
+
+.scene.puffing .sprite .hearth-smoke {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hearth-smoke 1.2s ease-out;
+}
+
+@keyframes hearth-smoke {
+  0% { opacity: 1; transform: translateY(0) scale(0.8); }
+  100% { opacity: 0; transform: translateY(-40px) scale(1.25); }
+}
+
+/* Doudou falls from the flue into the hearth once the camera has glided to the final screen (0.6 s). */
+.scene .doudou-slot .is-falling {
+  animation: doudou-fall 0.45s ease-in 0.6s backwards;
+}
+
+@keyframes doudou-fall {
+  from { transform: translateY(-190px); }
+  to { transform: translateY(0); }
+}
+
 /* The slot where the AI image of Doudou will go. */
 .scene .doudou-slot rect.frame {
   fill: none;

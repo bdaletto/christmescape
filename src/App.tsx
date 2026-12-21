@@ -27,8 +27,9 @@ export default function App() {
     return initialState(load())
   })
   const { screen, done, hints } = state
-  // The Devil gone, Doudou's boots leave the flue (puzzles-6); a reload on the solved screen plays his defeat again
-  const [bootsFree, setBootsFree] = useState(false)
+  // The Devil gone, Doudou's boots leave the flue (puzzles-6) and the fire goes out (game-engine-17); a reload on the
+  // solved screen plays his defeat again
+  const [devilGone, setDevilGone] = useState(false)
   const solved = screen === 'solved'
   useEffect(() => save(solved ? { v: 1, done, hints, solved } : { v: 1, done, hints }), [done, hints, solved])
 
@@ -43,8 +44,14 @@ export default function App() {
   return (
     <>
       {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16),
-          nor on The Devil's note: the boots, the table and the envelope stay in sight; the garland comes with the first puzzle */}
-      <Scene camera={camera} boots={screen !== 'final' && !bootsFree} doudou={screen === 'home' || screen === 'intro' ? undefined : doudouSlot(done)} />
+          nor on The Devil's note: the boots, the table and the envelope stay in sight; the garland comes with the first puzzle;
+          on the final screen Doudou sits in the hearth, the fire out (game-engine-17) */}
+      <Scene
+        camera={camera}
+        boots={screen !== 'final' && !devilGone}
+        fire={screen !== 'final' && !devilGone}
+        doudou={screen === 'home' || screen === 'intro' ? undefined : { ...doudouSlot(done), hearth: screen === 'final' }}
+      />
       {screen !== 'home' && screen !== 'intro' && <Garland lit={screen === 'final' ? total : done} done={done} total={total} showText={screen !== 'final'} />}
       {/* the first gesture starts the sound, before the camera leaves the place */}
       {screen === 'home' && <Home onStart={() => { unlock(); dispatch({ type: 'start' }) }} resume={resume} />}
@@ -63,7 +70,7 @@ export default function App() {
           onHint={() => dispatch({ type: 'showHint' })}
         />
       )}
-      {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} onDevilGone={() => setBootsFree(true)} />}
+      {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} onDevilGone={() => setDevilGone(true)} />}
       {screen === 'final' && <Final />}
       <SoundToggle />
     </>
