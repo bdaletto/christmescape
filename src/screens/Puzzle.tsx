@@ -8,7 +8,7 @@ import { checkAnswer } from '../game/answer.ts'
 import { assetUrl } from '../game/assets.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
-import { LOOK_MS, TITLE_MS } from './arrival.ts'
+import { FLIGHT_MS, LOOK_MS, TITLE_MS } from './arrival.ts'
 
 /** A dialogue line whose text is the scenario text of the same id. */
 const said = (lineId: string): DialogueLine => ({ lineId, text: [t(lineId)] })
@@ -19,7 +19,6 @@ const DEVIL_STEP = 'step5'
 const DEVIL_SEATED = assetUrl('devil-assis.png')
 const DEVIL_RUNNING = assetUrl('devil-fuite.png')
 /** His run across the screen, as long as .devil-flight's animation; none under reduced motion. */
-export const FLIGHT_MS = 1200
 
 /**
  * The puzzle screen: first the room alone, then "ÉNIGME n" (a tap, Enter or Space skips both), then the step's title and

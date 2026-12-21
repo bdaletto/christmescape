@@ -9,8 +9,9 @@ vi.mock('./content/steps.ts', async importOriginal => ({
   rescueHash: 'd66f13867a1cc2a2f32301849a6826d5763c255a406c8899bcbb776dc71e6ef4',
 }))
 
-// no arrival in the room (game-engine-10): its timing has its own test, src/screens/arrival.test.tsx
-vi.mock('./screens/arrival.ts', () => ({ LOOK_MS: 0, TITLE_MS: 0 }))
+// no arrival in the room (game-engine-10) and no wait for The Devil's run: their timing has its own test,
+// src/screens/arrival.test.tsx; real timers here made the whole suite time out under load
+vi.mock('./screens/arrival.ts', () => ({ LOOK_MS: 0, TITLE_MS: 0, FLIGHT_MS: 0 }))
 
 // reduced motion: the dialogues show their lines whole, no typing to wait for
 const media = window.matchMedia
