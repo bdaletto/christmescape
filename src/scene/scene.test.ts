@@ -74,8 +74,13 @@ test('boots and Doudou slot follow their setters', () => {
   expect(slot()?.querySelector('text')?.textContent).toBe('Doudou')
   expect(slot()?.querySelector('.chip')?.getAttribute('width')).toBe('200')
 
-  scene.setDoudou({ label: 'Doudou', image: 'doudou.webp' })
+  expect(slot()?.querySelector('rect.frame')).not.toBeNull() // the frame stays while the image is missing
+  scene.setDoudou({ label: 'Doudou', image: 'doudou.webp', box: [10, 20, 300, 600] })
   expect(slot()?.querySelector('image')?.getAttribute('href')).toBe('doudou.webp')
+  // fitted to the flue at the opaque box of the image, without a frame; the camera keeps its own viewBox off it
+  scene.setCamera('home')
+  expect(slot()?.querySelector('svg')?.getAttribute('viewBox')).toBe('10 20 300 600')
+  expect(slot()?.querySelector('rect.frame')).toBeNull()
   expect(slot()?.querySelector('.chip')).toBeNull()
   expect(host.querySelectorAll('.doudou-slot')).toHaveLength(1)
 

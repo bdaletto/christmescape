@@ -18,8 +18,8 @@ export function Scene({ camera, boots, doudou }: SceneOptions) {
 
   useEffect(() => { handle.current?.setCamera(camera) }, [camera])
   useEffect(() => { handle.current?.setBoots(boots ?? true) }, [boots])
-  const label = doudou?.label, image = doudou?.image
-  useEffect(() => { handle.current?.setDoudou(label === undefined ? undefined : { label, image }) }, [label, image])
+  const label = doudou?.label, image = doudou?.image, box = doudou?.box // box follows image: one box per image
+  useEffect(() => { handle.current?.setDoudou(label === undefined ? undefined : { label, image, box }) }, [label, image]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div className="scene" ref={host} />
 }
