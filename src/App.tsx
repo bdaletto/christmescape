@@ -1,9 +1,11 @@
 import { useEffect, useReducer, useState } from 'react'
 import { Garland } from './components/Garland.tsx'
+import { SoundToggle } from './components/SoundToggle.tsx'
 import { steps } from './content/steps.ts'
 import { doudouSlot } from './game/doudou.ts'
 import { initialState, isFresh, reducer } from './game/game.ts'
 import { load, resetFromUrl, save } from './game/progress.ts'
+import { type Place, setPlace, unlock } from './game/sound.ts'
 import type { CameraName } from './scene/scene.ts'
 import { Scene } from './scene/Scene.tsx'
 import { Final } from './screens/Final.tsx'
@@ -13,6 +15,11 @@ import { Puzzle, Solved } from './screens/Puzzle.tsx'
 
 // the room of each step: the attic, the kitchen, the pantry, the cellar, then the duel at the living room's table
 const ROOMS: CameraName[] = ['attic', 'kitchen', 'pantry', 'cellar', 'table']
+
+// the ambience of each camera (game-engine-12): a new camera must name its own
+const PLACE: Record<CameraName, Place> = {
+  outside: 'outside', home: 'living', puzzle: 'living', attic: 'attic', kitchen: 'kitchen', pantry: 'pantry', cellar: 'cellar', table: 'duel', final: 'final',
+}
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, () => {
@@ -32,13 +39,15 @@ export default function App() {
   // at the living room's table; each step is played in its room, and its solved screen too (game-engine-8)
   const camera: CameraName = screen === 'home' ? (resume ? 'home' : 'outside') : screen === 'final' ? 'final'
     : screen === 'intro' ? 'puzzle' : ROOMS[screen === 'solved' ? done - 1 : done]
+  useEffect(() => setPlace(PLACE[camera]), [camera])
   return (
     <>
       {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16),
           nor on The Devil's note: the boots, the table and the envelope stay in sight; the garland comes with the first puzzle */}
       <Scene camera={camera} boots={screen !== 'final' && !bootsFree} doudou={screen === 'home' || screen === 'intro' ? undefined : doudouSlot(done)} />
       {screen !== 'home' && screen !== 'intro' && <Garland lit={screen === 'final' ? total : done} done={done} total={total} showText={screen !== 'final'} />}
-      {screen === 'home' && <Home onStart={() => dispatch({ type: 'start' })} resume={resume} />}
+      {/* the first gesture starts the sound, before the camera leaves the place */}
+      {screen === 'home' && <Home onStart={() => { unlock(); dispatch({ type: 'start' }) }} resume={resume} />}
       {screen === 'intro' && <Intro onNext={() => dispatch({ type: 'next' })} />}
       {screen === 'puzzle' && (
         <Puzzle
@@ -52,6 +61,7 @@ export default function App() {
       )}
       {screen === 'solved' && <Solved step={steps[done - 1]} onNext={() => dispatch({ type: 'next' })} onDevilGone={() => setBootsFree(true)} />}
       {screen === 'final' && <Final />}
+      <SoundToggle />
     </>
   )
 }

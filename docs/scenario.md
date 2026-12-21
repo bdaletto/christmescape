@@ -106,6 +106,8 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.progress` | Doudou libéré : {done} sur {total} |
 | `ui.resume` | Te revoilà ! Doudou t'attend toujours dans la cheminée. |
 | `ui.continue` | Reprendre la mission |
+| `ui.sound-off` | Couper le son |
+| `ui.sound-on` | Remettre le son |
 | `ui.doudou-label` | Doudou — étape {k} |
 | `ui.image-missing` | (image à venir) |
 | `ui.balance-weigh` | Peser |
