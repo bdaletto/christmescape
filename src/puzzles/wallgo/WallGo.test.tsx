@@ -128,3 +128,44 @@ test('with loseLineId, a loss says that line instead of the message, then "Rejou
   fireEvent.click(screen.getByRole('button', { name: t('ui.wallgo-replay') }))
   expect(status()).toBe(t('ui.wallgo-place'))
 })
+
+/** A worker whose first instance fails once, then answers nothing (dead); the next instances play the first legal action. */
+class DyingWorker {
+  static made = 0
+  onmessage: ((e: { data: { action: PlayerAction } }) => void) | null = null
+  onerror: ((e: { message: string }) => void) | null = null
+  private readonly n = ++DyingWorker.made
+  private failed = false
+  postMessage(s: Omit<GameSnapshot, 'legal'> & { legal: string[] }) {
+    setTimeout(() => {
+      if (this.n > 1) return this.onmessage?.({ data: { action: getLegalActions({ ...s, legal: new Set(s.legal) })[0] } })
+      if (!this.failed) this.onerror?.({ message: 'worker failed' })
+      this.failed = true
+    })
+  }
+  terminate() {}
+}
+
+test('a worker that fails is replaced: its next move is still played', async () => {
+  DyingWorker.made = 0
+  vi.stubGlobal('Worker', DyingWorker)
+  try {
+    render(<WallGo stepId="step5" config={{}} check={vi.fn()} />)
+    // the computer places its two stones in a row: the first ask fails (a random free cell), the second goes to a new worker
+    fireEvent.click(cell(3, 3))
+    await screen.findByText(t('ui.wallgo-place'))
+    expect(DyingWorker.made).toBe(2)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('a win whose check fails leaves the screen usable: "Rejouer" is offered', async () => {
+  const check = vi.fn(async (): Promise<boolean> => {
+    throw new Error('no crypto')
+  })
+  render(<WallGo stepId="step5" config={{}} check={check} opponent={firstLegal()} initial={finishedGame({ finished: true, winner: 'R', score: { R: 30, B: 19 } })} />)
+  expect(check).toHaveBeenCalledExactlyOnceWith('won')
+  fireEvent.click(await screen.findByRole('button', { name: t('ui.wallgo-replay') }))
+  expect(status()).toBe(t('ui.wallgo-place'))
+})
