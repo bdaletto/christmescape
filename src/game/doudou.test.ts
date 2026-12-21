@@ -9,5 +9,5 @@ test('Doudou image k follows the steps done, from 0 to 5', () => {
 
 test('the slot shows the label and Doudou\'s image', () => {
   // doudou-0.png to doudou-5.png are in design/assets since puzzles-1
-  expect(doudouSlot(2)).toEqual({ label: 'Doudou — étape 2', image: expect.stringContaining('doudou-2') })
+  expect(doudouSlot(2)).toEqual({ label: 'Doudou — étape 2', image: expect.stringContaining('doudou-2'), box: [180, 78, 647, 868] })
 })

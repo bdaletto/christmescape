@@ -9,8 +9,9 @@ vi.mock('./content/steps.ts', async importOriginal => ({
   rescueHash: 'd66f13867a1cc2a2f32301849a6826d5763c255a406c8899bcbb776dc71e6ef4',
 }))
 
-// no arrival in the room (game-engine-10): its timing has its own test, src/screens/arrival.test.tsx
-vi.mock('./screens/arrival.ts', () => ({ LOOK_MS: 0, TITLE_MS: 0 }))
+// no arrival in the room (game-engine-10) and no wait for The Devil's run: their timing has its own test,
+// src/screens/arrival.test.tsx; real timers here made the whole suite time out under load
+vi.mock('./screens/arrival.ts', () => ({ LOOK_MS: 0, TITLE_MS: 0, FLIGHT_MS: 0 }))
 
 // reduced motion: the dialogues show their lines whole, no typing to wait for
 const media = window.matchMedia
@@ -197,6 +198,8 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
   // the slot and the save follow in effects, which an async update may flush after the button shows
   await waitFor(() => expect(container.querySelector('.doudou-slot')?.getAttribute('aria-label')).toBe('Doudou — étape 1'))
+  // Scene passes the opaque box of the image on (game-engine-11): not the whole 1024 px square
+  expect(container.querySelector('.doudou-slot svg')?.getAttribute('viewBox')).toBe('214 71 535 883')
 })
 
 test('a solved step is saved at once', async () => {

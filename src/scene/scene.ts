@@ -11,7 +11,7 @@ import { cellar } from './rooms/cellar.ts'
 
 // the rooms of the chalet (game-engine-8), one per puzzle; `table` is the living room framed on the coffee table, for the duel
 export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'table' | 'final'
-export interface DoudouSlot { label: string; image?: string } // image: URL of an image already imported by Vite
+export interface DoudouSlot { label: string; image?: string; box?: readonly [number, number, number, number] } // image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px
 export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot }
 export interface SceneHandle {
   setCamera(camera: CameraName): void
@@ -595,7 +595,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     div.style.transform = `translate(${(x * s).toFixed(1)}px, ${(y * s).toFixed(1)}px)`
   }
 
-  /* Doudou's slot: a dashed frame, his label in a chip, or his image in the frame. */
+  /* Doudou's slot: his image fitted to the flue, or, while it is missing, a dashed frame with his label in a chip. */
   const sizeChip = () => {
     const g = host.querySelector('.doudou-slot')
     const text = g?.querySelector('text'), chip = g?.querySelector('.chip')
@@ -609,8 +609,12 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     host.querySelector('.doudou-slot')?.closest('.depth')?.remove()
     if (slot) {
       const g = svgEl('g', { class: 'doudou-slot layer', 'data-depth': 0.5, role: 'img', 'aria-label': slot.label })
-      if (slot.image) g.append(svgEl('image', { href: slot.image, x: 646, y: 324, width: 308, height: 308, preserveAspectRatio: 'xMidYMid slice' }))
-      g.append(svgEl('rect', { class: 'frame', x: 646, y: 324, width: 308, height: 308, rx: 18 }))
+      if (slot.image) {
+        // stuck in the flue: his opaque part as wide as the bricks (x 740..860), his hat at the top of the cut-open flue
+        const fit = svgEl('svg', { x: 740, y: 330, width: 120, height: 260, viewBox: (slot.box ?? [0, 0, 1024, 1024]).join(' '), preserveAspectRatio: 'xMidYMin meet', overflow: 'hidden' })
+        fit.append(svgEl('image', { href: slot.image, x: 0, y: 0, width: 1024, height: 1024 }))
+        g.append(fit)
+      } else g.append(svgEl('rect', { class: 'frame', x: 646, y: 324, width: 308, height: 308, rx: 18 }))
       if (!slot.image) {
         const text = svgEl('text', { x: 800, y: 316, 'text-anchor': 'middle' })
         text.textContent = slot.label
@@ -675,7 +679,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   /* Camera: framed at once, then glides 600 ms (ease-out) on each change. */
   const frameTo = (b: number[]) => {
     box = b
-    for (const s of host.querySelectorAll('svg')) setViewBox(s, b)
+    for (const s of host.querySelectorAll<SVGSVGElement>(':scope > svg, :scope > .depth > svg')) setViewBox(s, b)
     for (const l of layers) place(l) // the parallax in px depends on the camera's scale
     if (reduced) draw() // no loop to follow the camera
   }

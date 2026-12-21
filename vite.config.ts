@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
+    // the whole game in App.test.tsx needs more than 5 s when every file runs at once on a slow machine
+    testTimeout: 15000,
   },
 })

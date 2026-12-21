@@ -206,3 +206,8 @@
     transition: opacity 0s linear 0.4s, visibility 0s linear 0.4s !important;
   }
 }
+
+/* Doudou painted in the flue replaces the drawn boots */
+.scene:has(.doudou-slot image) .boots {
+  display: none;
+}

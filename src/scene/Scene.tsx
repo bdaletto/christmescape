@@ -18,8 +18,8 @@ export function Scene({ camera, boots, doudou }: SceneOptions) {
 
   useEffect(() => { handle.current?.setCamera(camera) }, [camera])
   useEffect(() => { handle.current?.setBoots(boots ?? true) }, [boots])
-  const label = doudou?.label, image = doudou?.image
-  useEffect(() => { handle.current?.setDoudou(label === undefined ? undefined : { label, image }) }, [label, image])
+  const label = doudou?.label, image = doudou?.image, box = doudou?.box // box: a constant of BOXES, a stable reference
+  useEffect(() => { handle.current?.setDoudou(label === undefined ? undefined : { label, image, box }) }, [label, image, box])
 
   return <div className="scene" ref={host} />
 }
