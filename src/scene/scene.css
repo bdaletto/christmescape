@@ -164,7 +164,7 @@
 }
 
 /* The fire out (game-engine-17): the halo fades, the embers show; the puff of soot rises and fades when the fire goes out
-   and when Doudou lands in the hearth. shortcut: the halo's fade repaints the house's layer for 0.8 s, once a game. */
+   and when Doudou lands in the hearth. shortcut: the halo's fade repaints the house's layer for 0.8 s, once a game; give it its own layer if the end stutters on the Pixel at the dress rehearsal. */
 .scene .fire-glow {
   transition: opacity 0.8s linear;
 }
