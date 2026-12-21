@@ -5,7 +5,8 @@ import { RescueField } from '../components/RescueField.tsx'
 import { rescueHash } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
 import { checkAnswer } from '../game/answer.ts'
-import { assetUrl } from '../game/assets.ts'
+import { assetUrl, preload } from '../game/assets.ts'
+import { doudouSlot } from '../game/doudou.ts'
 import { play } from '../game/sound.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
@@ -40,6 +41,11 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
     }
   }, [stage])
   const devil = step.id === DEVIL_STEP
+  // in the cache before they show: Doudou's image once this step is solved (it changes at the solve itself), and The Devil's
+  useEffect(() => {
+    preload(doudouSlot(number).image)
+    if (devil) for (const url of [DEVIL_SEATED, DEVIL_RUNNING]) preload(url)
+  }, [number, devil])
   // once per opening (the screen is keyed by step): not played again after a wrong answer
   const [arrived, setArrived] = useState(!devil)
   const type = puzzleTypes[step.puzzle.type]

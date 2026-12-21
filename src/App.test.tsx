@@ -333,3 +333,22 @@ test('the duel of step 5 comes back to the living room: no room shows', () => {
   expect(rooms).toHaveLength(4)
   expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
 })
+
+test('a puzzle asks ahead for the next image of Doudou, and the duel for The Devil\'s two', () => {
+  const asked: string[] = []
+  vi.stubGlobal('Image', class { set src(url: string) { asked.push(url) } })
+  try {
+    saved(1)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+    expect(asked).toEqual([expect.stringContaining('doudou-2')])
+    cleanup()
+    asked.length = 0
+    saved(4)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+    expect(asked).toEqual([expect.stringContaining('doudou-5'), expect.stringContaining('devil-assis'), expect.stringContaining('devil-fuite')])
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

@@ -5,3 +5,8 @@ const urls = import.meta.glob<string>('../../design/assets/**/*.{png,webp,jpg}',
 export function assetUrl(name: string): string | undefined {
   return urls[`../../design/assets/${name}`]
 }
+
+/** Asks the browser for an image before it shows, so that it is in the cache by then; nothing for a missing one. */
+export function preload(url: string | undefined): void {
+  if (url) new Image().src = url
+}
