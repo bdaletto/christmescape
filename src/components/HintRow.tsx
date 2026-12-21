@@ -26,7 +26,7 @@ export function HintRow({ hints, seen, onHint }: { hints: string[]; seen: number
     if (more) onHint()
     setOpen({ count: more ? seen + 1 : seen, none: !more })
   }
-  const image = assetUrl('mimoune.png')
+  const image = assetUrl('mimoune.webp')
   return (
     <div className="hint-row">
       {/* while Mimoune speaks, her dialogue portrait takes the place of her badge */}
