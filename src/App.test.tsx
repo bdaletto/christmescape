@@ -198,6 +198,8 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   expect(container.querySelector('.progress-text')?.textContent).toBe(t('ui.progress', { done: 1, total: 5 }))
   // the slot and the save follow in effects, which an async update may flush after the button shows
   await waitFor(() => expect(container.querySelector('.doudou-slot')?.getAttribute('aria-label')).toBe('Doudou — étape 1'))
+  // Scene passes the opaque box of the image on (game-engine-11): not the whole 1024 px square
+  expect(container.querySelector('.doudou-slot svg')?.getAttribute('viewBox')).toBe('214 71 535 883')
 })
 
 test('a solved step is saved at once', async () => {
