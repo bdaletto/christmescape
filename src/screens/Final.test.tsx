@@ -41,7 +41,7 @@ const toGift = (container: HTMLElement) => {
   fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
 }
 
-test('the three times in order: Doudou, the gift, then Pipoune with no button, the gift smaller', () => {
+test('the four times in order: Doudou, the gift, Pipoune with the gift smaller, then "Continuer" to the end', () => {
   const { container } = render(<Final />)
   toGift(container)
   expect(container.querySelector('h1')).toBeNull()
@@ -56,7 +56,52 @@ test('the three times in order: Doudou, the gift, then Pipoune with no button, t
   expect(screen.getByRole('img', { name: t('final.image-alt') })).toBeTruthy()
   expect(spoken()).toBe(t('final.pipoune'))
   expect(container.querySelector('.vn-name')?.textContent).toBe(t('name.pipoune'))
-  expect(screen.queryByRole('button', { name: t('ui.next') })).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+  expect(container.querySelector('.reveal')).toBeNull()
+  expect(container.querySelector('.vn')).toBeNull()
+  const end = container.querySelector('.the-end')!
+  expect(end.getAttribute('data-probe')).toBe('interactive')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('final.end'))
+  expect(end.querySelector('.the-end-text')?.textContent).toBe(t('final.end-text'))
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: t('final.replay-gift') }))
+})
+
+/** From time 1 to the end: the gift, Pipoune, then "Continuer". */
+const toEnd = (container: HTMLElement) => {
+  toGift(container)
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+}
+
+test('"Revoir le cadeau" shows the voucher again, with no paper and no new confetti, then "Continuer" goes back to the end', () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(q => ({ ...media(q), matches: false }))
+  const { container } = render(<Final />)
+  for (let i = 0; i < 5 && !screen.queryByRole('button', { name: t('ui.next') }); i++) fireEvent.click(container.querySelector('.vn')!)
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+  const rain = container.querySelector('canvas#confetti')
+  expect(rain).not.toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+  for (let i = 0; i < 5 && !screen.queryByRole('button', { name: t('ui.next') }); i++) fireEvent.click(container.querySelector('.vn')!)
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+
+  fireEvent.click(screen.getByRole('button', { name: t('final.replay-gift') }))
+  expect(container.querySelector('.reveal:not(.small) .voucher')).not.toBeNull()
+  expect(container.querySelector('.voucher-wrap')).toBeNull() // no paper the second time
+  expect(container.querySelector('canvas#confetti')).toBe(rain) // the same burst, never a new one
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: t('ui.next') }))
+
+  fireEvent.click(screen.getByRole('button', { name: t('ui.next') }))
+  expect(container.querySelector('.vn')).toBeNull() // not Pipoune again
+  expect(container.querySelector('.the-end')).not.toBeNull()
+})
+
+test('a tap on the gift seen again goes back to the end too', () => {
+  const { container } = render(<Final />)
+  toEnd(container)
+  fireEvent.click(screen.getByRole('button', { name: t('final.replay-gift') }))
+  fireEvent.click(container.querySelector('.gift-slot')!)
+  expect(container.querySelector('.the-end')).not.toBeNull()
 })
 
 test('a tap on the gift shows Pipoune too', () => {

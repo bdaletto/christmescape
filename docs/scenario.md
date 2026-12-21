@@ -158,6 +158,9 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `final.voucher` | Bon cadeau |
 | `final.caption` | Bon pour un atelier de peinture dans le noir, à deux, rien que toi et moi. |
 | `final.from` | De la part du Père Noël Doudou |
+| `final.end` | Fin |
+| `final.end-text` | Joyeux Noël, Pipoune. |
+| `final.replay-gift` | Revoir le cadeau |
 
 ### Émotions des dialogues
 
