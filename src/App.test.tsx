@@ -346,13 +346,14 @@ test('a reload on the solved screen of step 1 resumes in the attic', () => {
   expect(container.querySelector('.depth.room[data-room="kitchen"]')!.classList.contains('is-hidden')).toBe(true)
 })
 
-test('the duel of step 5 comes back to the living room: no room shows', () => {
+test('the duel of step 5 is played in its own dark room, without Doudou (game-engine-13)', () => {
   saved(4)
   const { container } = render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
   const rooms = [...container.querySelectorAll('.depth.room')]
-  expect(rooms).toHaveLength(4)
-  expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
+  expect(rooms).toHaveLength(5)
+  expect(rooms.filter(el => !el.classList.contains('is-hidden')).map(el => (el as HTMLElement).dataset.room)).toEqual(['duel'])
+  expect(container.querySelector('.doudou-slot')).toBeNull() // no flue in this room
 })
 
 test('a puzzle asks ahead for the next image of Doudou, and the duel for The Devil\'s two', () => {

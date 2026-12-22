@@ -61,3 +61,13 @@ test('Reprendre la mission unlocks the sound too', () => {
   expect(unlock).toHaveBeenCalledTimes(1)
   expect(setPlace).toHaveBeenLastCalledWith('kitchen')
 })
+
+test('the duel has its own ambience, and the living room comes back once The Devil has run away', async () => {
+  localStorage.setItem('christmescape.progress', JSON.stringify({ v: 1, done: 5, hints: {}, solved: true }))
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(setPlace).toHaveBeenLastCalledWith('duel') // his defeat, in the dark room
+  while (!screen.queryByRole('button', { name: 'Continuer' })) fireEvent.click(document.querySelector('.vn')!)
+  fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+  await waitFor(() => expect(setPlace).toHaveBeenLastCalledWith('living'))
+})

@@ -8,9 +8,11 @@ import { attic } from './rooms/attic.ts'
 import { kitchen } from './rooms/kitchen.ts'
 import { pantry } from './rooms/pantry.ts'
 import { cellar } from './rooms/cellar.ts'
+import { duel } from './rooms/duel.ts'
 
-// the rooms of the chalet (game-engine-8), one per puzzle; `table` is the living room framed on the coffee table, for the duel
-export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'table' | 'final'
+// the rooms of the chalet (game-engine-8), one per puzzle; `duel` is the living room with the lights out (game-engine-13);
+// `table` is the living room framed on the coffee table, where Doudou speaks once The Devil has run away
+export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'duel' | 'table' | 'final'
 // image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px; hearth: sitting in the hearth, not stuck in the flue
 export interface DoudouSlot { label: string; image?: string; box?: readonly [number, number, number, number]; hearth?: boolean }
 export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot; fire?: boolean }
@@ -465,6 +467,7 @@ const ROOMS: Partial<Record<CameraName, { depth: number; draw: (k: Kit) => strin
   kitchen: { depth: 0.53, draw: kitchen },
   pantry: { depth: 0.54, draw: pantry },
   cellar: { depth: 0.55, draw: cellar },
+  duel: { depth: 0.56, draw: duel },
 }
 const rooms = () => Object.entries(ROOMS).map(([name, room]) => {
   depth = room.depth
@@ -494,6 +497,8 @@ const CAMERAS: Record<CameraName, { d: Shot; m: Shot }> = {
   // a room: centred on a computer (the puzzle covers it, the solved screen shows it whole); on a phone, over the panel,
   // about 800 units wide so that the puzzle's object stands beside Doudou (decision-log 2026-12-19 17:04)
   attic: ROOM_SHOT, kitchen: ROOM_SHOT, pantry: ROOM_SHOT, cellar: ROOM_SHOT,
+  // the duel: the hearth (DUEL_HEARTH) on the right of a computer, behind The Devil on a phone; the stage over it is in game.css
+  duel: { d: { fx: 1420, fy: 560, fw: 600, fh: 760, sx: 0.86, sy: 0.6, aw: 1, ah: 1 }, m: { fx: 1420, fy: 640, fw: 560, fh: 900, sx: 0.5, sy: 0.2, aw: 1, ah: 1 } },
   table: { d: { fx: 800, fy: 560, fw: 560, fh: 440, sx: 0.5, sy: 0.5, aw: 1, ah: 0.9 }, m: { fx: 800, fy: 540, fw: 460, fh: 480, sx: 0.5, sy: 0.32, aw: 1, ah: 0.56 } },
 }
 
