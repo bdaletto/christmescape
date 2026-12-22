@@ -89,19 +89,23 @@ p {
   }
 }
 
-/* fades in and out over TITLE_MS (src/screens/arrival.ts); the reduced-motion rule shows it still */
-.arrival-title {
-  margin: 0;
+/* the number and "Touche pour continuer" on a dark halo, readable on the pantry's pale floor too (game-engine-16, review #23);
+   fades in and out over TITLE_MS (src/screens/arrival.ts); the reduced-motion rule shows it still */
+.arrival-card {
+  padding: var(--space-4) 72px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-bg) 90%, transparent) 50%, color-mix(in srgb, var(--color-bg) 45%, transparent) 78%, transparent);
   text-align: center;
   animation: arrival-title 1.5s ease both;
 }
 
-/* "Touche pour continuer" under the number, fading with it */
+.arrival-title {
+  margin: 0;
+  filter: none; /* no gold glow on the halo */
+}
+
 .arrival-hint {
   margin: var(--space-2) 0 0;
-  text-align: center;
   font-weight: 600;
-  animation: arrival-title 1.5s ease both;
 }
 
 @keyframes arrival-title {
@@ -409,7 +413,7 @@ h2 {
   height: 68px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)), var(--color-surface));
-  border: 2px dashed var(--color-primary);
+  border: 2px solid var(--color-primary);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
@@ -1090,7 +1094,7 @@ h2 {
   width: clamp(150px, 17vw, 250px);
   aspect-ratio: 2 / 3;
   padding: var(--space-2);
-  border: 2px dashed color-mix(in srgb, var(--color-primary) 70%, transparent);
+  border: 2px solid var(--color-primary);
   border-radius: calc(var(--radius) * 1.5);
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-surface) 92%, transparent));
   color: var(--color-text-muted);
@@ -1260,7 +1264,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* the shadow on a wrapper: the paper's torn edges (clip-path) would cut it */
 .note {
-  width: min(100%, 460px);
+  width: min(100%, 520px);
   filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--decor-black) 60%, transparent));
   transform: rotate(-1.5deg);
 }
@@ -1282,14 +1286,14 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 .note-paper p {
   margin: 0;
   font-family: var(--font-display);
-  font-style: italic;
-  font-size: calc(var(--font-size-body) * 1.1);
+  font-size: calc(var(--font-size-title) * 0.6875); /* 22 px, on the paper's lines */
   line-height: 32px;
 }
 
 .note-paper .note-sign {
   margin-top: var(--space-3);
   text-align: right;
+  font-style: italic;
   font-size: calc(var(--font-size-title) * 0.8);
   font-weight: 700;
   color: var(--decor-roof-dark);
