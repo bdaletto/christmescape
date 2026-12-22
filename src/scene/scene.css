@@ -124,7 +124,7 @@
   transition: opacity 0s linear 0.6s, visibility 0s linear 0.6s;
 }
 
-/* Doudou's boots swing, the cat blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
+/* Doudou's boots swing, the drawn cat (without its image) blinks and swings its tail: the only CSS animations left, each in its own small SVG (a sprite). */
 .scene .sprite .boots {
   transform-box: fill-box;
   transform-origin: 50% 0;
