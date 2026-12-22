@@ -84,11 +84,19 @@ try {
     // the duel (--done 4): The Devil's lines first, then the board, measured as Pipoune plays it (game-engine-13)
     if (done === 4 && !solved) {
       await page.locator('.vn').waitFor({ timeout: 5000 });
-      while (!(await page.locator('.panel').count())) {
+      // at most 50 taps (5 s): a few for each line is enough
+      let taps = 0;
+      for (; taps < 50 && !(await page.locator('.panel').count()); taps++) {
         const next = page.getByRole('button', { name: 'Continuer', exact: true });
         if (await next.count()) await next.click();
         else await page.locator('.vn').click();
         await page.waitForTimeout(100);
+      }
+      if (!(await page.locator('.panel').count())) {
+        console.error(`probe-layout: no board after The Devil's lines at ${size}`);
+        process.exitCode = 1;
+        await page.close();
+        break;
       }
     }
     // the final screen: each time ends on "Continuer" (a dialogue shows it on its last line, a tap shows the next line)
