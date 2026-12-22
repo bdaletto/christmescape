@@ -210,7 +210,8 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   const { container } = render(<App />)
   enter()
   await answer('raclette')
-  expect((await screen.findByRole('alert')).textContent).toBe(t('ui.wrong'))
+  // the first answer check of a run is slow (SHA-256 warming up): the default 1 s failed about one run alone in two
+  expect((await screen.findByRole('alert', {}, { timeout: 5000 })).textContent).toBe(t('ui.wrong'))
   const field = screen.getByRole('textbox', { name: 'Ta réponse' })
   expect(field.getAttribute('aria-invalid')).toBe('true')
   expect((field as HTMLInputElement).value).toBe('raclette')
