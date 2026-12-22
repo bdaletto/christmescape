@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Dialogue } from '../../components/Dialogue.tsx'
 import { t } from '../../content/texts.ts'
+import { markRulesSeen, rulesSeen } from '../../game/rulesSeen.ts'
 import type { PuzzleProps } from '../../game/types.ts'
 import { applyPlayerAction, buildWall, canBuildWall, makeInitialState, moveTo, placeStone, selectStone, type GameSnapshot, type PlayerAction, type Pos, type WallDir } from './rules.ts'
 import { getLegalActions, getRandomAction } from './vendor/utils/ai.ts'
@@ -24,10 +25,11 @@ const at = (x: number, y: number) => ({ '--x': x, '--y': y }) as CSSProperties
  */
 export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoConfig> & { opponent?: Opponent; initial?: GameSnapshot }) {
   const [state, setState] = useState<GameSnapshot>(() => initial ?? makeInitialState())
-  const [rulesOpen, setRulesOpen] = useState(false)
+  const [rulesOpen, setRulesOpen] = useState(() => !rulesSeen())
   const rulesButton = useRef<HTMLButtonElement>(null)
   const closeRules = () => {
     setRulesOpen(false)
+    markRulesSeen()
     rulesButton.current?.focus()
   }
   const [lineSaid, setLineSaid] = useState(false)

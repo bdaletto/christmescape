@@ -1,6 +1,6 @@
 // Measure a puzzle screen at several window sizes, with the installed Microsoft Edge (no browser download).
 // Usage: node tools/probe-layout.mjs <url> [--done N [--solved]] [--final 1|2|3|4] [--sizes 1280x720,...] [--out temp/probe]
-// --done 4 measures the duel's board, past The Devil's lines.
+// --done 4 measures the duel's board, past The Devil's lines, the rules already seen.
 // --done N writes the save { v: 1, done: N, hints: {} } before the page loads, then taps "Reprendre la mission":
 // the probe lands on puzzle N + 1 without any answer (--done 0: the first visit's buttons instead); never with ?reset=1 in the url, which clears that save. Without it, the probe measures the screen the url opens on.
 // --solved (with --done N, N >= 1) adds solved: true to the save: the probe lands on the solved screen of step N.
@@ -57,7 +57,7 @@ try {
           localStorage.setItem('christmescape.progress', JSON.stringify(save));
           sessionStorage.setItem('probe-seeded', '1');
         }
-      }, solved ? { v: 1, done, hints: {}, solved: true } : { v: 1, done, hints: {} });
+      }, solved ? { v: 1, done, hints: {}, solved: true } : done === 4 ? { v: 1, done, hints: {}, rules: true } : { v: 1, done, hints: {} });
     }
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
