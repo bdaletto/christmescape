@@ -4,6 +4,7 @@ import { t } from '../../content/texts.ts'
 import type { PuzzleProps } from '../../game/types.ts'
 import { applyPlayerAction, buildWall, canBuildWall, makeInitialState, moveTo, placeStone, selectStone, type GameSnapshot, type PlayerAction, type Pos, type WallDir } from './rules.ts'
 import { getLegalActions, getRandomAction } from './vendor/utils/ai.ts'
+import { RulesDialog } from './RulesDialog.tsx'
 import type { WallGoConfig } from './wallGoType.ts'
 
 /** The computer's side: Pipoune plays R and starts. */
@@ -24,6 +25,11 @@ const at = (x: number, y: number) => ({ '--x': x, '--y': y }) as CSSProperties
 export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoConfig> & { opponent?: Opponent; initial?: GameSnapshot }) {
   const [state, setState] = useState<GameSnapshot>(() => initial ?? makeInitialState())
   const [rulesOpen, setRulesOpen] = useState(false)
+  const rulesButton = useRef<HTMLButtonElement>(null)
+  const closeRules = () => {
+    setRulesOpen(false)
+    rulesButton.current?.focus()
+  }
   const [lineSaid, setLineSaid] = useState(false)
   // a win whose check failed (false or an error): the game can be played again rather than stay stuck
   const [unchecked, setUnchecked] = useState(false)
@@ -172,16 +178,10 @@ export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoC
           )}
         </>
       )}
-      <button className="btn btn-ghost wallgo-rules-toggle" type="button" aria-expanded={rulesOpen} onClick={() => setRulesOpen(o => !o)}>
+      <button ref={rulesButton} className="btn btn-ghost wallgo-rules-toggle" type="button" aria-haspopup="dialog" onClick={() => setRulesOpen(true)}>
         {t('ui.wallgo-rules')}
       </button>
-      {rulesOpen && (
-        <ul className="wallgo-rules">
-          {[1, 2, 3].map(n => (
-            <li key={n}>{t(`ui.wallgo-rules-${n}`)}</li>
-          ))}
-        </ul>
-      )}
+      {rulesOpen && <RulesDialog onClose={closeRules} />}
     </div>
   )
 }

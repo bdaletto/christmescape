@@ -126,9 +126,19 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.balance-plate-right` | Plateau de droite |
 | `ui.balance-shelf` | L'étagère |
 | `ui.wallgo-rules` | Règles |
-| `ui.wallgo-rules-1` | Pose d'abord deux pions de plus, chacune à ton tour ; ensuite, déplace un de tes pions de deux cases au plus, sans traverser de mur ni de pion. |
-| `ui.wallgo-rules-2` | Après chaque déplacement, construis un mur sur un côté de la case de ce pion. |
-| `ui.wallgo-rules-3` | Quand chaque zone fermée ne contient plus que des pions d'une seule couleur, la partie s'arrête : celle qui a le plus de cases dans ses zones gagne. |
+| `ui.wallgo-rules-title` | Règles du duel |
+| `ui.wallgo-rules-1` | Pose d'abord deux pions de plus, un à chaque tour. |
+| `ui.wallgo-rules-2` | Ensuite, déplace un de tes pions de deux cases au plus, sans traverser de mur ni de pion. |
+| `ui.wallgo-rules-3` | Après chaque déplacement, construis un mur sur un côté de la case de ce pion. |
+| `ui.wallgo-rules-4` | Quand chaque zone fermée ne contient plus que des pions d'une seule couleur, la partie s'arrête : celle qui a le plus de cases dans ses zones gagne. |
+| `ui.wallgo-rules-art-1` | Un petit plateau : un pion rouge en pointillé se pose sur une case libre. |
+| `ui.wallgo-rules-art-2` | Un pion rouge avance de deux cases en L ; un mur au-dessus et un pion noir à sa droite lui barrent le passage. |
+| `ui.wallgo-rules-art-3` | Le pion rouge qui vient d'avancer construit un mur sur le côté droit de sa case. |
+| `ui.wallgo-rules-art-4` | Deux zones fermées par des murs : douze cases pour les pions rouges, huit pour les pions noirs. |
+| `ui.wallgo-rules-prev` | Étape précédente |
+| `ui.wallgo-rules-next` | Étape suivante |
+| `ui.wallgo-rules-close` | Fermer |
+| `ui.wallgo-rules-done` | J'ai compris |
 | `ui.wallgo-you` | Tu joues les pions rouges. |
 | `ui.wallgo-place` | Pose un pion sur une case libre. |
 | `ui.wallgo-move` | Touche un de tes pions, puis la case où il va (ou construis un mur sans bouger). |

@@ -73,10 +73,67 @@ test('keyboard: the 49 cells are buttons, the rules open from a button', () => {
   render(<WallGo stepId="step5" config={{}} check={vi.fn()} opponent={firstLegal()} />)
   expect(screen.getAllByRole('button', { name: /^Ligne / })).toHaveLength(49)
   expect(screen.getByText(t('ui.wallgo-credits'))).toBeTruthy()
-  const rules = screen.getByRole('button', { name: t('ui.wallgo-rules') })
-  fireEvent.click(rules)
-  expect(rules.getAttribute('aria-expanded')).toBe('true')
-  expect(screen.getByText(t('ui.wallgo-rules-2'))).toBeTruthy()
+  expect(screen.getByRole('button', { name: t('ui.wallgo-rules') }).getAttribute('aria-haspopup')).toBe('dialog')
+})
+
+/** Opens the rules from the duel; returns the "Règles" button and the window. */
+function openRules() {
+  render(<WallGo stepId="step5" config={{}} check={vi.fn()} opponent={firstLegal()} />)
+  const opener = screen.getByRole('button', { name: t('ui.wallgo-rules') })
+  fireEvent.click(opener)
+  const dialog = screen.getByRole('dialog', { name: t('ui.wallgo-rules-title') })
+  return { opener, dialog }
+}
+const arrow = (key: 'prev' | 'next') => screen.queryByRole('button', { name: t(`ui.wallgo-rules-${key}`) })
+// the step's text as typed: t() puts a no-break space before :, which getByText would normalise
+const stepText = () => document.querySelector('.wallgo-rules-text')?.textContent
+const done = () => screen.queryByRole('button', { name: t('ui.wallgo-rules-done') })
+
+test('the rules: a window of four steps, one at a time, arrows between them, "J\'ai compris" on the last', () => {
+  const { opener, dialog } = openRules()
+  expect(dialog.getAttribute('aria-modal')).toBe('true')
+  expect(document.activeElement).toBe(dialog)
+  expect(stepText()).toBe(t('ui.wallgo-rules-1'))
+  expect(screen.getByRole('img', { name: t('ui.wallgo-rules-art-1') })).toBeTruthy()
+  expect(arrow('prev')).toBeNull()
+  expect(done()).toBeNull()
+  for (const n of [2, 3, 4]) {
+    arrow('next')!.focus()
+    fireEvent.click(arrow('next')!)
+    expect(stepText()).toBe(t(`ui.wallgo-rules-${n}`))
+    expect(screen.getByRole('img', { name: t(`ui.wallgo-rules-art-${n}`) })).toBeTruthy()
+  }
+  expect(arrow('next')).toBeNull()
+  // the right arrow hides: its focus goes to "J'ai compris"
+  expect(document.activeElement).toBe(done())
+  fireEvent.click(arrow('prev')!)
+  expect(stepText()).toBe(t('ui.wallgo-rules-3'))
+  expect(done()).toBeNull()
+  fireEvent.click(arrow('next')!)
+  fireEvent.click(done()!)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(opener)
+})
+
+test('the rules close with Escape, the cross or a tap beside the window, and open again at the first step', () => {
+  const { opener, dialog } = openRules()
+  fireEvent.click(arrow('next')!)
+  fireEvent.keyDown(dialog, { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(opener)
+
+  fireEvent.click(opener)
+  expect(stepText()).toBe(t('ui.wallgo-rules-1'))
+  fireEvent.click(screen.getByRole('button', { name: t('ui.wallgo-rules-close') }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  fireEvent.click(opener)
+  fireEvent.click(screen.getByRole('dialog').parentElement!)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  // a tap inside the window does not close it
+  fireEvent.click(opener)
+  fireEvent.click(document.querySelector('.wallgo-rules-text')!)
+  expect(screen.getByRole('dialog')).toBeTruthy()
 })
 
 test('the config: loseLineId is a text id or nothing', () => {
