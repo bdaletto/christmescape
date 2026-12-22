@@ -169,3 +169,12 @@ test('a win whose check fails leaves the screen usable: "Rejouer" is offered', a
   fireEvent.click(await screen.findByRole('button', { name: t('ui.wallgo-replay') }))
   expect(status()).toBe(t('ui.wallgo-place'))
 })
+
+test('the line above the status says Pipoune plays the red stones, her dot in their colour (design review, #7)', () => {
+  const { container } = render(<WallGo stepId="step5" config={{}} check={vi.fn()} opponent={firstLegal()} />)
+  const you = container.querySelector('.wallgo-you')!
+  expect(you.textContent).toBe(`● ${t('ui.wallgo-you')}`)
+  expect(you.nextElementSibling).toBe(screen.getByRole('status')) // just above the status, which keeps its own text
+  expect(you.querySelector('.wallgo-dot')?.getAttribute('aria-hidden')).toBe('true')
+  expect(status()).toBe(t('ui.wallgo-place'))
+})

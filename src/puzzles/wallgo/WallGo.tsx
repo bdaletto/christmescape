@@ -146,6 +146,10 @@ export function WallGo({ config, check, opponent, initial }: PuzzleProps<WallGoC
           ))}
       </div>
       <p className="wallgo-credits">{t('ui.wallgo-credits')}</p>
+      {/* her colour, said once above the status (design review of 2026-12-21, #7) */}
+      <p className="wallgo-you">
+        <span className="wallgo-dot" aria-hidden="true">●</span> {t('ui.wallgo-you')}
+      </p>
       <p className="wallgo-status" role="status">
         {status}
       </p>

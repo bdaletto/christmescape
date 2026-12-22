@@ -13,12 +13,12 @@ import { Home } from './screens/Home.tsx'
 import { Intro } from './screens/Intro.tsx'
 import { Puzzle, Solved } from './screens/Puzzle.tsx'
 
-// the room of each step: the attic, the kitchen, the pantry, the cellar, then the duel at the living room's table
-const ROOMS: CameraName[] = ['attic', 'kitchen', 'pantry', 'cellar', 'table']
+// the room of each step: the attic, the kitchen, the pantry, the cellar, then the duel in the living room, lights out (game-engine-13)
+const ROOMS: CameraName[] = ['attic', 'kitchen', 'pantry', 'cellar', 'duel']
 
 // the ambience of each camera (game-engine-12): a new camera must name its own
 const PLACE: Record<CameraName, Place> = {
-  outside: 'outside', home: 'living', puzzle: 'living', attic: 'attic', kitchen: 'kitchen', pantry: 'pantry', cellar: 'cellar', table: 'duel', final: 'final',
+  outside: 'outside', home: 'living', puzzle: 'living', attic: 'attic', kitchen: 'kitchen', pantry: 'pantry', cellar: 'cellar', duel: 'duel', table: 'living', final: 'final',
 }
 
 export default function App() {
@@ -39,18 +39,19 @@ export default function App() {
   // a first visit starts before the chalet, seen from afar; the resume stays in the living room; The Devil's note is read
   // at the living room's table; each step is played in its room, and its solved screen too (game-engine-8)
   const camera: CameraName = screen === 'home' ? (resume ? 'home' : 'outside') : screen === 'final' ? 'final'
-    : screen === 'intro' ? 'puzzle' : ROOMS[screen === 'solved' ? done - 1 : done]
+    : screen === 'intro' ? 'puzzle' : solved && devilGone ? 'table' // The Devil gone, the living room's lights again
+    : ROOMS[solved ? done - 1 : done]
   useEffect(() => setPlace(PLACE[camera]), [camera])
   return (
     <>
       {/* no Doudou slot on the home screen nor the resume, as in design/mockups/home.html (decision-log 2026-12-16 18:16),
-          nor on The Devil's note: the boots, the table and the envelope stay in sight; the garland comes with the first puzzle;
+          nor on The Devil's note: the boots, the table and the envelope stay in sight, nor in the duel's room (no flue there); the garland comes with the first puzzle;
           on the final screen Doudou sits in the hearth, the fire out (game-engine-17) */}
       <Scene
         camera={camera}
         boots={screen !== 'final' && !devilGone}
         fire={screen !== 'final' && !devilGone}
-        doudou={screen === 'home' || screen === 'intro' ? undefined : { ...doudouSlot(done), hearth: screen === 'final' }}
+        doudou={screen === 'home' || screen === 'intro' || camera === 'duel' ? undefined : { ...doudouSlot(done), hearth: screen === 'final' }}
       />
       {screen !== 'home' && screen !== 'intro' && <Garland lit={screen === 'final' ? total : done} done={done} total={total} showText={screen !== 'final'} />}
       {/* the first gesture starts the sound, before the camera leaves the place */}

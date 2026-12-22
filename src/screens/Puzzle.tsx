@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Dialogue, type DialogueLine } from '../components/Dialogue.tsx'
 import { HintRow } from '../components/HintRow.tsx'
 import { RescueField } from '../components/RescueField.tsx'
@@ -20,6 +20,23 @@ const DEVIL_STEP = 'step5'
 // The Devil seated across the table, and running away (decision-log 2026-12-20 13:54); undefined while an image is missing
 const DEVIL_SEATED = assetUrl('devil-assis.webp')
 const DEVIL_RUNNING = assetUrl('devil-fuite.webp')
+
+/**
+ * The Devil seated across the coffee table, in the duel's dark room (game-engine-13): the lamp over him, his chair, and the
+ * table in front of him, where the board lies; placed by the --duel-* variables of game.css, shared with the board.
+ */
+function DuelStage({ running = false }: { running?: boolean }) {
+  return (
+    <div className="duel-stage" aria-hidden="true">
+      <div className="duel-lamp" />
+      {/* his run leaves from his chair (hidden under reduced motion by its CSS) */}
+      {running
+        ? DEVIL_RUNNING && <img className="devil-flight" src={DEVIL_RUNNING} alt="" />
+        : DEVIL_SEATED && <img className="duel-seat" src={DEVIL_SEATED} alt="" />}
+      <div className="duel-table" />
+    </div>
+  )
+}
 
 /**
  * The puzzle screen: first the room alone, then "ÉNIGME n" (a tap, Enter or Space skips both), then the step's title and
@@ -57,8 +74,10 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
     else play('wrong')
     return ok
   }
+  // The Devil is already seated when Pipoune comes in (step5.intro), and stays there until his defeat
+  const stageOf = (screen: ReactNode) => (devil ? <><DuelStage />{screen}</> : screen)
   if (stage !== 'done') {
-    return (
+    return stageOf(
       <div className="arrival" onClick={() => setStage('done')}>
         {/* the title and what a tap does, together in the title's place (game-engine-14, review #14) */}
         {stage === 'title' && (
@@ -67,20 +86,22 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
             <p className="arrival-hint">{t('ui.tap-continue')}</p>
           </div>
         )}
-      </div>
+      </div>,
     )
   }
-  if (!arrived) return <Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />
-  return (
+  if (!arrived) return stageOf(<Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />)
+  return stageOf(
     <main className="panel glass">
-      {devil && DEVIL_SEATED && <img className="duel-devil" src={DEVIL_SEATED} alt="" />}
       {/* Doudou in sight during the puzzle, his image of the step cut to his face; not beside The Devil's title */}
       {!devil && doudou ? (
         <div className="panel-head">
           <span className="panel-doudou"><img src={doudou} alt="" /></span>
           <h2>{t(`${step.id}.title`)}</h2>
         </div>
-      ) : <h2>{t(`${step.id}.title`)}</h2>}
+      ) : (
+        // The Devil in person is the title of the duel: read, not shown
+        <h2 className={devil ? 'sr-only' : undefined}>{t(`${step.id}.title`)}</h2>
+      )}
       {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
@@ -88,7 +109,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
         {/* a typed answer takes the rescue code itself; any other puzzle type gets the discreet link */}
         {step.puzzle.type !== 'text' && rescueHash !== undefined && <RescueField rescueHash={rescueHash} onSolve={onSolve} />}
       </div>
-    </main>
+    </main>,
   )
 }
 
@@ -108,16 +129,19 @@ export function Solved({ step, onNext, onDevilGone = () => {} }: { step: StepCon
     return () => clearTimeout(timer)
     // onDevilGone left out: a new callback at each render of App would restart the run
   }, [stage]) // eslint-disable-line react-hooks/exhaustive-deps
+  // his defeat said seated at the table, then his run from his chair, in the duel's room
   if (stage === 'defeat') {
     return (
-      <Dialogue
-        key="defeat"
-        lines={[said('devil.defeat')]}
-        onDone={() => setStage('flight')}
-      />
+      <>
+        <DuelStage />
+        <Dialogue
+          key="defeat"
+          lines={[said('devil.defeat')]}
+          onDone={() => setStage('flight')}
+        />
+      </>
     )
   }
-  // hidden under reduced motion by its CSS
-  if (stage === 'flight') return DEVIL_RUNNING ? <img className="devil-flight" src={DEVIL_RUNNING} alt="" /> : null
+  if (stage === 'flight') return <DuelStage running />
   return <Dialogue key="success" lines={[said(`${step.id}.success`), said(`${step.id}.pipoune`)]} onDone={onNext} />
 }
