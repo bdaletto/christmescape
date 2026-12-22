@@ -1710,9 +1710,209 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   text-align: center;
 }
 
+/* The rules, one step at a time (RulesDialog.tsx): a window over the game, the whole screen on a phone; above the sound button. */
+.wallgo-rules-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-bg) 62%, transparent);
+}
+
 .wallgo-rules {
-  margin: var(--space-2) 0 0;
-  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(560px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 38%, transparent);
+  border-radius: calc(var(--radius) * 1.5);
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  color: var(--color-text);
+}
+
+.wallgo-rules:focus {
+  outline: none;
+}
+
+.wallgo-rules-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.wallgo-rules-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-title);
+  line-height: 1.1;
+}
+
+/* the arrows and the cross, round like .btn-ghost */
+.wallgo-rules-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.wallgo-rules-icon.is-close {
+  width: 44px;
+  height: 44px;
+  border-color: transparent;
+}
+
+.wallgo-rules-icon:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.wallgo-rules-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the first step's left arrow, the last step's right arrow and the steps before "J'ai compris": kept in place, not shown */
+.wallgo-rules .is-hidden {
+  visibility: hidden;
+}
+
+.wallgo-rules-stage {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wallgo-rules-art {
+  display: flex;
+  justify-content: center;
+}
+
+.wallgo-rules-art svg {
+  display: block;
+  width: auto;
+  height: 176px;
+  max-width: 100%;
+}
+
+.wallgo-rules-text {
+  margin: 0;
+  min-height: calc(3 * 1.5em);
+  line-height: 1.5;
+}
+
+.wallgo-rules-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wallgo-rules-dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallgo-rules-dots li {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
+}
+
+.wallgo-rules-dots li.is-on {
+  width: 26px;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+/* the drawings, in the board's colours (.wallgo-board, .wallgo-stone, .wallgo-wall, .wallgo-build) */
+.wallgo-rules-art .r-wood { fill: var(--decor-wood); stroke: var(--decor-wood-dark); stroke-width: 3; }
+.wallgo-rules-art .r-cell { fill: none; stroke: color-mix(in srgb, var(--decor-wood-dark) 70%, transparent); }
+.wallgo-rules-art .r-mine { fill: var(--decor-red); stroke: var(--decor-red-light); stroke-width: 3; }
+.wallgo-rules-art .r-theirs { fill: var(--decor-soot); stroke: var(--decor-black); stroke-width: 3; }
+.wallgo-rules-art .r-ghost { fill: color-mix(in srgb, var(--decor-red) 45%, transparent); stroke: var(--decor-gold-light); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.wallgo-rules-art .r-legal { fill: color-mix(in srgb, var(--decor-gold-light) 75%, transparent); }
+.wallgo-rules-art .r-selected { fill: color-mix(in srgb, var(--decor-gold) 35%, transparent); }
+.wallgo-rules-art .r-wall-mine { fill: var(--decor-red-light); }
+.wallgo-rules-art .r-wall-theirs { fill: var(--decor-soot); stroke: var(--decor-black); stroke-width: 1; }
+.wallgo-rules-art .r-build { fill: color-mix(in srgb, var(--decor-gold-light) 30%, transparent); stroke: var(--decor-gold-light); stroke-width: 2; stroke-dasharray: 4 3; }
+.wallgo-rules-art .r-gold { fill: var(--decor-gold-light); }
+.wallgo-rules-art .r-path,
+.wallgo-rules-art .r-trail { fill: none; stroke: var(--decor-gold-light); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.wallgo-rules-art .r-trail { stroke-dasharray: 2 8; opacity: 0.8; }
+.wallgo-rules-art .r-zone-mine { fill: color-mix(in srgb, var(--decor-red) 30%, transparent); }
+.wallgo-rules-art .r-zone-theirs { fill: color-mix(in srgb, var(--decor-black) 35%, transparent); }
+.wallgo-rules-art .r-count rect { fill: var(--color-bg); stroke: var(--color-text-muted); stroke-width: 2; }
+.wallgo-rules-art .r-count rect.is-mine { stroke: var(--decor-red-light); }
+.wallgo-rules-art .r-count text { fill: var(--color-text); font-family: var(--font-body); font-weight: 600; font-size: calc(var(--font-size-body) * 1.1); text-anchor: middle; }
+
+@media (max-width: 767.98px) {
+  .wallgo-rules-backdrop {
+    background: var(--color-bg);
+  }
+
+  .wallgo-rules {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    padding: var(--space-4) var(--space-3);
+    border: none;
+    border-radius: 0;
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .wallgo-rules-head h2 {
+    font-size: calc(var(--font-size-title) * 0.875);
+  }
+
+  .wallgo-rules-stage {
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .wallgo-rules-art svg {
+    width: 100%;
+    height: auto;
+    max-width: 250px;
+  }
+
+  .wallgo-rules-text {
+    padding-inline: var(--space-2);
+  }
+
+  .wallgo-rules-foot {
+    margin-top: auto;
+  }
+
+  .wallgo-rules-foot .btn {
+    width: 100%;
+  }
 }
 
 @media (min-width: 900px) {
