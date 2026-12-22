@@ -95,6 +95,8 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.hint` | Demander à Mimoune |
 | `ui.hint-label` | Mimoune te souffle (indice {n}) |
 | `ui.hint-again` | Relire les indices |
+| `ui.hint-last` | Relire |
+| `ui.hint-last-label` | Relire le dernier indice |
 | `ui.hint-none` | Mimoune n'a plus rien à te souffler. |
 | `ui.rescue-open` | J'ai un code |
 | `ui.rescue-placeholder` | Code de secours |
