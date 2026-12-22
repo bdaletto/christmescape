@@ -13,6 +13,13 @@ vi.mock('./content/steps.ts', async importOriginal => ({
 // src/screens/arrival.test.tsx; real timers here made the whole suite time out under load
 vi.mock('./screens/arrival.ts', () => ({ LOOK_MS: 0, TITLE_MS: 0, FLIGHT_MS: 0 }))
 
+// images a test makes missing from design/assets/ (emptied after each test); all the others as in the repo
+const missing = vi.hoisted(() => new Set<string>())
+vi.mock('./game/assets.ts', async importOriginal => {
+  const assets = await importOriginal<typeof import('./game/assets.ts')>()
+  return { ...assets, assetUrl: (name: string) => (missing.has(name) ? undefined : assets.assetUrl(name)) }
+})
+
 // reduced motion: the dialogues show their lines whole, no typing to wait for
 const media = window.matchMedia
 beforeEach(() => {
@@ -24,6 +31,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   localStorage.clear()
+  missing.clear()
 })
 
 const KEY = 'christmescape.progress'
@@ -214,7 +222,8 @@ test('a wrong answer shows the message, keeps the value, and a right one passes'
   const { container } = render(<App />)
   enter()
   await answer('raclette')
-  expect((await screen.findByRole('alert')).textContent).toBe(t('ui.wrong'))
+  // the first answer check of a run is slow (SHA-256 warming up): the default 1 s failed about one run alone in two
+  expect((await screen.findByRole('alert', {}, { timeout: 5000 })).textContent).toBe(t('ui.wrong'))
   const field = screen.getByRole('textbox', { name: 'Ta réponse' })
   expect(field.getAttribute('aria-invalid')).toBe('true')
   expect((field as HTMLInputElement).value).toBe('raclette')
@@ -358,6 +367,30 @@ test('the duel of step 5 is played in its own dark room, without Doudou (game-en
   expect(rooms).toHaveLength(5)
   expect(rooms.filter(el => !el.classList.contains('is-hidden')).map(el => (el as HTMLElement).dataset.room)).toEqual(['duel'])
   expect(container.querySelector('.doudou-slot')).toBeNull() // no flue in this room
+})
+
+test('Doudou\'s thumbnail heads a puzzle with his image of the step, and none sits beside The Devil at the duel', async () => {
+  saved(1)
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.panel-head .panel-doudou img')?.getAttribute('src')).toContain('doudou-1')
+  expect(container.querySelector('.panel-head h2')?.textContent).toBe(t('step2.title'))
+  cleanup()
+  saved(4)
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  await readDialogue()
+  expect(document.querySelector('.panel h2')).not.toBeNull()
+  expect(document.querySelector('.panel-doudou')).toBeNull()
+})
+
+test('a step without its image of Doudou shows no thumbnail next to the title', () => {
+  missing.add('doudou-1.webp')
+  saved(1)
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.panel h2')?.textContent).toBe(t('step2.title'))
+  expect(container.querySelector('.panel-doudou')).toBeNull()
 })
 
 test('a puzzle asks ahead for the next image of Doudou, and the duel for The Devil\'s two', () => {

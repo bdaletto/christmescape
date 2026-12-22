@@ -66,6 +66,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   // once per opening (the screen is keyed by step): not played again after a wrong answer
   const [arrived, setArrived] = useState(!devil)
   const type = puzzleTypes[step.puzzle.type]
+  const doudou = doudouSlot(number - 1).image
   const check = async (candidate: string) => {
     const ok = await checkAnswer(step, candidate, rescueHash)
     // a lost game of the duel does not call check: no sound for it
@@ -78,15 +79,29 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   if (stage !== 'done') {
     return stageOf(
       <div className="arrival" onClick={() => setStage('done')}>
-        {stage === 'title' && <h2 className="game-title arrival-title">{t('puzzle.number', { n: number })}</h2>}
+        {/* the title and what a tap does, together in the title's place (game-engine-14, review #14) */}
+        {stage === 'title' && (
+          <div>
+            <h2 className="game-title arrival-title">{t('puzzle.number', { n: number })}</h2>
+            <p className="arrival-hint">{t('ui.tap-continue')}</p>
+          </div>
+        )}
       </div>,
     )
   }
   if (!arrived) return stageOf(<Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />)
   return stageOf(
     <main className="panel glass">
-      {/* The Devil in person is the title of the duel: read, not shown */}
-      <h2 className={devil ? 'sr-only' : undefined}>{t(`${step.id}.title`)}</h2>
+      {/* Doudou in sight during the puzzle, his image of the step cut to his face; not beside The Devil's title */}
+      {!devil && doudou ? (
+        <div className="panel-head">
+          <span className="panel-doudou"><img src={doudou} alt="" /></span>
+          <h2>{t(`${step.id}.title`)}</h2>
+        </div>
+      ) : (
+        // The Devil in person is the title of the duel: read, not shown
+        <h2 className={devil ? 'sr-only' : undefined}>{t(`${step.id}.title`)}</h2>
+      )}
       {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
