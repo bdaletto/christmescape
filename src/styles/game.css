@@ -181,9 +181,15 @@ h2 {
   width: 100%;
 }
 
-/* An inactive button shows it (decision-log 2026-12-16 18:16; the mock-ups have none). */
+/*
+ * An inactive button shows it (decision-log 2026-12-16 18:16; the mock-ups have none): a dull blue without relief, never a
+ * faded gold. Its edge is an inner shadow: a border would change its size when it wakes up (game-engine-16, review #4).
+ */
 .btn:disabled {
-  opacity: 0.5;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-surface) 80%, var(--color-text) 6%);
+  color: var(--color-text-muted);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-text-muted) 45%, transparent);
   cursor: not-allowed;
   transform: none;
 }
@@ -237,7 +243,7 @@ h2 {
 .field.is-error {
   border-color: var(--color-error);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-error) 22%, transparent);
-  animation: shake 0.5s ease 0.4s 2;
+  animation: shake 0.4s ease;
 }
 
 @keyframes shake {
@@ -473,6 +479,42 @@ h2 {
   margin: 0;
 }
 
+/* the error, or why "Valider" is inactive (on a computer only: on a phone it would hide a line of the prompt) */
+.answer-note {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: calc(var(--font-size-body) * 0.84);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.answer-note.wrong {
+  color: var(--color-error);
+}
+
+@media (max-width: 899.98px) {
+  .answer-help {
+    display: none;
+  }
+}
+
+/* on a computer: the field and "Valider" on one row, two lines kept under them for the note, so nothing moves (review #13) */
+@media (min-width: 900px) {
+  .answer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(calc(var(--font-size-body) * 0.84 * 2.6), auto);
+    column-gap: var(--space-3); /* clear of the field's focus ring */
+  }
+
+  .answer > .btn-block {
+    width: auto;
+  }
+
+  .answer-note {
+    order: 1;
+  }
+}
+
 /*
  * On a phone the panel is a sheet fixed from under the garland to the bottom of the screen: it scrolls, never the page,
  * so the garland and its pill never pass over the text; the answer bar and Mimoune's row stick to its bottom
@@ -507,7 +549,7 @@ h2 {
     transform: translateX(-50%);
   }
 
-  /* the field and "Valider" on one row, the error under them; Mimoune's row under the bar, of one height both read */
+  /* the field and "Valider" on one row, the error above them; Mimoune's row under the bar, of one height both read */
   .panel {
     --mimoune-row: 72px;
   }
@@ -526,22 +568,37 @@ h2 {
     padding-top: var(--space-2);
   }
 
-  .panel .answer .field {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
   .panel .answer .btn-block {
-    grid-row: 1;
-    grid-column: 2;
     width: auto;
     padding-inline: var(--space-4);
   }
 
-  .panel .answer .wrong {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    font-size: calc(var(--font-size-body) * 0.9);
+  /* above the field, and the bar at the bottom of the sheet even when the puzzle is short: an error moves neither the field nor "Valider" */
+  .answer-note {
+    order: -1;
+  }
+
+  .panel:has(.answer),
+  .panel:has(.answer) > .stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel:has(.answer) > * {
+    flex: none;
+  }
+
+  .panel:has(.answer) > .stack {
+    flex: 1 0 auto;
+  }
+
+  .panel .stack > .answer {
+    margin-top: auto;
+  }
+
+  /* the sheet of the arrival ends under its button, not on it */
+  .panel.intro-arrival {
+    padding-bottom: var(--space-4);
   }
 
   .panel:not(:has(.wallgo)) .stack > .hint-row {

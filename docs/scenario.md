@@ -91,6 +91,7 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.start` | Sauver Doudou |
 | `ui.submit` | Valider |
 | `ui.answer-placeholder` | Ta réponse |
+| `ui.answer-help` | Il me faut une réponse d'abord. |
 | `ui.hint` | Demander à Mimoune |
 | `ui.hint-label` | Mimoune te souffle (indice {n}) |
 | `ui.hint-again` | Relire les indices |
