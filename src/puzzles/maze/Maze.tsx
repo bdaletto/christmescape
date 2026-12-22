@@ -183,19 +183,21 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
             })}
           </svg>
           <div className="maze-controls">
-            <div className="maze-letters">
-              {LETTERS.map(l => (
-                <button key={l} className="btn" type="button" disabled={busy} onClick={() => void answer(l)}>
-                  {l}
-                </button>
-              ))}
-            </div>
             <button className="btn btn-ghost" type="button" disabled={!active} onClick={() => active && setPaths(p => ({ ...p, [active]: [] }))}>
               {t('ui.maze-clear')}
             </button>
             <button className="btn btn-ghost" type="button" onClick={() => setPaths(empty())}>
               {t('ui.maze-clear-all')}
             </button>
+          </div>
+          {/* the answer apart from the tools, each letter as its valve on the plan, whatever is coloured */}
+          <div className="maze-answer" role="group" aria-labelledby="maze-answer">
+            <span id="maze-answer">{t('ui.answer-placeholder')}</span>
+            {LETTERS.map(l => (
+              <button key={l} className={`btn btn-ghost maze-${l.toLowerCase()}`} type="button" disabled={busy} onClick={() => void answer(l)}>
+                <span>{l}</span>
+              </button>
+            ))}
             {wrong && <p className="wrong" role="alert">{t('ui.wrong')}</p>}
           </div>
         </div>

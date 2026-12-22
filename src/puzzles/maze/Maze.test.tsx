@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { t } from '../../content/texts.ts'
 import { Maze } from './Maze.tsx'
@@ -87,6 +87,16 @@ test('each letter checks that letter; a wrong one shows the message', async () =
   }
   expect(check.mock.calls.map(c => c[0])).toEqual(['A', 'B', 'C'])
   expect(screen.getByRole('alert').textContent).toBe(t('ui.wrong'))
+})
+
+test('the three letters sit in the answer group, apart from the clear buttons, the same whatever is coloured', () => {
+  setup()
+  const group = screen.getByRole('group', { name: t('ui.answer-placeholder') })
+  expect(within(group).getAllByRole('button').map(b => b.textContent)).toEqual(['A', 'B', 'C'])
+  const before = group.innerHTML
+  drag('4,10', '4,8', '4,6')
+  expect(painted('b')).toBe(2)
+  expect(group.innerHTML).toBe(before)
 })
 
 test('a slide that cuts a corner still colours both pipes, and near a junction is enough', () => {

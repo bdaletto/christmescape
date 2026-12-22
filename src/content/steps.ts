@@ -74,7 +74,7 @@ export const steps: StepContent[] = [
     puzzle: {
       type: 'maze',
       config: {
-        prompt: 'Relie chaque vanne à sa sortie : A à A′, B à B′, C à C′. Deux liaisons ne partagent jamais un tuyau ni une jonction ; elles peuvent se croiser là où un tuyau enjambe l\'autre. Une seule passe par le toit : laquelle ? Colorie au doigt pour essayer, puis touche ta réponse.',
+        prompt: 'Relie chaque vanne à sa sortie : A à A′, B à B′, C à C′. Deux liaisons ne partagent jamais un tuyau ni une jonction ; elles peuvent se croiser là où un tuyau enjambe l\'autre. Une seule passe par le toit : laquelle ? Colorie les tuyaux pour essayer, puis choisis ta réponse.',
       },
     },
     answerHashes: ['338557bf6ab5488ea3c527b84e829cd01b7492c12ab162b2da4beca967cce9da'],

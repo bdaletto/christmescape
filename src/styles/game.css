@@ -1268,19 +1268,46 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   min-height: 44px;
 }
 
-.maze-letters {
-  display: flex;
-  gap: var(--space-2);
-  width: 100%;
+.maze-controls > .btn {
+  flex: 1;
+  padding-inline: var(--space-3);
 }
 
-.maze-letters .btn {
+.maze-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+  font-weight: 600;
+}
+
+.maze-answer .btn {
   flex: 1;
   min-width: 0;
-  padding-inline: 0;
+  min-height: 44px;
+  padding: 0;
 }
 
-.maze-controls .wrong {
+/* the valve of the plan */
+.maze-answer .btn span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--color-bg);
+  font-size: calc(var(--font-size-body) * 1.1);
+  font-weight: 700;
+}
+
+.maze-answer .maze-a span { background: var(--decor-red-light); }
+.maze-answer .maze-b span { background: var(--color-accent); }
+.maze-answer .maze-c span { background: var(--decor-gold-light); }
+
+.maze-answer .wrong {
   width: 100%;
 }
 
@@ -1311,7 +1338,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   .panel:has(.maze) > *,
   .panel:has(.maze) > .stack > *,
   .maze-prompt,
-  .maze-controls {
+  .maze-controls,
+  .maze-answer {
     grid-column: 2;
     margin: 0;
   }
@@ -1341,25 +1369,6 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
   .maze-cut {
     stroke-width: 28;
-  }
-
-  /* A, B, C and the two clear buttons on one row when the column is wide enough */
-  .maze-controls {
-    margin-top: 0;
-  }
-
-  .maze-letters {
-    flex: 1 1 12rem;
-    width: auto;
-  }
-
-  .maze-controls > .btn {
-    flex: 1 1 auto;
-    padding-inline: var(--space-3);
-  }
-
-  .maze-letters .btn {
-    font-size: calc(var(--font-size-body) * 1.25);
   }
 
   .panel:has(.maze) .hint-row .btn {
@@ -1406,8 +1415,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 }
 
 .maze-paint.maze-a { stroke: var(--decor-red-light); }
-.maze-paint.maze-b { stroke: var(--color-success); }
-.maze-paint.maze-c { stroke: var(--decor-gold); }
+.maze-paint.maze-b { stroke: var(--color-accent); }
+.maze-paint.maze-c { stroke: var(--decor-gold-light); }
 
 .maze-end circle {
   stroke-width: 4;
@@ -1423,11 +1432,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 .maze-end.is-exit circle { fill: var(--color-bg); }
 .maze-end.is-exit text { fill: var(--color-text); }
 .maze-end.maze-a circle { stroke: var(--decor-red-light); }
-.maze-end.maze-b circle { stroke: var(--color-success); }
-.maze-end.maze-c circle { stroke: var(--decor-gold); }
+.maze-end.maze-b circle { stroke: var(--color-accent); }
+.maze-end.maze-c circle { stroke: var(--decor-gold-light); }
 .maze-end.maze-a:not(.is-exit) circle { fill: var(--decor-red-light); }
-.maze-end.maze-b:not(.is-exit) circle { fill: var(--color-success); }
-.maze-end.maze-c:not(.is-exit) circle { fill: var(--decor-gold); }
+.maze-end.maze-b:not(.is-exit) circle { fill: var(--color-accent); }
+.maze-end.maze-c:not(.is-exit) circle { fill: var(--decor-gold-light); }
 
 /* the colour being drawn: its valve wears a light ring */
 .maze-end.is-active circle {
