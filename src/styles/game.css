@@ -249,13 +249,15 @@ h2 {
 
 /* ---------- progress: a garland of 5 bulbs ---------- */
 
+/* centred by its margins, not a transform: the pill fixed in the corner on a computer would take the garland for its frame */
 .garland {
   position: fixed;
   top: var(--space-2);
-  left: 50%;
+  left: 0;
+  right: 0;
   z-index: 4;
   width: min(460px, 92vw);
-  transform: translateX(-50%);
+  margin-inline: auto;
   text-align: center;
 }
 
@@ -301,6 +303,16 @@ h2 {
   background: color-mix(in srgb, var(--color-bg) 70%, transparent);
   color: var(--color-text);
   font-weight: 600;
+}
+
+/* on a computer the pill leaves the middle of the scene, where Doudou is, for the top left corner (game-engine-14, review #25) */
+@media (min-width: 900px) {
+  .progress-text {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    margin: 0;
+  }
 }
 
 /* in mockups.css this phone rule sits in the "mockup chrome" media query, which the game does not take */
@@ -399,6 +411,48 @@ h2 {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: var(--radius);
+}
+
+/* Doudou's round thumbnail before the puzzle's title (game-engine-14, review #9) */
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.panel-head h2 {
+  margin: 0;
+}
+
+.panel-doudou {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)), var(--color-surface));
+}
+
+/* his face: the top middle of the 1024 px image */
+.panel-doudou img {
+  display: block;
+  width: 210%;
+  margin: -14% 0 0 -55%;
+}
+
+/* on a computer the thumbnail does not make the title's row taller: no scroll in the full-screen panel */
+@media (min-width: 900px) {
+  .panel-head {
+    margin-bottom: 0;
+  }
+
+  .panel-doudou {
+    width: 52px;
+    height: 52px;
+    margin-block: -8px;
+  }
 }
 
 /* the field, its error and "Valider": spaced as the stack they were in */

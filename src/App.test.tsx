@@ -355,6 +355,21 @@ test('the duel of step 5 comes back to the living room: no room shows', () => {
   expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
 })
 
+test('Doudou\'s thumbnail heads a puzzle with his image of the step, and none sits beside The Devil at the duel', async () => {
+  saved(1)
+  const { container } = render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.panel-head .panel-doudou img')?.getAttribute('src')).toContain('doudou-1')
+  expect(container.querySelector('.panel-head h2')?.textContent).toBe(t('step2.title'))
+  cleanup()
+  saved(4)
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  await readDialogue()
+  expect(document.querySelector('.panel h2')).not.toBeNull()
+  expect(document.querySelector('.panel-doudou')).toBeNull()
+})
+
 test('a puzzle asks ahead for the next image of Doudou, and the duel for The Devil\'s two', () => {
   const asked: string[] = []
   vi.stubGlobal('Image', class { set src(url: string) { asked.push(url) } })

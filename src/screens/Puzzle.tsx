@@ -49,6 +49,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   // once per opening (the screen is keyed by step): not played again after a wrong answer
   const [arrived, setArrived] = useState(!devil)
   const type = puzzleTypes[step.puzzle.type]
+  const doudou = doudouSlot(number - 1).image
   const check = async (candidate: string) => {
     const ok = await checkAnswer(step, candidate, rescueHash)
     // a lost game of the duel does not call check: no sound for it
@@ -67,7 +68,13 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   return (
     <main className="panel glass">
       {devil && DEVIL_SEATED && <img className="duel-devil" src={DEVIL_SEATED} alt="" />}
-      <h2>{t(`${step.id}.title`)}</h2>
+      {/* Doudou in sight during the puzzle, his image of the step cut to his face; not beside The Devil's title */}
+      {!devil && doudou ? (
+        <div className="panel-head">
+          <span className="panel-doudou"><img src={doudou} alt="" /></span>
+          <h2>{t(`${step.id}.title`)}</h2>
+        </div>
+      ) : <h2>{t(`${step.id}.title`)}</h2>}
       {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
