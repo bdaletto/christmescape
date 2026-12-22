@@ -123,6 +123,7 @@ try {
         if (own && el.getClientRects().length) text = Math.min(text, parseFloat(getComputedStyle(el).fontSize));
       }
       return {
+        wide: doc.scrollWidth - doc.clientWidth,
         page: doc.scrollHeight - doc.clientHeight,
         panel: panel ? panel.scrollHeight - panel.clientHeight : null,
         box: box ? `${Math.round(box.width)}x${Math.round(box.height)}` : 'aucun',
@@ -130,6 +131,11 @@ try {
       };
     });
     console.log(`${size} page=${m.page} panneau=${m.panel ?? 'aucun'} interactif=${m.box} texte=${m.text}`);
+    // a page wider than the window: a phone zooms the whole screen out (game-engine-13, T6)
+    if (m.wide > 0) {
+      console.log(`DÉBORDEMENT ${size} ${m.wide} px`);
+      process.exitCode = 1;
+    }
     if (width >= 900 && (m.page > 0 || m.panel > 0)) {
       console.log(`DÉFILEMENT ${size}`);
       process.exitCode = 1;
