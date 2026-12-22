@@ -507,7 +507,11 @@ h2 {
     transform: translateX(-50%);
   }
 
-  /* the field and "Valider" on one row, the error under them; Mimoune's row under the bar */
+  /* the field and "Valider" on one row, the error under them; Mimoune's row under the bar, of one height both read */
+  .panel {
+    --mimoune-row: 72px;
+  }
+
   .panel .answer,
   .panel:not(:has(.wallgo)) .stack > .hint-row {
     position: sticky;
@@ -516,7 +520,7 @@ h2 {
   }
 
   .panel .answer {
-    bottom: 72px; /* the height of Mimoune's row below */
+    bottom: var(--mimoune-row);
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2);
     padding-top: var(--space-2);
@@ -542,6 +546,7 @@ h2 {
 
   .panel:not(:has(.wallgo)) .stack > .hint-row {
     bottom: 0;
+    height: var(--mimoune-row);
     margin-top: 0;
     padding: var(--space-2) 0 var(--space-3);
   }
