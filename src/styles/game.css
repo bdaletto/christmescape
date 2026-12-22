@@ -1563,6 +1563,16 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   translate: -50% 12.5%;
 }
 
+/* her colour above the status: the dot as the edge of her red stones (.wallgo-stone.is-mine) */
+.wallgo-you {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+}
+
+.wallgo-dot {
+  color: var(--decor-red-light);
+}
+
 .wallgo-credits {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);

@@ -128,6 +128,7 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.wallgo-rules-1` | Pose d'abord deux pions de plus, chacune à ton tour ; ensuite, déplace un de tes pions de deux cases au plus, sans traverser de mur ni de pion. |
 | `ui.wallgo-rules-2` | Après chaque déplacement, construis un mur sur un côté de la case de ce pion. |
 | `ui.wallgo-rules-3` | Quand chaque zone fermée ne contient plus que des pions d'une seule couleur, la partie s'arrête : celle qui a le plus de cases dans ses zones gagne. |
+| `ui.wallgo-you` | Tu joues les pions rouges. |
 | `ui.wallgo-place` | Pose un pion sur une case libre. |
 | `ui.wallgo-move` | Touche un de tes pions, puis la case où il va (ou construis un mur sans bouger). |
 | `ui.wallgo-wall` | Construis un mur autour de ton pion. |
