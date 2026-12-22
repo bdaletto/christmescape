@@ -1,5 +1,6 @@
 // Measure a puzzle screen at several window sizes, with the installed Microsoft Edge (no browser download).
 // Usage: node tools/probe-layout.mjs <url> [--done N [--solved]] [--final 1|2|3|4] [--sizes 1280x720,...] [--out temp/probe]
+// --done 4 measures the duel's board, past The Devil's lines.
 // --done N writes the save { v: 1, done: N, hints: {} } before the page loads, then taps "Reprendre la mission":
 // the probe lands on puzzle N + 1 without any answer (--done 0: the first visit's buttons instead); never with ?reset=1 in the url, which clears that save. Without it, the probe measures the screen the url opens on.
 // --solved (with --done N, N >= 1) adds solved: true to the save: the probe lands on the solved screen of step N.
@@ -80,6 +81,16 @@ try {
     // the arrival in the room (game-engine-10) is skipped by a tap, as Pipoune can
     const arrival = page.locator('.arrival');
     if (await arrival.count()) await arrival.click();
+    // the duel (--done 4): The Devil's lines first, then the board, measured as Pipoune plays it (game-engine-13)
+    if (done === 4 && !solved) {
+      await page.locator('.vn').waitFor({ timeout: 5000 });
+      while (!(await page.locator('.panel').count())) {
+        const next = page.getByRole('button', { name: 'Continuer', exact: true });
+        if (await next.count()) await next.click();
+        else await page.locator('.vn').click();
+        await page.waitForTimeout(100);
+      }
+    }
     // the final screen: each time ends on "Continuer" (a dialogue shows it on its last line, a tap shows the next line)
     for (let time = 1; final !== undefined && time < final; time++) {
       await page.locator(FINAL_AT[time]).waitFor({ timeout: 5000 });

@@ -1314,12 +1314,120 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* ---------- the duel at Wall Go (riddle 5) ---------- */
 
-/* The Devil seated across the table, over the board (decision-log 2026-12-20 13:54) */
-.duel-devil {
-  display: block;
-  height: 150px;
+/*
+ * The duel's stage (game-engine-13), over the dark room of the scene and under the board: the lamp, The Devil on his chair,
+ * the coffee table in front of him. One set of variables places the board and the stage, so that he always sits right
+ * behind it: --duel-board (the board's side), --duel-top (its top edge), --duel-x (its centre), --duel-seat (his image's height).
+ * Phone: the board across the screen under the garland's chip, The Devil over it, the hearth behind him.
+ */
+:root {
+  --duel-board: calc(100vw - 2 * var(--space-3));
+  --duel-top: 250px;
+  --duel-x: 50vw;
+  --duel-seat: 230px;
+  --duel-rim: calc(var(--duel-board) * 0.12); /* the table past the board, on each side */
+}
+
+/* shortcut: between 768 and 899 px wide the duel keeps the phone's variables in the computer's panel, unmeasured; measure it if a tablet plays */
+/* Computer: the board on the left, centred at 28vw (the hearth on the right stays clear), its column of controls beside it */
+@media (min-width: 900px) {
+  :root {
+    --duel-col: clamp(16rem, 22vw, 24rem);
+    --duel-gap: var(--space-5);
+    --duel-top: max(240px, 37vh);
+    --duel-board: min(calc(100vh - var(--duel-top) - 60px), calc(100vw - var(--duel-col) - var(--duel-gap) - 4rem));
+    --duel-x: max(28vw, calc(var(--duel-board) / 2 + 2rem));
+    /* about 40vh, his head at least 70px from the top, his lap (80% of the image) under the board's edge */
+    --duel-seat: min(40vh, calc((var(--duel-top) - 70px) / 0.7));
+    --duel-rim: calc(var(--duel-gap) * 0.6); /* clear of the column beside it */
+  }
+}
+
+/* absolute, not fixed: on a phone the page scrolls a little, and The Devil must stay behind the board */
+.duel-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.duel-lamp {
+  position: absolute;
+  left: var(--duel-x);
+  top: 0;
+  width: calc(var(--duel-seat) * 2.4);
+  height: calc(var(--duel-top) + var(--duel-board) * 0.6);
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 60% at 50% 12%, color-mix(in srgb, var(--decor-gold-light) 34%, transparent), transparent 70%);
+}
+
+/* the cord and the wooden shade over his head */
+.duel-lamp::before,
+.duel-lamp::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.duel-lamp::before {
+  top: 0;
+  width: 2px;
+  height: calc(var(--duel-top) - var(--duel-seat) * 0.8 - 6px);
+  background: var(--decor-wood-dark);
+}
+
+.duel-lamp::after {
+  top: calc(var(--duel-top) - var(--duel-seat) * 0.8 - 8px);
+  width: 76px;
+  height: 22px;
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+  background: linear-gradient(var(--decor-wood-dark), var(--decor-wood));
+}
+
+.duel-seat {
+  position: absolute;
+  left: calc(var(--duel-x) - var(--duel-seat) / 2);
+  top: calc(var(--duel-top) - var(--duel-seat) * 0.8);
+  height: var(--duel-seat);
   width: auto;
-  margin: 0 auto calc(-1 * var(--space-2));
+  filter: drop-shadow(0 0 18px var(--decor-black));
+}
+
+/* the coffee table, in front of him: the board lies on it, his knees go under it */
+.duel-table {
+  position: absolute;
+  left: calc(var(--duel-x) - var(--duel-board) / 2 - var(--duel-rim));
+  top: calc(var(--duel-top) - 14px);
+  width: calc(var(--duel-board) + 2 * var(--duel-rim));
+  height: calc(var(--duel-board) + 40px);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 15%, var(--decor-floor), var(--decor-wood-dark) 75%);
+  box-shadow: 0 24px 60px var(--decor-black);
+}
+
+/* No glass in the duel: the board lies on the table, the controls on the dark room, light text with a shadow */
+.panel:has(.wallgo) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 3px var(--decor-black);
+}
+
+.panel:has(.wallgo)::before {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .panel:has(.wallgo) {
+    z-index: 2;
+    min-height: 0;
+    margin-top: var(--duel-top);
+    padding-top: 0;
+  }
 }
 
 /* his run to the left after his defeat, FLIGHT_MS long (src/screens/arrival.ts) */
@@ -1470,20 +1578,25 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 @media (min-width: 900px) {
   /*
-   * Like the maze: the panel is one grid, the board on the left as big as the window allows, its credits under it,
-   * and everything else (title, status, rules, Mimoune's row, the rescue link) in a column on its right, centred, no scroll.
-   * --wg, the board: the panel's inner height (100vh - 142px, see .panel:has(.maze)) less the credits line,
-   * or less when the width is short (98 px of panel margins and padding, the column and the gap).
+   * Like the maze: the panel is one grid, the board on the left, its credits under it, and everything else (status, rules,
+   * Mimoune's row, the rescue link) in a column on its right, no scroll. The panel is placed by the duel's variables
+   * (game-engine-13): its top-left corner is the board's, on the table, The Devil right behind it.
    */
   .panel:has(.wallgo) {
-    --wg-col: clamp(20rem, 30vw, 28rem);
-    --wg: min(calc(100vh - 142px - 2rem), calc(100vw - 98px - var(--wg-col) - var(--space-5)));
+    --wg-col: var(--duel-col);
+    --wg: var(--duel-board);
+    top: var(--duel-top);
+    left: calc(var(--duel-x) - var(--duel-board) / 2);
+    right: auto;
+    bottom: auto;
+    width: calc(var(--duel-board) + var(--duel-gap) + var(--duel-col));
+    padding: 0;
+    overflow: visible;
     display: grid;
-    grid-template-columns: auto var(--wg-col);
+    grid-template-columns: var(--wg) var(--wg-col);
     grid-template-rows: repeat(7, auto) 1fr auto;
-    gap: var(--space-2) var(--space-5);
-    justify-content: center;
-    align-content: center;
+    gap: var(--space-2) var(--duel-gap);
+    align-content: start;
     font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
     line-height: 1.4;
   }
@@ -1503,7 +1616,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   .wallgo > .wallgo-board {
     grid-column: 1;
     grid-row: 1 / -2;
-    align-self: center;
+    align-self: start;
     width: var(--wg);
     max-width: none;
   }
@@ -1511,11 +1624,6 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   .wallgo > .wallgo-credits {
     grid-column: 1;
     grid-row: -2;
-  }
-
-  .panel:has(.wallgo) > .duel-devil {
-    height: min(34vh, 260px);
-    justify-self: center;
   }
 }
 

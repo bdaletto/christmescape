@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Dialogue, type DialogueLine } from '../components/Dialogue.tsx'
 import { HintRow } from '../components/HintRow.tsx'
 import { RescueField } from '../components/RescueField.tsx'
@@ -20,6 +20,20 @@ const DEVIL_STEP = 'step5'
 // The Devil seated across the table, and running away (decision-log 2026-12-20 13:54); undefined while an image is missing
 const DEVIL_SEATED = assetUrl('devil-assis.webp')
 const DEVIL_RUNNING = assetUrl('devil-fuite.webp')
+
+/**
+ * The Devil seated across the coffee table, in the duel's dark room (game-engine-13): the lamp over him, his chair, and the
+ * table in front of him, where the board lies; placed by the --duel-* variables of game.css, shared with the board.
+ */
+function DuelStage() {
+  return (
+    <div className="duel-stage" aria-hidden="true">
+      <div className="duel-lamp" />
+      {DEVIL_SEATED && <img className="duel-seat" src={DEVIL_SEATED} alt="" />}
+      <div className="duel-table" />
+    </div>
+  )
+}
 
 /**
  * The puzzle screen: first the room alone, then "ÉNIGME n" (a tap, Enter or Space skips both), then the step's title and
@@ -56,18 +70,20 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
     else play('wrong')
     return ok
   }
+  // The Devil is already seated when Pipoune comes in (step5.intro), and stays there until his defeat
+  const stageOf = (screen: ReactNode) => (devil ? <><DuelStage />{screen}</> : screen)
   if (stage !== 'done') {
-    return (
+    return stageOf(
       <div className="arrival" onClick={() => setStage('done')}>
         {stage === 'title' && <h2 className="game-title arrival-title">{t('puzzle.number', { n: number })}</h2>}
-      </div>
+      </div>,
     )
   }
-  if (!arrived) return <Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />
-  return (
+  if (!arrived) return stageOf(<Dialogue lines={[said('step5.intro'), said('step5.devil')]} onDone={() => setArrived(true)} />)
+  return stageOf(
     <main className="panel glass">
-      {devil && DEVIL_SEATED && <img className="duel-devil" src={DEVIL_SEATED} alt="" />}
-      <h2>{t(`${step.id}.title`)}</h2>
+      {/* The Devil in person is the title of the duel: read, not shown */}
+      <h2 className={devil ? 'sr-only' : undefined}>{t(`${step.id}.title`)}</h2>
       {!devil && <p>{t(`${step.id}.intro`)}</p>}
       <div className="stack">
         <type.Component stepId={step.id} config={type.parse(step.puzzle.config)} check={check} />
@@ -75,7 +91,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
         {/* a typed answer takes the rescue code itself; any other puzzle type gets the discreet link */}
         {step.puzzle.type !== 'text' && rescueHash !== undefined && <RescueField rescueHash={rescueHash} onSolve={onSolve} />}
       </div>
-    </main>
+    </main>,
   )
 }
 

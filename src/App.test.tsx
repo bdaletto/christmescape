@@ -127,8 +127,10 @@ test('the duel: The Devil sits over the board, and a reload on its solved screen
   saved(4)
   const { container } = render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.duel-stage .duel-seat')).not.toBeNull() // already seated when Pipoune comes in
   await readDialogue()
-  expect(container.querySelector('.panel .duel-devil')).not.toBeNull()
+  expect(container.querySelector('.duel-stage .duel-seat')).not.toBeNull() // seated across the table, in the room
+  expect(container.querySelector('.panel .duel-seat, .panel .duel-devil')).toBeNull() // and no longer in the panel
   cleanup()
   localStorage.setItem(KEY, JSON.stringify({ v: 1, done: 5, hints: {}, solved: true }))
   render(<App />)
