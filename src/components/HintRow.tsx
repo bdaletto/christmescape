@@ -6,25 +6,25 @@ import { play } from '../game/sound.ts'
 import { Dialogue, type DialogueLine } from './Dialogue.tsx'
 import { Cat } from './silhouettes.tsx'
 
-/** Mimoune's hints seen so far, one line each; the last one adds that she has nothing more when asked again. */
-function hintLines(hints: string[], count: number, none: boolean): DialogueLine[] {
-  const lines = hints.slice(0, count).map((hint, i) => ({ lineId: 'hint', text: [t('ui.hint-label', { n: i + 1 }), hint] }))
+/** Mimoune's hints from..count, one line each; read again (from 0), the last one adds that she has nothing more. */
+function hintLines(hints: string[], from: number, count: number, none: boolean): DialogueLine[] {
+  const lines = hints.slice(from, count).map((hint, i) => ({ lineId: 'hint', text: [t('ui.hint-label', { n: from + i + 1 }), hint] }))
   if (none) lines[lines.length - 1].text.push(t('ui.hint-none'))
   return lines
 }
 
 /**
  * Under the puzzle: Mimoune's badge and the hint button (.hint-row of design/mockups/puzzle.html).
- * One more hint at each tap (onHint counts and saves it), then the hints seen can be read again; nothing for a puzzle without hints.
+ * One more hint at each tap, shown alone (onHint counts and saves it), then all the hints seen can be read again; nothing for a puzzle without hints.
  */
 export function HintRow({ hints, seen, onHint }: { hints: string[]; seen: number; onHint(): void }) {
-  const [open, setOpen] = useState<{ count: number; none: boolean }>()
+  const [open, setOpen] = useState<{ from: number; count: number; none: boolean }>()
   if (!hints.length) return null
   const more = seen < hints.length
   const ask = () => {
     play('hint')
     if (more) onHint()
-    setOpen({ count: more ? seen + 1 : seen, none: !more })
+    setOpen(more ? { from: seen, count: seen + 1, none: false } : { from: 0, count: seen, none: true })
   }
   const image = assetUrl('mimoune.webp')
   return (
@@ -39,7 +39,7 @@ export function HintRow({ hints, seen, onHint }: { hints: string[]; seen: number
         {t(more ? 'ui.hint' : 'ui.hint-again')}
       </button>
       {/* out of the panel: its backdrop-filter would hold the fixed dialogue inside it */}
-      {open && createPortal(<Dialogue lines={hintLines(hints, open.count, open.none)} onDone={() => setOpen(undefined)} />, document.body)}
+      {open && createPortal(<Dialogue lines={hintLines(hints, open.from, open.count, open.none)} onDone={() => setOpen(undefined)} />, document.body)}
     </div>
   )
 }

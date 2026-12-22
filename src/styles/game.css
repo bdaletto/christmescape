@@ -365,7 +365,7 @@ h2 {
 
 .hint-row .btn {
   flex: 1;
-  white-space: nowrap;
+  min-width: 0; /* a larger phone font wraps the label inside the button, never past its frame */
 }
 
 .hint-row {
@@ -1361,7 +1361,6 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
   .panel:has(.maze) .hint-row .btn {
     padding-inline: var(--space-2);
-    white-space: normal;
   }
 }
 
