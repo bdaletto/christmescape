@@ -401,16 +401,30 @@ h2 {
   border-radius: var(--radius);
 }
 
+/* the field, its error and "Valider": spaced as the stack they were in */
+.answer {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.answer > * {
+  margin: 0;
+}
+
+/*
+ * On a phone the panel is a sheet fixed from under the garland to the bottom of the screen: it scrolls, never the page,
+ * so the garland and its pill never pass over the text; the answer bar and Mimoune's row stick to its bottom
+ * (game-engine-14, review of 2026-12-21 #1).
+ */
 @media (max-width: 767.98px) {
   .panel {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
+    position: fixed;
+    top: 96px;
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: auto;
-    min-height: 44vh;
-    margin-top: 56vh;
-    padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
+    padding: var(--space-5) var(--space-3) 0;
     border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
     border-bottom: none;
     /* Opaque on phones: readable over the light snow, and no blur recomputed every frame. */
@@ -429,6 +443,59 @@ h2 {
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
     transform: translateX(-50%);
+  }
+
+  /* the field and "Valider" on one row, the error under them; Mimoune's row under the bar */
+  .panel .answer,
+  .panel .stack > .hint-row {
+    position: sticky;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+
+  .panel .answer {
+    bottom: 72px; /* the height of Mimoune's row below */
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+
+  .panel .answer .field {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .panel .answer .btn-block {
+    grid-row: 1;
+    grid-column: 2;
+    width: auto;
+    padding-inline: var(--space-4);
+  }
+
+  .panel .answer .wrong {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: calc(var(--font-size-body) * 0.9);
+  }
+
+  .panel .stack > .hint-row {
+    bottom: 0;
+    margin-top: 0;
+    padding: var(--space-2) 0 var(--space-3);
+  }
+
+  .panel .badge {
+    width: 52px;
+    height: 52px;
+  }
+
+  .panel .badge svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .panel .hint-row .btn {
+    min-height: 48px;
   }
 }
 
@@ -646,12 +713,6 @@ h2 {
   padding-inline: var(--space-3);
 }
 
-/* on a phone the panel rises for the balance, so the scale is seen without scrolling */
-@media (max-width: 767.98px) {
-  .panel:has(.balance) {
-    margin-top: 12vh;
-  }
-}
 
 /*
  * On a computer the puzzle takes the whole screen under the garland (Benjamin, 2026-12-17 17:52), the progress pill
@@ -785,13 +846,12 @@ h2 {
 }
 
 @media (max-width: 767.98px) {
+  /* anchored at the bottom: no band of the scene under it (game-engine-14, review #8) */
   .hero {
-    position: relative;
-    left: auto;
-    top: auto;
+    position: fixed;
+    inset: auto 0 0;
     width: auto;
     transform: none;
-    margin-top: 54vh;
     padding: var(--space-5) var(--space-3) calc(var(--space-5) * 2);
     border-radius: calc(var(--radius) * 1.75) calc(var(--radius) * 1.75) 0 0;
     /* Opaque on phones: a blur behind the panel is recomputed every frame of the animated scene. */
@@ -816,7 +876,6 @@ h2 {
   /* The resume (« Reprise » of home.html): its longer label fits in the round button, and the
      screen fits a 390 × 844 phone without scrolling (the mock-up overflowed both, game-engine-4 T7). */
   .hero-resume {
-    margin-top: 49vh;
     padding-bottom: var(--space-4);
   }
 
@@ -1561,12 +1620,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   text-anchor: middle;
 }
 
-/* on a phone the panel rises for the drawing, as for the balance: one scroll at most */
+/* on a phone the drawing's prompt is tighter */
 @media (max-width: 767.98px) {
-  .panel:has(.text-drawing) {
-    margin-top: 12vh;
-  }
-
   .panel:has(.text-drawing) .puzzle-box {
     padding: var(--space-2);
     line-height: 1.35;
@@ -1612,6 +1667,10 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
   .text-drawing svg {
     height: 100%;
+  }
+
+  .panel:has(.text-drawing) .answer {
+    gap: var(--space-1); /* the column's own gap */
   }
 
   .panel:has(.text-drawing) .puzzle-box {

@@ -45,28 +45,31 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
         <span>{config.prompt}</span>
         {image && <img src={image} alt="" />}
       </div>
-      <input
-        ref={field}
-        className={wrong ? 'field is-error' : 'field'}
-        type="text"
-        value={value}
-        placeholder={t('ui.answer-placeholder')}
-        aria-label={t('ui.answer-placeholder')}
-        aria-invalid={wrong || undefined}
-        autoComplete="off"
-        enterKeyHint="done"
-        onChange={e => {
-          setValue(e.target.value)
-          setWrong(false)
-        }}
-        onKeyDown={e => {
-          if (e.key === 'Enter') void submit()
-        }}
-      />
-      {wrong && <p className="wrong" role="alert">{t('ui.wrong')}</p>}
-      <button className="btn btn-block" type="button" disabled={busy || !normalize(value)} onClick={() => void submit()}>
-        {t('ui.submit')}
-      </button>
+      {/* the answer bar: on a phone it sticks to the bottom of the panel (game-engine-14) */}
+      <div className="answer">
+        <input
+          ref={field}
+          className={wrong ? 'field is-error' : 'field'}
+          type="text"
+          value={value}
+          placeholder={t('ui.answer-placeholder')}
+          aria-label={t('ui.answer-placeholder')}
+          aria-invalid={wrong || undefined}
+          autoComplete="off"
+          enterKeyHint="done"
+          onChange={e => {
+            setValue(e.target.value)
+            setWrong(false)
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter') void submit()
+          }}
+        />
+        {wrong && <p className="wrong" role="alert">{t('ui.wrong')}</p>}
+        <button className="btn btn-block" type="button" disabled={busy || !normalize(value)} onClick={() => void submit()}>
+          {t('ui.submit')}
+        </button>
+      </div>
     </>
   )
 }
