@@ -127,14 +127,18 @@ test('the duel: The Devil sits over the board, and a reload on its solved screen
   saved(4)
   const { container } = render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(container.querySelector('.duel-stage .duel-seat')).not.toBeNull() // already seated when Pipoune comes in
   await readDialogue()
-  expect(container.querySelector('.panel .duel-devil')).not.toBeNull()
+  expect(container.querySelector('.duel-stage .duel-seat')).not.toBeNull() // seated across the table, in the room
+  expect(container.querySelector('.panel .duel-seat, .panel .duel-devil')).toBeNull() // and no longer in the panel
   cleanup()
   localStorage.setItem(KEY, JSON.stringify({ v: 1, done: 5, hints: {}, solved: true }))
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(document.querySelector('.duel-stage .duel-seat')).not.toBeNull() // his defeat, said seated
   expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
-  expect(document.querySelector('.devil-flight')).not.toBeNull()
+  expect(document.querySelector('.duel-stage .devil-flight')).not.toBeNull() // his run leaves from his chair
+  expect(document.querySelector('.duel-seat')).toBeNull() // the chair is empty
   expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false) // the boots wait for his run
   expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(false) // and the fire too
   // The Devil gone, the fire goes out while Doudou still shouts from the flue (game-engine-17)
@@ -346,13 +350,14 @@ test('a reload on the solved screen of step 1 resumes in the attic', () => {
   expect(container.querySelector('.depth.room[data-room="kitchen"]')!.classList.contains('is-hidden')).toBe(true)
 })
 
-test('the duel of step 5 comes back to the living room: no room shows', () => {
+test('the duel of step 5 is played in its own dark room, without Doudou (game-engine-13)', () => {
   saved(4)
   const { container } = render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
   const rooms = [...container.querySelectorAll('.depth.room')]
-  expect(rooms).toHaveLength(4)
-  expect(rooms.every(el => el.classList.contains('is-hidden'))).toBe(true)
+  expect(rooms).toHaveLength(5)
+  expect(rooms.filter(el => !el.classList.contains('is-hidden')).map(el => (el as HTMLElement).dataset.room)).toEqual(['duel'])
+  expect(container.querySelector('.doudou-slot')).toBeNull() // no flue in this room
 })
 
 test('a puzzle asks ahead for the next image of Doudou, and the duel for The Devil\'s two', () => {

@@ -37,7 +37,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(15) // the sky, 11 depths (the facade and the four rooms too), 3 sprites
+  expect(host.querySelectorAll('svg')).toHaveLength(16) // the sky, 12 depths (the facade and the five rooms too), 3 sprites
   expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
@@ -45,7 +45,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(15) // the sky, 11 depths (the facade and the four rooms too), 3 sprites
+  expect(host.querySelectorAll('svg')).toHaveLength(16) // the sky, 12 depths (the facade and the five rooms too), 3 sprites
   expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()
@@ -126,7 +126,7 @@ test("the decor is never animated: only sprites and Doudou's slot keep a CSS ani
   const host = document.createElement('div')
   const scene = mountScene(host, { camera: 'puzzle', doudou: { label: 'Doudou' } })
   const depths = [...host.querySelectorAll<HTMLElement>('.depth')]
-  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.52', '0.53', '0.54', '0.55', '0.75', '0.5', '1.1']) // the facade, then the rooms, over the house; Doudou's slot just under the foreground
+  expect(depths.map(d => d.dataset.depth)).toEqual(['0.08', '0.18', '0.32', '0.5', '0.51', '0.52', '0.53', '0.54', '0.55', '0.56', '0.75', '0.5', '1.1']) // the facade, then the rooms, over the house; Doudou's slot just under the foreground
   for (const d of depths) expect(d.querySelectorAll(':scope > svg:not(.sprite) > .layer')).toHaveLength(1)
   expect([...host.querySelectorAll('.sprite')].map(s => s.firstElementChild?.getAttribute('class'))).toEqual(['boots', 'cat', 'hearth-out'])
   expect(host.querySelector('.doudou-slot')?.closest('svg')?.getAttribute('aria-hidden')).toBe('false')
@@ -305,7 +305,12 @@ test('a room and its canvas show only from its camera, and hide the yard and the
   expect(hidden([...host.querySelectorAll('.room[data-room="pantry"]')])).toEqual([true, true])
   expect(hidden([...host.querySelectorAll('.room[data-room="cellar"]')])).toEqual([false, false])
 
-  scene.setCamera('table') // the duel, back in the living room: no room, the yard shows again
+  scene.setCamera('duel') // the duel, the living room with the lights out (game-engine-13): a still room, no canvas
+  expect(hidden([...host.querySelectorAll('.room[data-room="cellar"]')])).toEqual([true, true])
+  expect(hidden([...host.querySelectorAll('.room[data-room="duel"]')])).toEqual([false])
+  expect(hidden(outdoor)).toEqual([true, true, true, true])
+
+  scene.setCamera('table') // The Devil gone, back in the living room: no room, the yard shows again
   expect(hidden([...host.querySelectorAll('.room')]).every(Boolean)).toBe(true)
   expect(hidden(outdoor)).toEqual([false, false, false, false])
 
