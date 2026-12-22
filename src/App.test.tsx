@@ -197,7 +197,7 @@ test('a hint seen is saved at once, and after a reload the button gives the next
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step1.title'))
   expect(document.querySelector('.vn')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Demander à Mimoune' }))
-  expect(await readDialogue()).toHaveLength(2)
+  expect(await readDialogue()).toHaveLength(1) // only the new hint: the second one
   expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, done: 0, hints: { step1: 2 } })
 })
 

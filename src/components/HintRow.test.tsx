@@ -37,7 +37,7 @@ const readHints = () => {
 }
 const label = (n: number) => t('ui.hint-label', { n })
 
-test('one more hint at each tap, Mimoune speaking, all the hints seen so far', () => {
+test('one more hint at each tap, Mimoune speaking, only the new one', () => {
   const onHint = vi.fn()
   render(<Counted onHint={onHint} />)
   fireEvent.click(screen.getByRole('button', { name: t('ui.hint') }))
@@ -45,7 +45,7 @@ test('one more hint at each tap, Mimoune speaking, all the hints seen so far', (
   expect(document.querySelector('.portrait.speaker')?.getAttribute('data-who')).toBe('mimoune')
   expect(readHints()).toEqual([[label(1), 'Premier.']])
   fireEvent.click(screen.getByRole('button', { name: t('ui.hint') }))
-  expect(readHints()).toEqual([[label(1), 'Premier.'], [label(2), 'Deuxième.']])
+  expect(readHints()).toEqual([[label(2), 'Deuxième.']])
   expect(onHint).toHaveBeenCalledTimes(2)
 })
 
