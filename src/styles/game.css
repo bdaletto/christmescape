@@ -625,6 +625,15 @@ h2 {
   --pan-h: 140px;
 }
 
+/* nor may a third or a fourth row climb over the prompt */
+.balance-scale:has(.balance-pan-wheels > :nth-child(5)) {
+  --pan-h: 188px;
+}
+
+.balance-scale:has(.balance-pan-wheels > :nth-child(7)) {
+  --pan-h: 236px;
+}
+
 .balance-scale[data-tilt="left"] {
   --dir: 1;
 }
@@ -703,10 +712,19 @@ h2 {
   inset: auto 0 0;
   height: 44px;
   border: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: linear-gradient(color-mix(in srgb, var(--color-accent) 85%, transparent) 16px, transparent 16px);
-  background-clip: content-box;
+  background: none;
   cursor: pointer;
+}
+
+/* the copper dish, hollow as the pantry's */
+.balance-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  border-top: 3px solid color-mix(in srgb, var(--decor-copper) 45%, var(--decor-gold-light));
+  border-radius: 3px 3px 50% 50% / 3px 3px 100% 100%;
+  background: linear-gradient(var(--decor-copper), var(--decor-cardboard-dark));
 }
 
 .balance-plate:focus-visible {
@@ -730,16 +748,17 @@ h2 {
   gap: var(--space-2) var(--space-3);
   min-height: 60px;
   padding-bottom: var(--space-2);
-  border-bottom: 6px solid var(--decor-wood-dark);
+  border-bottom: 6px solid var(--decor-wood);
+  box-shadow: 0 4px 0 var(--decor-wood-dark);
 }
 
 .balance-wheel {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 3px solid color-mix(in srgb, var(--decor-gold) 75%, var(--decor-wood-dark));
+  border: none;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, var(--decor-gold-light), var(--color-primary) 60%, color-mix(in srgb, var(--decor-gold) 80%, var(--decor-wood-dark)));
+  background: none;
   color: var(--color-primary-contrast);
   font: 700 18px var(--font-body);
   cursor: grab;
@@ -749,6 +768,27 @@ h2 {
   /* back where it was after a drop elsewhere (the global reduced-motion rule removes it) */
   transition: transform 0.2s ease-out;
 }
+
+.balance-wheel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* on the pale top, above the rind */
+.balance-wheel span {
+  position: absolute;
+  inset: 0 0 26%;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.cheese-rind { fill: color-mix(in srgb, var(--decor-carrot) 82%, var(--decor-brick)); }
+.cheese-shade { fill: var(--decor-brick-dark); opacity: 0.45; }
+.cheese-line { fill: none; stroke: var(--decor-wood-dark); stroke-width: 2; opacity: 0.5; }
+.cheese-top { fill: var(--decor-gold-light); }
+.cheese-hole { fill: var(--decor-gold); }
 
 /* the dragged wheel follows the pointer, above the rest of the balance */
 .balance-wheel.is-dragging {

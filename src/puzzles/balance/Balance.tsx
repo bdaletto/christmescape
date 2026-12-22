@@ -22,6 +22,18 @@ function zoneAt(x: number, y: number, dragged: Element): Place | null {
   return null
 }
 
+/** A raclette wheel seen from above and in front: its rind (the pantry's colours), its pale top, where the number goes. */
+const Cheese = () => (
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path className="cheese-rind" d="M2 38V68A48 29 0 0 0 98 68V38Z" />
+    <path className="cheese-shade" d="M2 60V68A48 29 0 0 0 98 68V60A48 29 0 0 1 2 60Z" />
+    <path className="cheese-line" d="M2 52A48 29 0 0 0 98 52" />
+    <ellipse className="cheese-rind" cx="50" cy="38" rx="48" ry="31" />
+    <ellipse className="cheese-top" cx="50" cy="37" rx="42" ry="26" />
+    <g className="cheese-hole"><circle cx="21" cy="34" r="3" /><circle cx="77" cy="28" r="2.5" /><circle cx="74" cy="48" r="3.5" /><circle cx="29" cy="50" r="2" /></g>
+  </svg>
+)
+
 /** Riddle 3: wheels moved from the shelf to the plates, two weighings, then the hollow wheel designated. */
 export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
   const [state, setState] = useState(start)
@@ -147,7 +159,8 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
         else touchWheel(w)
       }}
     >
-      {w}
+      <Cheese />
+      <span>{w}</span>
     </button>
   )
 
