@@ -30,6 +30,8 @@ test('the room alone, then "ÉNIGME 2", then the puzzle', () => {
   expect(screen.queryByRole('heading')).toBeNull()
   wait(1)
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('puzzle.number', { n: 2 }))
+  // what a tap does, under the number (game-engine-14)
+  expect(screen.getByText(t('ui.tap-continue'))).not.toBeNull()
   expect(panel()).toBeNull()
   wait(TITLE_MS)
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step2.title'))

@@ -60,7 +60,13 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
   if (stage !== 'done') {
     return (
       <div className="arrival" onClick={() => setStage('done')}>
-        {stage === 'title' && <h2 className="game-title arrival-title">{t('puzzle.number', { n: number })}</h2>}
+        {/* the title and what a tap does, together in the title's place (game-engine-14, review #14) */}
+        {stage === 'title' && (
+          <div>
+            <h2 className="game-title arrival-title">{t('puzzle.number', { n: number })}</h2>
+            <p className="arrival-hint">{t('ui.tap-continue')}</p>
+          </div>
+        )}
       </div>
     )
   }
