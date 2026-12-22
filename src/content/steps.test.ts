@@ -74,6 +74,14 @@ test('riddle 4 is the maze: exactly one of A, B, C is right, and Mimoune has 3 h
   expect(right.filter(Boolean)).toHaveLength(1)
 })
 
+test('a text puzzle whose question is empty or no text is refused', () => {
+  for (const question of ['', 3]) {
+    const list = copy()
+    list[0].puzzle.config = { prompt: 'Énoncé', question }
+    expect(() => validateSteps(list)).toThrow('steps: step1: text puzzle: question must be a text')
+  }
+})
+
 test('a maze config without prompt is refused', () => {
   const list = copy()
   list[3].puzzle.config = {}
@@ -94,7 +102,8 @@ test('riddles 1 and 2: five accepted forms each, three hints, and near misses re
 
 test('riddles 1 and 2: a unit never starts a line (no-break space after each number)', () => {
   for (const step of steps.slice(0, 2)) {
-    const texts = [(step.puzzle.config as { prompt: string }).prompt, ...step.hints]
+    const { prompt, question } = step.puzzle.config as { prompt: string; question: string }
+    const texts = [prompt, question, ...step.hints]
     for (const text of texts) expect(text).not.toMatch(/\d (m|g|km\/h|secondes)\b/)
   }
 })

@@ -344,16 +344,19 @@ h2 {
 }
 
 .puzzle-box {
-  display: grid;
-  place-items: center;
-  min-height: 132px;
   padding: var(--space-3);
-  border: 2px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
   border-radius: var(--radius);
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-bg) 60%, transparent) 0 14px, color-mix(in srgb, var(--color-surface) 60%, transparent) 14px 28px);
-  color: var(--color-text-muted);
-  font-weight: 600;
-  text-align: center;
+  background: var(--color-surface);
+}
+
+.puzzle-box p {
+  margin: 0;
+}
+
+.puzzle-box .puzzle-question {
+  margin-top: var(--space-2);
+  font-weight: 700;
 }
 
 /* a puzzle image (none in the mock-ups) fits the box */
@@ -2062,8 +2065,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   }
 
   .panel:has(.text-drawing) .puzzle-box {
-    min-height: auto; /* its text, not the 132 px of the empty box: 0 would let the grid crush it */
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .panel:has(.text-drawing) .puzzle-question {
+    margin-top: var(--space-1);
   }
 }
 

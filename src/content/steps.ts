@@ -9,7 +9,8 @@ export const steps: StepContent[] = [
     puzzle: {
       type: 'text',
       config: {
-        prompt: 'Le petit train de The Devil mesure 100 m à l\'échelle du grenier. Il met 30 secondes à traverser le pont de 400 m, de l\'instant où la locomotive s\'engage sur le pont à celui où le dernier wagon en sort. À quelle vitesse roule-t-il, en km/h ?',
+        prompt: 'Le petit train de The Devil mesure 100 m à l\'échelle du grenier. Il met 30 secondes à traverser le pont de 400 m, de l\'instant où la locomotive s\'engage sur le pont à celui où le dernier wagon en sort.',
+        question: 'À quelle vitesse roule-t-il, en km/h ?',
         drawing: 'train',
       },
     },
@@ -32,7 +33,8 @@ export const steps: StepContent[] = [
     puzzle: {
       type: 'text',
       config: {
-        prompt: 'Deux balances pèsent chacune un tas de sucre. Leurs écrans ont le même segment cassé, celui en bas à gauche. Celle de gauche affiche 1 g de trop, celle de droite 1 g de trop peu. Elles affichent 9 et 5. Quel est le poids réel de tout le sucre, en grammes ?',
+        prompt: 'Deux balances pèsent chacune un tas de sucre. Leurs écrans ont le même segment cassé, celui en bas à gauche. Celle de gauche affiche 1 g de trop, celle de droite 1 g de trop peu. Elles affichent 9 et 5.',
+        question: 'Quel est le poids réel de tout le sucre, en grammes ?',
         drawing: 'scales',
       },
     },

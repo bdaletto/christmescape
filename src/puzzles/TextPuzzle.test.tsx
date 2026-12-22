@@ -73,6 +73,14 @@ test('the drawing of step 1 is shown above the prompt, found by its role', () =>
   expect(drawing.closest('figure')?.getAttribute('data-probe')).toBe('interactive')
 })
 
+test('the final question stands on its own line under the prompt, and nothing shows without one', () => {
+  render(<TextPuzzle stepId="step1" config={{ prompt: 'Énoncé.', question: 'Combien ?' }} check={vi.fn()} />)
+  expect(document.querySelector('.puzzle-question')?.textContent).toBe('Combien ?')
+  cleanup()
+  setup(vi.fn())
+  expect(document.querySelector('.puzzle-question')).toBeNull()
+})
+
 test('no drawing, no figure', () => {
   setup(vi.fn())
   expect(screen.queryByRole('img')).toBeNull()

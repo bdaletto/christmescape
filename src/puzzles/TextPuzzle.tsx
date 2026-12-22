@@ -42,7 +42,8 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
         </figure>
       )}
       <div className="puzzle-box">
-        <span>{config.prompt}</span>
+        <p>{config.prompt}</p>
+        {config.question && <p className="puzzle-question">{config.question}</p>}
         {image && <img src={image} alt="" />}
       </div>
       {/* the answer bar: on a phone it sticks to the bottom of the panel (game-engine-14) */}
