@@ -115,6 +115,8 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.balance-weigh` | Peser |
 | `ui.balance-reset` | Tout remettre |
 | `ui.balance-choose` | C'est celle-ci ! |
+| `ui.balance-help-weigh` | Les deux plateaux attendent leurs meules. |
+| `ui.balance-help-choose` | Choisis la meule creuse. |
 | `ui.balance-counter` | Pesée {n} sur 2 |
 | `ui.balance-locked` | Plus de pesée : désigne la creuse. |
 | `ui.balance-left` | Pesée {n} : {left} contre {right} — le plateau de gauche remonte. |

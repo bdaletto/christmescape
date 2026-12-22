@@ -456,16 +456,16 @@ h2 {
   margin: -14% 0 0 -55%;
 }
 
-/* on a computer the thumbnail does not make the title's row taller: no scroll in the full-screen panel */
+/* on a computer the thumbnail rises 8 px into the panel's padding, so that the title's row stays low: no scroll, and the intro clear of it */
 @media (min-width: 900px) {
   .panel-head {
-    margin-bottom: 0;
+    margin-bottom: var(--space-1);
   }
 
   .panel-doudou {
     width: 52px;
     height: 52px;
-    margin-block: -8px;
+    margin-block: -8px 0;
   }
 }
 
@@ -837,6 +837,21 @@ h2 {
   padding-inline: var(--space-3);
 }
 
+/* why a button is inactive: on a computer only, its line kept when empty */
+.balance-help {
+  min-height: 1.3em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: calc(var(--font-size-body) * 0.84);
+  line-height: 1.3;
+}
+
+@media (max-width: 899.98px) {
+  .balance-help {
+    display: none;
+  }
+}
+
 
 /*
  * On a computer the puzzle takes the whole screen under the garland (Benjamin, 2026-12-17 17:52), the progress pill
@@ -867,7 +882,7 @@ h2 {
     gap: clamp(4px, 1vh, var(--space-2)) var(--space-5);
     align-items: start;
     /* down to the bottom of the panel (under its title and intro), so the drawing can sit in the middle */
-    min-height: calc(100vh - 232px);
+    min-height: calc(100vh - 244px);
   }
 
   .stack:has(> .balance) > *,
@@ -888,7 +903,7 @@ h2 {
 
   /* the text of the column tightens when the screen is short */
   .balance-prompt {
-    font-size: clamp(calc(var(--font-size-body) * 0.85), 2vh, var(--font-size-body)); /* 15 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body)); /* 17 px at least */
     line-height: 1.3;
   }
 
@@ -1357,8 +1372,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     gap: var(--space-2) var(--space-5);
     justify-content: center;
     align-content: center;
-    /* shorter text on a low window, so the column stays as high as the plan */
-    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    /* shorter text on a low window, so the column stays as high as the plan; 17 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
     line-height: 1.4;
   }
 
@@ -1993,7 +2008,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     grid-template-rows: repeat(7, auto) 1fr auto;
     gap: var(--space-2) var(--duel-gap);
     align-content: start;
-    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
     line-height: 1.4;
   }
 
@@ -2075,23 +2090,29 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /*
  * On a computer, as the balance and the maze (decision log 2026-12-19 17:04): the drawing on the left, as big as the
- * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 22rem on the right.
+ * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 380 to 440 px on the right (game-engine-16, review #6).
  * 142 px: the full-screen panel's top (100), bottom (16), padding (16 + 8) and border (2), as for the maze.
  */
 @media (min-width: 900px) {
   .panel:has(.text-drawing) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 440px);
     grid-template-rows: repeat(8, auto) 1fr;
-    gap: var(--space-1) var(--space-5);
+    gap: clamp(var(--space-1), 1.1vh, 12px) var(--space-5);
     align-content: center;
-    /* tighter than the maze: the real prompts are longer (decision log 2026-12-19 20:50); 15 px at least */
-    font-size: clamp(calc(var(--font-size-body) * 0.84), 2.2vh, var(--font-size-body));
-    line-height: 1.3;
+    /* 17 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
+    line-height: 1.32;
   }
 
+  /* "Les balances de la cuisine" on one line beside the thumbnail */
   .panel:has(.text-drawing) h2 {
-    font-size: var(--font-size-title);
+    font-size: calc(var(--font-size-title) * 0.875);
+  }
+
+  .panel:has(.text-drawing) .badge {
+    width: 56px;
+    height: 56px;
   }
 
   .panel:has(.text-drawing) > *,
@@ -2115,7 +2136,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   }
 
   .panel:has(.text-drawing) .answer {
-    gap: var(--space-1); /* the column's own gap */
+    row-gap: var(--space-2); /* the note clear of the field's focus ring */
   }
 
   .panel:has(.text-drawing) .puzzle-box {
