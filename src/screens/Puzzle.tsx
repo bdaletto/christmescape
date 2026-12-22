@@ -25,11 +25,14 @@ const DEVIL_RUNNING = assetUrl('devil-fuite.webp')
  * The Devil seated across the coffee table, in the duel's dark room (game-engine-13): the lamp over him, his chair, and the
  * table in front of him, where the board lies; placed by the --duel-* variables of game.css, shared with the board.
  */
-function DuelStage() {
+function DuelStage({ running = false }: { running?: boolean }) {
   return (
     <div className="duel-stage" aria-hidden="true">
       <div className="duel-lamp" />
-      {DEVIL_SEATED && <img className="duel-seat" src={DEVIL_SEATED} alt="" />}
+      {/* his run leaves from his chair (hidden under reduced motion by its CSS) */}
+      {running
+        ? DEVIL_RUNNING && <img className="devil-flight" src={DEVIL_RUNNING} alt="" />
+        : DEVIL_SEATED && <img className="duel-seat" src={DEVIL_SEATED} alt="" />}
       <div className="duel-table" />
     </div>
   )
@@ -111,16 +114,19 @@ export function Solved({ step, onNext, onDevilGone = () => {} }: { step: StepCon
     return () => clearTimeout(timer)
     // onDevilGone left out: a new callback at each render of App would restart the run
   }, [stage]) // eslint-disable-line react-hooks/exhaustive-deps
+  // his defeat said seated at the table, then his run from his chair, in the duel's room
   if (stage === 'defeat') {
     return (
-      <Dialogue
-        key="defeat"
-        lines={[said('devil.defeat')]}
-        onDone={() => setStage('flight')}
-      />
+      <>
+        <DuelStage />
+        <Dialogue
+          key="defeat"
+          lines={[said('devil.defeat')]}
+          onDone={() => setStage('flight')}
+        />
+      </>
     )
   }
-  // hidden under reduced motion by its CSS
-  if (stage === 'flight') return DEVIL_RUNNING ? <img className="devil-flight" src={DEVIL_RUNNING} alt="" /> : null
+  if (stage === 'flight') return <DuelStage running />
   return <Dialogue key="success" lines={[said(`${step.id}.success`), said(`${step.id}.pipoune`)]} onDone={onNext} />
 }

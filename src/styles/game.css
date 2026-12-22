@@ -1430,21 +1430,20 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   }
 }
 
-/* his run to the left after his defeat, FLIGHT_MS long (src/screens/arrival.ts) */
+/* his run to the left after his defeat, FLIGHT_MS long (src/screens/arrival.ts): from his chair, in the duel's stage
+   (game-engine-13), behind the table and out of the screen */
 .devil-flight {
-  position: fixed;
-  left: 50%;
-  bottom: 8vh;
-  z-index: 5;
-  height: min(50vh, 420px);
+  position: absolute;
+  left: calc(var(--duel-x) - var(--duel-seat) / 2);
+  top: calc(var(--duel-top) - var(--duel-seat) * 0.8);
+  height: var(--duel-seat);
   width: auto;
-  pointer-events: none;
   animation: devil-flight 1.2s ease-in forwards;
 }
 
 @keyframes devil-flight {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(calc(-50vw - 100%)); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-100vw); }
 }
 
 @media (prefers-reduced-motion: reduce) {

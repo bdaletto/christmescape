@@ -135,8 +135,10 @@ test('the duel: The Devil sits over the board, and a reload on its solved screen
   localStorage.setItem(KEY, JSON.stringify({ v: 1, done: 5, hints: {}, solved: true }))
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Reprendre la mission' }))
+  expect(document.querySelector('.duel-stage .duel-seat')).not.toBeNull() // his defeat, said seated
   expect(await readDialogue()).toEqual([line('devil', 'devil.defeat')])
-  expect(document.querySelector('.devil-flight')).not.toBeNull()
+  expect(document.querySelector('.duel-stage .devil-flight')).not.toBeNull() // his run leaves from his chair
+  expect(document.querySelector('.duel-seat')).toBeNull() // the chair is empty
   expect(document.querySelector('.boots')?.classList.contains('is-hidden')).toBe(false) // the boots wait for his run
   expect(document.querySelector('.scene')?.classList.contains('fire-out')).toBe(false) // and the fire too
   // The Devil gone, the fire goes out while Doudou still shouts from the flue (game-engine-17)
