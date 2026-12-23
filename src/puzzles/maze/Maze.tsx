@@ -128,18 +128,22 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
     }
   }
 
-  const pipe = ([a, b]: [Junction, Junction], i: number) => {
-    const [x1, y1] = xy(a), [x2, y2] = xy(b)
+  /** One coat on every pipe, or on the coloured ones only: each coat covers the whole plan before the next, so the joints stay open. */
+  const coat = (name: string, colouredOnly = false) =>
+    plan.pipes.map(([a, b], i) => {
+      const [x1, y1] = xy(a), [x2, y2] = xy(b)
+      const l = owner.get(i)
+      if (colouredOnly && !l) return null
+      const paint = name === 'maze-paint' && l
+      return <line key={`${name}${i}`} className={paint ? `${name} maze-${l.toLowerCase()}` : name} data-pipe={paint ? i : undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
+    })
+  /** The middle of a bridge, drawn again: its upper pipe cuts the one below it, colour included. */
+  const bridge = ([a, b]: [Junction, Junction], i: number) => {
     const l = owner.get(i)
-    const mx = (x1 + x2) / 2
-    return (
-      <g key={i}>
-        {/* the upper pipe of a bridge cuts the one below it */}
-        {isOver([a, b]) && <line className="maze-cut" x1={mx - 13} y1={y1} x2={mx + 13} y2={y2} />}
-        <line className="maze-pipe" x1={x1} y1={y1} x2={x2} y2={y2} />
-        {l && <line className={`maze-paint maze-${l.toLowerCase()}`} data-pipe={i} x1={x1} y1={y1} x2={x2} y2={y2} />}
-      </g>
-    )
+    const mx = (xy(a)[0] + xy(b)[0]) / 2, y = xy(a)[1]
+    const layers = ['maze-cut', 'maze-edge', 'maze-pipe', 'maze-shine', ...(l ? ['maze-casing', `maze-over maze-${l.toLowerCase()}`] : [])]
+    // each layer a little longer than the one before, to cover its blurred ends: no thin line across the pipe
+    return <g key={i} className="maze-bridge">{layers.map((c, k) => <line key={c} className={c} x1={mx - 13 - 1.5 * k} y1={y} x2={mx + 13 + 1.5 * k} y2={y} />)}</g>
   }
 
   return (
@@ -163,8 +167,12 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
             <line className="maze-floor" x1={M - 20} y1={TOP + (plan.rows - 1.5) * S} x2={W - M + 20} y2={TOP + (plan.rows - 1.5) * S} />
             <text className="maze-label" x={W / 2} y={TOP - 26}>{t('ui.maze-roof')}</text>
             <text className="maze-label" x={W / 2} y={H - 3}>{t('ui.maze-cellar')}</text>
-            {plan.pipes.map((p, i) => (isOver(p) ? null : pipe(p, i)))}
-            {plan.pipes.map((p, i) => (isOver(p) ? pipe(p, i) : null))}
+            {coat('maze-edge')}
+            {coat('maze-pipe')}
+            {coat('maze-shine')}
+            {coat('maze-casing', true)}
+            {coat('maze-paint', true)}
+            {plan.pipes.map((p, i) => (isOver(p) ? bridge(p, i) : null))}
             {LETTERS.map(l =>
               plan.links[l].map((j, k) => {
                 const [cx, cy] = xy(j)
@@ -183,19 +191,21 @@ export function Maze({ config, check }: PuzzleProps<MazeConfig>) {
             })}
           </svg>
           <div className="maze-controls">
-            <div className="maze-letters">
-              {LETTERS.map(l => (
-                <button key={l} className="btn" type="button" disabled={busy} onClick={() => void answer(l)}>
-                  {l}
-                </button>
-              ))}
-            </div>
             <button className="btn btn-ghost" type="button" disabled={!active} onClick={() => active && setPaths(p => ({ ...p, [active]: [] }))}>
               {t('ui.maze-clear')}
             </button>
             <button className="btn btn-ghost" type="button" onClick={() => setPaths(empty())}>
               {t('ui.maze-clear-all')}
             </button>
+          </div>
+          {/* the answer apart from the tools, each letter as its valve on the plan, whatever is coloured */}
+          <div className="maze-answer" role="group" aria-labelledby="maze-answer">
+            <span id="maze-answer">{t('ui.answer-placeholder')}</span>
+            {LETTERS.map(l => (
+              <button key={l} className={`btn btn-ghost maze-${l.toLowerCase()}`} type="button" disabled={busy} onClick={() => void answer(l)}>
+                <span>{l}</span>
+              </button>
+            ))}
             {wrong && <p className="wrong" role="alert">{t('ui.wrong')}</p>}
           </div>
         </div>

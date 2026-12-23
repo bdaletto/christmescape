@@ -117,6 +117,8 @@ test('the whole game: the balance at step 3, the maze at step 4, each solved wit
   }
   // step 5: The Devil arrives, the duel shows its title only; after it, his defeat, then Doudou and Pipoune
   expect(await readDialogue()).toEqual([line(undefined, 'step5.intro'), line('devil', 'step5.devil')])
+  // her first duel: the rules open once his lines are over, and she closes them
+  fireEvent.click(screen.getByRole('button', { name: t('ui.wallgo-rules-close') }))
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('step5.title'))
   expect(screen.queryByText(t('step5.intro'))).toBeNull()
   expect(document.querySelector('.wallgo-board')).not.toBeNull()

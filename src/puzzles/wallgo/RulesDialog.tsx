@@ -148,7 +148,7 @@ export function RulesDialog({ onClose }: { onClose(): void }) {
 
   // out of the panel: its backdrop-filter would hold a fixed window inside it
   return createPortal(
-    <div className="wallgo-rules-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="wallgo-rules-backdrop" onMouseDown={e => e.target === e.currentTarget && e.preventDefault()} onClick={e => e.target === e.currentTarget && e.detail < 2 && onClose()}>
       <div ref={box} className="wallgo-rules" role="dialog" aria-modal="true" aria-labelledby="wallgo-rules-title" tabIndex={-1} onKeyDown={keys}>
         <div className="wallgo-rules-head">
           <h2 id="wallgo-rules-title">{t('ui.wallgo-rules-title')}</h2>

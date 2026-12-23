@@ -1,7 +1,6 @@
 import { steps } from '../content/steps.ts'
+import { KEY, rulesSeen } from './rulesSeen.ts'
 import type { StepId } from './types.ts'
-
-const KEY = 'christmescape.progress'
 
 /** What survives a reload: the steps done, the hints seen per step, and whether the solved screen was open. */
 export interface Progress {
@@ -9,6 +8,8 @@ export interface Progress {
   done: number
   hints: Partial<Record<StepId, number>>
   solved?: true
+  /** the duel's rules were closed once: they no longer open by themselves */
+  rules?: true
 }
 
 const empty = (): Progress => ({ v: 1, done: 0, hints: {} })
@@ -30,7 +31,7 @@ export function load(): Progress {
 // A refused storage (strict private browsing) only loses the resume: the game goes on.
 export function save(p: Progress): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(p))
+    localStorage.setItem(KEY, JSON.stringify(rulesSeen() ? { ...p, rules: true } : p))
   } catch { /* no resume */ }
 }
 
