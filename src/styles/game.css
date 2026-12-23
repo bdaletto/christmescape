@@ -134,6 +134,19 @@ h2 {
 
 /* ---------- buttons and field ---------- */
 
+/* between two buttons side by side or one above the other (Benjamin, 2026-12-23: 8 px was too close) */
+:root {
+  --btn-gap: 14px;
+  --line: 1.5; /* the lines of the puzzles' columns on a computer */
+}
+
+/* a low window: a little tighter, so that no puzzle scrolls */
+@media (min-width: 900px) and (max-height: 760px) {
+  :root {
+    --line: 1.4;
+  }
+}
+
 .btn {
   position: relative;
   display: inline-flex;
@@ -389,7 +402,7 @@ h2 {
 
 /* "Relire" beside "Demander à Mimoune": tighter, so that the latter keeps one line on a phone */
 .hint-row:has(.hint-last) {
-  gap: var(--space-2);
+  gap: var(--btn-gap);
 }
 
 .hint-row:has(.hint-last) .btn {
@@ -590,7 +603,7 @@ h2 {
   .panel .answer {
     bottom: var(--mimoune-row);
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2);
+    gap: var(--space-2) var(--btn-gap);
     padding-top: var(--space-2);
   }
 
@@ -646,6 +659,15 @@ h2 {
 
   .panel:not(:has(.wallgo)) .hint-row .btn {
     min-height: 48px;
+  }
+
+  /* the badge and two buttons on 380 px: a little closer, so that "Demander à Mimoune" keeps air inside its frame */
+  .hint-row:has(.hint-last) {
+    gap: 10px;
+  }
+
+  .hint-row .btn.hint-last {
+    padding-inline: 12px;
   }
 }
 
@@ -895,7 +917,7 @@ h2 {
 
 .balance-actions {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--btn-gap);
 }
 
 .balance-actions .btn {
@@ -941,11 +963,11 @@ h2 {
    * under the title), measured in the panel of 2026-12-18 (100 px from the top, 16 px from the bottom).
    */
   .stack:has(> .balance) {
-    --w: clamp(44px, min(calc((100vw - 560px) / 9.2), calc((100vh - 400px) / 2.9)), 120px);
+    --w: clamp(44px, min(calc((100vw - 608px) / 9.2), calc((100vh - 400px) / 2.9)), 120px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) 25rem;
     grid-template-rows: repeat(8, auto) 1fr;
-    gap: clamp(4px, 1vh, var(--space-2)) var(--space-5);
+    gap: clamp(var(--space-2), 4vh - 17px, var(--space-3)) var(--space-5);
     align-items: start;
     /* down to the bottom of the panel (under its title and intro), so the drawing can sit in the middle */
     min-height: calc(100vh - 244px);
@@ -970,7 +992,7 @@ h2 {
   /* the text of the column tightens when the screen is short */
   .balance-prompt {
     font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body)); /* 17 px at least */
-    line-height: 1.3;
+    line-height: var(--line);
   }
 
   .stack:has(> .balance) .btn {
@@ -1041,6 +1063,21 @@ h2 {
 
 .hero .glass {
   padding: var(--space-4);
+}
+
+/* a whole sentence for a title (Benjamin, 2026-12-23): smaller than the other titles, its lines balanced, the tails of its last line kept */
+.hero .game-title {
+  padding-bottom: 0.2em; /* the gradient is clipped to the box */
+  margin-bottom: var(--space-2);
+  font-size: calc(var(--font-size-title-lg) * 1.15);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+@media (max-width: 767.98px) {
+  .hero .game-title {
+    font-size: calc(var(--font-size-title) * 1.1);
+  }
 }
 
 .hero-actions {
@@ -1395,7 +1432,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 .maze-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--btn-gap);
   margin-top: var(--space-3);
 }
 
@@ -1412,9 +1449,9 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
+  gap: var(--btn-gap);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid color-mix(in srgb, var(--color-text-muted) 40%, transparent);
   font-weight: 600;
 }
@@ -1462,12 +1499,12 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     display: grid;
     grid-template-columns: auto var(--maze-col);
     grid-template-rows: repeat(6, auto) 1fr;
-    gap: var(--space-2) var(--space-5);
+    gap: clamp(var(--space-2), 4vh - 20px, var(--space-3)) var(--space-5);
     justify-content: center;
     align-content: center;
     /* shorter text on a low window, so the column stays as high as the plan; 17 px at least */
     font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
-    line-height: 1.4;
+    line-height: var(--line);
   }
 
   .panel:has(.maze) > *,
@@ -1503,6 +1540,15 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
   .panel:has(.maze) .hint-row .btn {
     padding-inline: var(--space-2);
+  }
+
+  .panel:has(.maze) .badge {
+    width: 56px;
+    height: 56px;
+  }
+
+  .maze-answer {
+    padding-top: 12px;
   }
 }
 
@@ -1652,6 +1698,15 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   z-index: 1;
   pointer-events: none;
   overflow: hidden; /* the lamp's glow and the table are wider than a phone: never widen the page */
+}
+
+/* coming from the cellar, once Doudou has slid out of the screen (SLIDE_OUT_MS, src/scene/scene.ts) */
+.duel-stage.is-entering {
+  animation: duel-entering 0.6s linear 0.6s backwards;
+}
+
+@keyframes duel-entering {
+  from { opacity: 0; }
 }
 
 .duel-lamp {
@@ -2115,10 +2170,10 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     display: grid;
     grid-template-columns: var(--wg) var(--wg-col);
     grid-template-rows: repeat(7, auto) 1fr auto;
-    gap: var(--space-2) var(--duel-gap);
+    gap: clamp(var(--space-2), 1.6vh, var(--space-3)) var(--duel-gap);
     align-content: start;
     font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
-    line-height: 1.4;
+    line-height: var(--line);
   }
 
   .panel:has(.wallgo) > *,
@@ -2169,7 +2224,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   }
 
   .text-drawing:has(.drawing-train) {
-    height: 132px;
+    height: 119px;
     overflow: hidden;
     mask-image: linear-gradient(black 85%, transparent);
   }
@@ -2210,29 +2265,44 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   text-anchor: middle;
 }
 
-/* on a phone the drawing's prompt is tighter */
 @media (max-width: 767.98px) {
+  .panel:has(.text-drawing) .puzzle-box {
+    padding: 12px;
+    line-height: 1.5;
+  }
+}
+
+/* a short one: tighter, the question must show above the answer bar */
+@media (max-width: 767.98px) and (max-height: 860px) {
   .panel:has(.text-drawing) .puzzle-box {
     padding: var(--space-2);
     line-height: 1.35;
+  }
+
+  .panel:has(.text-drawing) {
+    line-height: 1.35;
+  }
+
+  .panel .answer {
+    padding-bottom: 0;
   }
 }
 
 /*
  * On a computer, as the balance and the maze (decision log 2026-12-19 17:04): the drawing on the left, as big as the
- * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 380 to 440 px on the right (game-engine-16, review #6).
+ * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 400 to 460 px on the right (game-engine-16, review #6).
  * 142 px: the full-screen panel's top (100), bottom (16), padding (16 + 8) and border (2), as for the maze.
  */
 @media (min-width: 900px) {
   .panel:has(.text-drawing) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 440px);
+    grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 460px);
     grid-template-rows: repeat(8, auto) 1fr;
-    gap: clamp(var(--space-1), 1.1vh, 12px) var(--space-5);
+    gap: clamp(var(--space-2), 4vh - 18.5px, 18px) var(--space-5);
     align-content: center;
     /* 17 px at least */
     font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
-    line-height: 1.32;
+    line-height: var(--line);
   }
 
   /* "Les balances de la cuisine" on one line beside the thumbnail */

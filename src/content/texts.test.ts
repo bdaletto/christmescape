@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest'
 import { t } from './texts.ts'
 
 test('a plain text comes from docs/scenario.md', () => {
-  expect(t('intro.title')).toBe('Doudou est coincé\u00a0!')
+  expect(t('intro.title')).toBe('Par une froide nuit d\'hiver, le Père Noël Doudou s\'apprête à passer\u00a0!')
   expect(t('ui.start')).toBe('Sauver Doudou')
 })
 

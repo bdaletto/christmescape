@@ -18,7 +18,7 @@ test('Home in resume shows the garland, the resume text and "Reprendre la missio
 test('Home shows the title and the start button only, which calls onStart', () => {
   const onStart = vi.fn()
   const { container } = render(<Home onStart={onStart} />)
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Doudou est coincé\u00a0!')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Par une froide nuit d\'hiver, le Père Noël Doudou s\'apprête à passer\u00a0!')
   // textContent, not getByText: its default normalizer collapses the non-breaking spaces
   expect(container.querySelector('.glass')).toBeNull() // intro.text comes inside the chalet (game-engine-7)
   fireEvent.click(screen.getByRole('button', { name: 'Sauver Doudou' }))

@@ -206,6 +206,35 @@
   to { transform: translateY(0); }
 }
 
+/*
+ * Doudou slides down the flue from room to room (game-engine-18, times in scene.ts): out by the bottom of the screen in
+ * 0.6 s, then in by the top of the next room, where he gets stuck with a small bounce. --out and --in are set by slide().
+ */
+.scene .doudou-slot .is-sliding {
+  animation: doudou-out 0.6s ease-in forwards, doudou-in 0.8s linear 0.7s forwards;
+}
+
+.scene .doudou-slot .is-leaving {
+  animation: doudou-out 0.6s ease-in forwards;
+}
+
+.scene .doudou-slot .is-arriving {
+  animation: doudou-in 0.8s linear 0.7s backwards;
+}
+
+@keyframes doudou-out {
+  0% { transform: translateY(0); }
+  18% { transform: translateY(-10px); }
+  100% { transform: translateY(var(--out)); }
+}
+
+@keyframes doudou-in {
+  0% { transform: translateY(var(--in)); animation-timing-function: ease-in; }
+  62% { transform: translateY(12px); animation-timing-function: ease-out; }
+  80% { transform: translateY(-9px); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0); }
+}
+
 /* The slot where the AI image of Doudou will go. */
 .scene .doudou-slot rect.frame {
   fill: none;
