@@ -1,4 +1,4 @@
-import { type PointerEvent, useRef, useState } from 'react'
+import { type PointerEvent, useId, useRef, useState } from 'react'
 import { t } from '../../content/texts.ts'
 import type { PuzzleProps } from '../../game/types.ts'
 import type { BalanceConfig } from './balanceType.ts'
@@ -32,6 +32,7 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
   const [message, setMessage] = useState<Message | null>(null)
   const [busy, setBusy] = useState(false)
   const checking = useRef(false) // a second click in the same tick must not check twice
+  const helpId = useId()
   const dragFrom = useRef<{ wheel: number; x: number; y: number } | null>(null)
   const dragged = useRef(false)
   const [drag, setDrag] = useState<{ wheel: number; dx: number; dy: number } | null>(null)
@@ -163,6 +164,9 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
     </div>
   )
 
+  // why a button is inactive, one line under them, shown on a computer only (game-engine-16)
+  const help = locked ? (selected === null ? 'choose' : undefined) : !left.length || !right.length ? 'weigh' : undefined
+
   return (
     <div className="balance">
       <p className="balance-prompt">{config.prompt}</p>
@@ -187,16 +191,17 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
       </div>
       {message && <p className="wrong" role="alert">{t(MESSAGES[message])}</p>}
       <div className="balance-actions">
-        <button className="btn" type="button" disabled={locked || !left.length || !right.length} onClick={doWeigh}>
+        <button className="btn" type="button" disabled={locked || !left.length || !right.length} aria-describedby={help === 'weigh' ? helpId : undefined} onClick={doWeigh}>
           {t('ui.balance-weigh')}
         </button>
         <button className="btn btn-ghost" type="button" onClick={() => { restart(); setMessage(null) }}>
           {t('ui.balance-reset')}
         </button>
       </div>
-      <button className="btn btn-block" type="button" disabled={busy || selected === null} onClick={() => void choose()}>
+      <button className="btn btn-block" type="button" disabled={busy || selected === null} aria-describedby={help === 'choose' ? helpId : undefined} onClick={() => void choose()}>
         {t('ui.balance-choose')}
       </button>
+      <p id={helpId} className="balance-help">{help && t(`ui.balance-help-${help}`)}</p>
     </div>
   )
 }

@@ -16,6 +16,7 @@ function hintLines(hints: string[], from: number, count: number, none: boolean):
 /**
  * Under the puzzle: Mimoune's badge and the hint button (.hint-row of design/mockups/puzzle.html).
  * One more hint at each tap, shown alone (onHint counts and saves it), then all the hints seen can be read again; nothing for a puzzle without hints.
+ * Until then, "Relire" opens the last hint seen again, alone, without taking a new one (game-engine-16).
  */
 export function HintRow({ hints, seen, onHint }: { hints: string[]; seen: number; onHint(): void }) {
   const [open, setOpen] = useState<{ from: number; count: number; none: boolean }>()
@@ -34,6 +35,14 @@ export function HintRow({ hints, seen, onHint }: { hints: string[]; seen: number
         <div className="badge" role="img" aria-label={t('name.mimoune')}>
           {image ? <img src={image} alt="" /> : <Cat />}
         </div>
+      )}
+      {more && seen > 0 && (
+        <button className="btn btn-ghost hint-last" type="button" aria-label={t('ui.hint-last-label')} onClick={() => {
+          play('hint')
+          setOpen({ from: seen - 1, count: seen, none: false })
+        }}>
+          {t('ui.hint-last')}
+        </button>
       )}
       <button className="btn btn-ghost" type="button" onClick={ask}>
         {t(more ? 'ui.hint' : 'ui.hint-again')}

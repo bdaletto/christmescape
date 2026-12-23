@@ -91,9 +91,12 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.start` | Sauver Doudou |
 | `ui.submit` | Valider |
 | `ui.answer-placeholder` | Ta réponse |
+| `ui.answer-help` | Il me faut une réponse d'abord. |
 | `ui.hint` | Demander à Mimoune |
 | `ui.hint-label` | Mimoune te souffle (indice {n}) |
 | `ui.hint-again` | Relire les indices |
+| `ui.hint-last` | Relire |
+| `ui.hint-last-label` | Relire le dernier indice |
 | `ui.hint-none` | Mimoune n'a plus rien à te souffler. |
 | `ui.rescue-open` | J'ai un code |
 | `ui.rescue-placeholder` | Code de secours |
@@ -114,6 +117,8 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `ui.balance-weigh` | Peser |
 | `ui.balance-reset` | Tout remettre |
 | `ui.balance-choose` | C'est celle-ci ! |
+| `ui.balance-help-weigh` | Les deux plateaux attendent leurs meules. |
+| `ui.balance-help-choose` | Choisis la meule creuse. |
 | `ui.balance-counter` | Pesée {n} sur 2 |
 | `ui.balance-locked` | Plus de pesée : désigne la creuse. |
 | `ui.balance-left` | Pesée {n} : {left} contre {right} — le plateau de gauche remonte. |
