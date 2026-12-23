@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { steps } from '../content/steps.ts'
 import { t } from '../content/texts.ts'
+import { SLIDE_MS, SLIDE_OUT_MS } from '../scene/scene.ts'
 import { LOOK_MS, TITLE_MS } from './arrival.ts'
 import { Puzzle, Solved } from './Puzzle.tsx'
 
@@ -66,6 +67,18 @@ test('a puzzle opened again (the resume) plays the arrival again; the solved scr
   render(<Solved step={steps[0]} onNext={() => {}} />)
   expect(document.querySelector('.arrival')).toBeNull()
   expect(document.querySelector('.vn')).not.toBeNull()
+})
+
+test('in motion, the room alone lasts as long once Doudou has slid in, or out before the duel', () => {
+  vi.mocked(window.matchMedia).mockImplementation(q => ({ ...media(q), matches: false }))
+  for (const [n, slide] of [[2, SLIDE_MS], [5, SLIDE_OUT_MS]]) {
+    open(n)
+    wait(slide + LOOK_MS - 1)
+    expect(screen.queryByRole('heading')).toBeNull()
+    wait(1)
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(t('puzzle.number', { n }))
+    cleanup()
+  }
 })
 
 test('a wrong answer does not play the arrival again', async () => {

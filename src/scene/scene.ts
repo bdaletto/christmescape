@@ -14,12 +14,12 @@ import { DUEL_HEARTH, duel } from './rooms/duel.ts'
 // the rooms of the chalet (game-engine-8), one per puzzle; `duel` is the living room with the lights out (game-engine-13);
 // `table` is the living room framed on the coffee table, where Doudou speaks once The Devil has run away
 export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'duel' | 'table' | 'final'
-// image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px; hearth: sitting in the hearth, not stuck in the flue
 // Doudou slides down the flue from room to room (game-engine-18): out by the bottom of the screen, then in by the top of
 // the next room; the times of .is-sliding, .is-leaving and .is-arriving in scene.css
 export const SLIDE_OUT_MS = 600
 export const SLIDE_MS = 1500
 const FLUE_ROOMS: CameraName[] = ['attic', 'kitchen', 'pantry', 'cellar'] // the duel's room has no flue
+// image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px; hearth: sitting in the hearth, not stuck in the flue
 export interface DoudouSlot { label: string; image?: string; box?: readonly [number, number, number, number]; hearth?: boolean }
 export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot; fire?: boolean }
 export interface SceneHandle {
@@ -641,12 +641,15 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     host.classList.add('puffing')
   }
   /** Sets how far Doudou's slide goes, in world units: past the bottom of the shot he leaves, from above the shot he enters. */
+  let slideEnd = 0, lateResize: ReturnType<typeof setTimeout> | undefined
   const slide = (drop: Element, move: 'is-sliding' | 'is-leaving' | 'is-arriving', to: CameraName) => {
     const [, top] = viewBoxFor(svg, to)
     const style = (drop as SVGGElement).style
     style.setProperty('--out', `${Math.ceil(box[1] + box[3] - 330 + 20)}px`) // his top edge in the flue: y 330
     style.setProperty('--in', `${Math.floor(top - 590 - 20)}px`) // his bottom edge: y 590
     drop.classList.add(move)
+    slideEnd = performance.now() + (move === 'is-leaving' ? SLIDE_OUT_MS + 50 : SLIDE_MS)
+    drop.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'doudou-in') drop.classList.remove('is-sliding', 'is-arriving') })
   }
   const dropSlot = () => host.querySelector('.doudou-slot .drop')
   /** A slide cut short (a resize): Doudou at his place, or gone when he was leaving for good. */
@@ -823,7 +826,11 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   makeFlakes()
   frameTo(viewBoxFor(svg, camera))
   let lastW = innerWidth, lastH = innerHeight
-  listen('resize', () => {
+  const onResize = () => {
+    clearTimeout(lateResize)
+    // a phone's address bar moving in the middle of a slide: the scene is framed again once Doudou is at his place
+    const left = slideEnd - performance.now()
+    if (left > 0 && innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) { lateResize = setTimeout(onResize, left); return }
     cancelAnimationFrame(cameraFrame)
     showDecor(camera) // an entry cut short lands inside
     settle()
@@ -831,7 +838,8 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     // a phone's address bar showing or hiding changes only the height a little: keep the flakes
     if (innerWidth !== lastW || Math.abs(innerHeight - lastH) >= 120) { lastW = innerWidth; lastH = innerHeight; makeFlakes() }
     frameTo(viewBoxFor(svg, camera)) // draws when reduced
-  })
+  }
+  listen('resize', onResize)
 
   listen('pointermove', e => {
     if (reduced || innerWidth < 768) return
@@ -899,6 +907,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
       cancelAnimationFrame(cameraFrame)
       clearTimeout(shootTimer)
       clearTimeout(landTimer)
+      clearTimeout(lateResize)
       host.classList.remove('fire-out', 'puffing')
       host.replaceChildren()
     },

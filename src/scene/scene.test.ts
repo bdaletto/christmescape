@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import { project } from './effects.ts'
-import { mountScene, SLIDE_OUT_MS } from './scene.ts'
+import { mountScene, SLIDE_MS, SLIDE_OUT_MS } from './scene.ts'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -355,7 +355,16 @@ test('Doudou slides out of a room and into the next one; he leaves for good befo
   expect(move()).toEqual(['is-sliding'])
   expect((drop() as SVGGElement).style.getPropertyValue('--out')).toMatch(/^\d+px$/)
   expect((drop() as SVGGElement).style.getPropertyValue('--in')).toMatch(/^-\d+px$/)
-  window.dispatchEvent(new Event('resize')) // cut short: at his place
+  window.dispatchEvent(new Event('resize')) // a phone's address bar: the slide goes on, the scene is framed after it
+  expect(move()).toEqual(['is-sliding'])
+  vi.advanceTimersByTime(SLIDE_MS + 1)
+  expect(move()).toEqual([])
+  scene.setCamera('pantry')
+  expect(move()).toEqual(['is-sliding'])
+  const width = window.innerWidth
+  window.innerWidth = width - 200 // the phone turned: cut short, at his place
+  window.dispatchEvent(new Event('resize'))
+  window.innerWidth = width
   expect(move()).toEqual([])
   scene.setCamera('duel')
   scene.setDoudou(undefined)
@@ -368,6 +377,29 @@ test('Doudou slides out of a room and into the next one; he leaves for good befo
   expect(host.querySelectorAll('.doudou-slot')).toHaveLength(1)
   scene.destroy()
   vi.useRealTimers()
+})
+
+test('with reduced motion, Doudou does not slide: the next room comes at once, and he goes at once before the duel', () => {
+  const real = window.matchMedia
+  window.matchMedia = (query: string) => ({ ...real(query), matches: true })
+  try {
+    const host = document.createElement('div')
+    const slot = { label: 'Doudou', image: 'doudou-1.webp', box: [214, 71, 535, 883] as const }
+    const moving = () => host.querySelector('.doudou-slot .drop[class*="is-"]')
+    const scene = mountScene(host, { camera: 'puzzle' })
+    scene.setCamera('attic')
+    scene.setDoudou(slot)
+    expect(moving()).toBeNull()
+    scene.setCamera('kitchen')
+    expect(moving()).toBeNull()
+    expect(host.querySelector('.depth.room[data-room="kitchen"]')!.classList.contains('is-hidden')).toBe(false)
+    scene.setCamera('duel')
+    scene.setDoudou(undefined)
+    expect(host.querySelector('.doudou-slot')).toBeNull()
+    scene.destroy()
+  } finally {
+    window.matchMedia = real
+  }
 })
 
 test('Doudou in the hearth: sitting in the firebox, falling there only when he comes from the flue', () => {
