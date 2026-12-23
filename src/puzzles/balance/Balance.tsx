@@ -165,7 +165,7 @@ export function Balance({ config, check }: PuzzleProps<BalanceConfig>) {
   )
 
   // why a button is inactive, one line under them, shown on a computer only (game-engine-16)
-  const help = !locked && (!left.length || !right.length) ? 'weigh' : selected === null ? 'choose' : undefined
+  const help = locked ? (selected === null ? 'choose' : undefined) : !left.length || !right.length ? 'weigh' : undefined
 
   return (
     <div className="balance">

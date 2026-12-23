@@ -43,13 +43,17 @@ test('Peser is inactive while a plate is empty, and unequal plates are refused',
   expect(counter()).toBe(t('ui.balance-counter', { n: 1 }))
 })
 
-test('the help says what the inactive button waits for: the plates, then the wheel', () => {
+test('the help says what the inactive button waits for: the plates, then, the two weighings done, the wheel', () => {
   setup()
   const help = document.querySelector('.balance-help')!
   expect(help.textContent).toBe(t('ui.balance-help-weigh'))
   expect(button(t('ui.balance-weigh')).getAttribute('aria-describedby')).toBe(help.id)
   put('left', 1)
   put('right', 2)
+  expect(help.textContent).toBe('') // ready to weigh: nothing to choose yet
+  weigh()
+  expect(help.textContent).toBe('')
+  weigh()
   expect(help.textContent).toBe(t('ui.balance-help-choose'))
   expect(button(t('ui.balance-choose')).getAttribute('aria-describedby')).toBe(help.id)
   fireEvent.click(wheel(3))

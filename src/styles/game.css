@@ -1653,6 +1653,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     inset: auto;
     padding-bottom: calc(var(--space-5) * 2);
   }
+
+  /* the page scrolls here: the garland and its pill go with it, never over The Devil or the board (game-engine-16) */
+  body:has(.wallgo) .garland {
+    position: absolute;
+  }
 }
 
 /* his run to the left after his defeat, FLIGHT_MS long (src/screens/arrival.ts): from his chair, in the duel's stage
