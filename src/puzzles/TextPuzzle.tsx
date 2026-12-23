@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { t } from '../content/texts.ts'
 import { normalize } from '../game/answer.ts'
 import { assetUrl } from '../game/assets.ts'
@@ -13,6 +13,8 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
   const [busy, setBusy] = useState(false)
   const checking = useRef(false) // a second click in the same tick must not check twice
   const field = useRef<HTMLInputElement>(null)
+  const helpId = useId()
+  const empty = !normalize(value)
   const image = config.image ? assetUrl(config.image) : undefined
   const Drawing = config.drawing && drawings[config.drawing]
 
@@ -22,9 +24,10 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
   }, [])
 
   const submit = async () => {
-    if (checking.current || !normalize(value)) return
+    if (checking.current || empty) return
     checking.current = true
     setBusy(true)
+    setWrong(false) // the same wrong answer sent again shakes the field and is said again
     // a check that throws (crypto.subtle is missing outside https) counts as a wrong answer, never a locked button
     const ok = await check(value).catch(() => false)
     checking.current = false
@@ -66,8 +69,10 @@ export function TextPuzzle({ config, check }: PuzzleProps<TextConfig>) {
             if (e.key === 'Enter') void submit()
           }}
         />
-        {wrong && <p className="wrong" role="alert">{t('ui.wrong')}</p>}
-        <button className="btn btn-block" type="button" disabled={busy || !normalize(value)} onClick={() => void submit()}>
+        {/* one place for the error and for why "Valider" is inactive, shown on a computer only (game-engine-16) */}
+        {wrong && <p className="answer-note wrong" role="alert">{t('ui.wrong')}</p>}
+        {empty && <p id={helpId} className="answer-note answer-help">{t('ui.answer-help')}</p>}
+        <button className="btn btn-block" type="button" disabled={busy || empty} aria-describedby={empty ? helpId : undefined} onClick={() => void submit()}>
           {t('ui.submit')}
         </button>
       </div>

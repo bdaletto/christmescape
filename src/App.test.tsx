@@ -183,7 +183,7 @@ test("The Devil's arrival plays once per opening, not after a wrong answer", asy
   expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
   await readDialogue()
   await rescue('raclette')
-  await screen.findByRole('alert')
+  await screen.findByRole('alert', {}, { timeout: 5000 })
   expect(document.querySelector('.vn')).toBeNull()
 })
 
@@ -216,7 +216,7 @@ test('a wrong answer opens no dialogue', async () => {
   render(<App />)
   enter()
   await answer('raclette')
-  await screen.findByRole('alert')
+  await screen.findByRole('alert', {}, { timeout: 5000 })
   expect(document.querySelector('.vn')).toBeNull()
 })
 

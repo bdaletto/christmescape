@@ -49,6 +49,23 @@ test('one more hint at each tap, Mimoune speaking, only the new one', () => {
   expect(onHint).toHaveBeenCalledTimes(2)
 })
 
+test('"Relire" opens the last hint seen again, alone and without counting; gone once the 3 are seen', () => {
+  const onHint = vi.fn()
+  render(<Counted onHint={onHint} />)
+  const again = () => screen.queryByRole('button', { name: t('ui.hint-last-label') })
+  expect(again()).toBeNull()
+  for (const n of [1, 2]) {
+    fireEvent.click(screen.getByRole('button', { name: t('ui.hint') }))
+    readHints()
+    fireEvent.click(again()!)
+    expect(readHints()).toEqual([[label(n), hints[n - 1]]])
+    expect(onHint).toHaveBeenCalledTimes(n)
+  }
+  fireEvent.click(screen.getByRole('button', { name: t('ui.hint') }))
+  readHints()
+  expect(again()).toBeNull()
+})
+
 test('after the 3 hints, the button reads them again and Mimoune has nothing more', () => {
   const onHint = vi.fn()
   render(<Counted onHint={onHint} />)

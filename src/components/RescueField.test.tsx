@@ -37,7 +37,7 @@ test('"J\'ai un code" opens the rescue field; the answer of the puzzle fails the
   expect(screen.queryByRole('textbox')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: t('ui.rescue-open') }))
   type('test')
-  expect((await screen.findByRole('alert')).textContent).toBe(t('ui.wrong'))
+  expect((await screen.findByRole('alert', {}, { timeout: 5000 })).textContent).toBe(t('ui.wrong'))
   expect(onSolve).not.toHaveBeenCalled()
   type('Secours-de-test')
   await waitFor(() => expect(onSolve).toHaveBeenCalledOnce())

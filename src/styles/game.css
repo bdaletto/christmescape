@@ -89,19 +89,23 @@ p {
   }
 }
 
-/* fades in and out over TITLE_MS (src/screens/arrival.ts); the reduced-motion rule shows it still */
-.arrival-title {
-  margin: 0;
+/* the number and "Touche pour continuer" on a dark halo, readable on the pantry's pale floor too (game-engine-16, review #23);
+   fades in and out over TITLE_MS (src/screens/arrival.ts); the reduced-motion rule shows it still */
+.arrival-card {
+  padding: var(--space-4) 72px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-bg) 90%, transparent) 50%, color-mix(in srgb, var(--color-bg) 45%, transparent) 78%, transparent);
   text-align: center;
   animation: arrival-title 1.5s ease both;
 }
 
-/* "Touche pour continuer" under the number, fading with it */
+.arrival-title {
+  margin: 0;
+  filter: none; /* no gold glow on the halo */
+}
+
 .arrival-hint {
   margin: var(--space-2) 0 0;
-  text-align: center;
   font-weight: 600;
-  animation: arrival-title 1.5s ease both;
 }
 
 @keyframes arrival-title {
@@ -181,9 +185,15 @@ h2 {
   width: 100%;
 }
 
-/* An inactive button shows it (decision-log 2026-12-16 18:16; the mock-ups have none). */
+/*
+ * An inactive button shows it (decision-log 2026-12-16 18:16; the mock-ups have none): a dull blue without relief, never a
+ * faded gold. Its edge is an inner shadow: a border would change its size when it wakes up (game-engine-16, review #4).
+ */
 .btn:disabled {
-  opacity: 0.5;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-surface) 80%, var(--color-text) 6%);
+  color: var(--color-text-muted);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-text-muted) 45%, transparent);
   cursor: not-allowed;
   transform: none;
 }
@@ -237,7 +247,7 @@ h2 {
 .field.is-error {
   border-color: var(--color-error);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-error) 22%, transparent);
-  animation: shake 0.5s ease 0.4s 2;
+  animation: shake 0.4s ease;
 }
 
 @keyframes shake {
@@ -377,6 +387,25 @@ h2 {
   gap: var(--space-3);
 }
 
+/* "Relire" beside "Demander à Mimoune": tighter, so that the latter keeps one line on a phone */
+.hint-row:has(.hint-last) {
+  gap: var(--space-2);
+}
+
+.hint-row:has(.hint-last) .btn {
+  padding-inline: var(--space-2);
+}
+
+.hint-row .btn.hint-last {
+  flex: none;
+  padding-inline: var(--space-3);
+}
+
+/* the duel's column is the narrowest */
+.panel:has(.wallgo) .hint-row .btn.hint-last {
+  padding-inline: var(--space-2);
+}
+
 /* Mimoune's badge: her mini portrait, while she is not speaking. */
 .badge {
   position: relative;
@@ -387,7 +416,7 @@ h2 {
   height: 68px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)), var(--color-surface));
-  border: 2px dashed var(--color-primary);
+  border: 2px solid var(--color-primary);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
@@ -453,16 +482,16 @@ h2 {
   margin: -14% 0 0 -55%;
 }
 
-/* on a computer the thumbnail does not make the title's row taller: no scroll in the full-screen panel */
+/* on a computer the thumbnail rises 8 px into the panel's padding, so that the title's row stays low: no scroll, and the intro clear of it */
 @media (min-width: 900px) {
   .panel-head {
-    margin-bottom: 0;
+    margin-bottom: var(--space-1);
   }
 
   .panel-doudou {
     width: 52px;
     height: 52px;
-    margin-block: -8px;
+    margin-block: -8px 0;
   }
 }
 
@@ -474,6 +503,42 @@ h2 {
 
 .answer > * {
   margin: 0;
+}
+
+/* the error, or why "Valider" is inactive (on a computer only: on a phone it would hide a line of the prompt) */
+.answer-note {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: calc(var(--font-size-body) * 0.84);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.answer-note.wrong {
+  color: var(--color-error);
+}
+
+@media (max-width: 899.98px) {
+  .answer-help {
+    display: none;
+  }
+}
+
+/* on a computer: the field and "Valider" on one row, two lines kept under them for the note, so nothing moves (review #13) */
+@media (min-width: 900px) {
+  .answer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(calc(var(--font-size-body) * 0.84 * 2.6), auto);
+    column-gap: var(--space-3); /* clear of the field's focus ring */
+  }
+
+  .answer > .btn-block {
+    width: auto;
+  }
+
+  .answer-note {
+    order: 1;
+  }
 }
 
 /*
@@ -510,7 +575,7 @@ h2 {
     transform: translateX(-50%);
   }
 
-  /* the field and "Valider" on one row, the error under them; Mimoune's row under the bar, of one height both read */
+  /* the field and "Valider" on one row, the error above them; Mimoune's row under the bar, of one height both read */
   .panel {
     --mimoune-row: 72px;
   }
@@ -529,22 +594,37 @@ h2 {
     padding-top: var(--space-2);
   }
 
-  .panel .answer .field {
-    grid-row: 1;
-    grid-column: 1;
-  }
-
   .panel .answer .btn-block {
-    grid-row: 1;
-    grid-column: 2;
     width: auto;
     padding-inline: var(--space-4);
   }
 
-  .panel .answer .wrong {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    font-size: calc(var(--font-size-body) * 0.9);
+  /* above the field, and the bar at the bottom of the sheet even when the puzzle is short: an error moves neither the field nor "Valider" */
+  .answer-note {
+    order: -1;
+  }
+
+  .panel:has(.answer),
+  .panel:has(.answer) > .stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel:has(.answer) > * {
+    flex: none;
+  }
+
+  .panel:has(.answer) > .stack {
+    flex: 1 0 auto;
+  }
+
+  .panel .stack > .answer {
+    margin-top: auto;
+  }
+
+  /* the sheet of the arrival ends under its button, not on it */
+  .panel.intro-arrival {
+    padding-bottom: var(--space-4);
   }
 
   .panel:not(:has(.wallgo)) .stack > .hint-row {
@@ -823,6 +903,21 @@ h2 {
   padding-inline: var(--space-3);
 }
 
+/* why a button is inactive: on a computer only, its line kept when empty */
+.balance-help {
+  min-height: 1.3em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: calc(var(--font-size-body) * 0.84);
+  line-height: 1.3;
+}
+
+@media (max-width: 899.98px) {
+  .balance-help {
+    display: none;
+  }
+}
+
 
 /*
  * On a computer the puzzle takes the whole screen under the garland (Benjamin, 2026-12-17 17:52), the progress pill
@@ -853,7 +948,7 @@ h2 {
     gap: clamp(4px, 1vh, var(--space-2)) var(--space-5);
     align-items: start;
     /* down to the bottom of the panel (under its title and intro), so the drawing can sit in the middle */
-    min-height: calc(100vh - 232px);
+    min-height: calc(100vh - 244px);
   }
 
   .stack:has(> .balance) > *,
@@ -874,7 +969,7 @@ h2 {
 
   /* the text of the column tightens when the screen is short */
   .balance-prompt {
-    font-size: clamp(calc(var(--font-size-body) * 0.85), 2vh, var(--font-size-body)); /* 15 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body)); /* 17 px at least */
     line-height: 1.3;
   }
 
@@ -1042,7 +1137,7 @@ h2 {
   width: clamp(150px, 17vw, 250px);
   aspect-ratio: 2 / 3;
   padding: var(--space-2);
-  border: 2px dashed color-mix(in srgb, var(--color-primary) 70%, transparent);
+  border: 2px solid var(--color-primary);
   border-radius: calc(var(--radius) * 1.5);
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-surface) 92%, transparent));
   color: var(--color-text-muted);
@@ -1212,7 +1307,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /* the shadow on a wrapper: the paper's torn edges (clip-path) would cut it */
 .note {
-  width: min(100%, 460px);
+  width: min(100%, 520px);
   filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--decor-black) 60%, transparent));
   transform: rotate(-1.5deg);
 }
@@ -1234,14 +1329,14 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 .note-paper p {
   margin: 0;
   font-family: var(--font-display);
-  font-style: italic;
-  font-size: calc(var(--font-size-body) * 1.1);
+  font-size: calc(var(--font-size-title) * 0.6875); /* 22 px, on the paper's lines */
   line-height: 32px;
 }
 
 .note-paper .note-sign {
   margin-top: var(--space-3);
   text-align: right;
+  font-style: italic;
   font-size: calc(var(--font-size-title) * 0.8);
   font-weight: 700;
   color: var(--decor-roof-dark);
@@ -1370,8 +1465,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     gap: var(--space-2) var(--space-5);
     justify-content: center;
     align-content: center;
-    /* shorter text on a low window, so the column stays as high as the plan */
-    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    /* shorter text on a low window, so the column stays as high as the plan; 17 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
     line-height: 1.4;
   }
 
@@ -1630,6 +1725,11 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     position: relative;
     inset: auto;
     padding-bottom: calc(var(--space-5) * 2);
+  }
+
+  /* the page scrolls here: the garland, its pill and the sound button go with it, never over The Devil or the board (game-engine-16) */
+  body:has(.wallgo) :is(.garland, .sound-toggle) {
+    position: absolute;
   }
 }
 
@@ -2009,7 +2109,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     grid-template-rows: repeat(7, auto) 1fr auto;
     gap: var(--space-2) var(--duel-gap);
     align-content: start;
-    font-size: clamp(calc(var(--font-size-body) * 0.8), 2.5vh, var(--font-size-body));
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
     line-height: 1.4;
   }
 
@@ -2112,23 +2212,29 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 
 /*
  * On a computer, as the balance and the maze (decision log 2026-12-19 17:04): the drawing on the left, as big as the
- * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 22rem on the right.
+ * panel allows and centred, the title, intro, prompt, field, Valider and Mimoune in a column of 380 to 440 px on the right (game-engine-16, review #6).
  * 142 px: the full-screen panel's top (100), bottom (16), padding (16 + 8) and border (2), as for the maze.
  */
 @media (min-width: 900px) {
   .panel:has(.text-drawing) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 440px);
     grid-template-rows: repeat(8, auto) 1fr;
-    gap: var(--space-1) var(--space-5);
+    gap: clamp(var(--space-1), 1.1vh, 12px) var(--space-5);
     align-content: center;
-    /* tighter than the maze: the real prompts are longer (decision log 2026-12-19 20:50); 15 px at least */
-    font-size: clamp(calc(var(--font-size-body) * 0.84), 2.2vh, var(--font-size-body));
-    line-height: 1.3;
+    /* 17 px at least */
+    font-size: clamp(calc(var(--font-size-body) * 0.945), 2.5vh, var(--font-size-body));
+    line-height: 1.32;
   }
 
+  /* "Les balances de la cuisine" on one line beside the thumbnail */
   .panel:has(.text-drawing) h2 {
-    font-size: var(--font-size-title);
+    font-size: calc(var(--font-size-title) * 0.875);
+  }
+
+  .panel:has(.text-drawing) .badge {
+    width: 56px;
+    height: 56px;
   }
 
   .panel:has(.text-drawing) > *,
@@ -2152,7 +2258,7 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   }
 
   .panel:has(.text-drawing) .answer {
-    gap: var(--space-1); /* the column's own gap */
+    row-gap: var(--space-2); /* the note clear of the field's focus ring */
   }
 
   .panel:has(.text-drawing) .puzzle-box {

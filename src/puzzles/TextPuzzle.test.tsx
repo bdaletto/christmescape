@@ -39,6 +39,29 @@ test('a wrong answer marks the field, keeps the value, and typing clears the err
   expect(field.className).toBe('field')
 })
 
+test('the help says why Valider is inactive, while the answer is empty', () => {
+  const { field, submit } = setup(vi.fn())
+  const help = screen.getByText(t('ui.answer-help'))
+  expect(submit.getAttribute('aria-describedby')).toBe(help.id)
+  fireEvent.change(field, { target: { value: 'a' } })
+  expect(screen.queryByText(t('ui.answer-help'))).toBeNull()
+  expect(submit.hasAttribute('aria-describedby')).toBe(false)
+})
+
+test('the same wrong answer sent again is said again', async () => {
+  let resolve!: (ok: boolean) => void
+  const { field, submit } = setup(vi.fn(() => new Promise<boolean>(r => { resolve = r })))
+  fireEvent.change(field, { target: { value: 'raclette' } })
+  fireEvent.click(submit)
+  await act(async () => resolve(false))
+  expect(screen.getByRole('alert').textContent).toBe(t('ui.wrong'))
+  fireEvent.click(submit)
+  expect(screen.queryByRole('alert')).toBeNull() // gone during the check: the field shakes and the alert is read again
+  expect(field.className).toBe('field')
+  await act(async () => resolve(false))
+  expect(screen.getByRole('alert').textContent).toBe(t('ui.wrong'))
+})
+
 test('Enter submits, and a double submit checks once', async () => {
   let resolve!: (ok: boolean) => void
   const check = vi.fn(() => new Promise<boolean>(r => { resolve = r }))

@@ -37,7 +37,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   const host = document.createElement('div')
 
   const first = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(16) // the sky, 12 depths (the facade and the five rooms too), 3 sprites
+  expect(host.querySelectorAll('svg')).toHaveLength(17) // the sky, 12 depths (the facade and the five rooms too), 3 sprites, Mimoune's image
   expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   const firstSvg = host.innerHTML
   first.destroy()
@@ -45,7 +45,7 @@ test('mount, destroy and mount again leave one scene and no listener behind', ()
   expect(removed.mock.calls.length).toBe(added.mock.calls.length)
 
   const second = mountScene(host, { camera: 'home' })
-  expect(host.querySelectorAll('svg')).toHaveLength(16) // the sky, 12 depths (the facade and the five rooms too), 3 sprites
+  expect(host.querySelectorAll('svg')).toHaveLength(17) // the sky, 12 depths (the facade and the five rooms too), 3 sprites, Mimoune's image
   expect(host.querySelectorAll('canvas')).toHaveLength(10) // effects at 0.08, 0.18, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.75, 1.1
   expect(host.innerHTML).toBe(firstSvg)
   second.destroy()

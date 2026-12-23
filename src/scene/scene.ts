@@ -4,6 +4,7 @@
    The SVG is fixed markup built from numbers only; the one variable text (Doudou's label) goes through textContent.
    The SVG does not move: what twinkles, flickers or smokes is listed as effects and drawn on canvases (effects.ts). */
 import { drawEffects, project, readColours, type Effect } from './effects.ts'
+import { assetUrl } from '../game/assets.ts'
 import { attic } from './rooms/attic.ts'
 import { kitchen } from './rooms/kitchen.ts'
 import { pantry } from './rooms/pantry.ts'
@@ -288,8 +289,11 @@ const house = () => {
       </g>
     </g>`
 
-  // Mimoune, the black cat, by the hearth (a sprite: it blinks and swings its tail)
-  s += `<g class="cat">
+  // Mimoune, the black cat, by the hearth: her painted image, its opaque part on the floor; while it is missing, drawn (a sprite: it blinks and swings its tail)
+  const mimoune = assetUrl('mimoune.webp')
+  s += mimoune ? `<g class="cat">
+      <svg x="918" y="520" width="84" height="122" viewBox="238 98 505 855" preserveAspectRatio="xMidYMax meet"><image href="${mimoune}" width="1024" height="1024"/></svg>
+    </g>` : `<g class="cat">
       <path class="tail" d="M968 632 q40 -4 34 -40 q-2 -10 -8 -6 q4 30 -28 34 Z" ${f('black')}/>
       <ellipse cx="958" cy="612" rx="26" ry="30" ${f('black')}/>
       <circle cx="950" cy="574" r="20" ${f('black')}/>
