@@ -2051,6 +2051,27 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   height: auto;
 }
 
+/*
+ * A short phone screen: lower drawings, so that the question in bold shows above the answer bar. The scales shrink; the
+ * train's lengths would be too small to read, so it keeps its width and loses the foot of its bridge.
+ */
+@media (max-width: 899.98px) and (max-height: 860px) {
+  .text-drawing svg {
+    height: 90px;
+  }
+
+  .text-drawing:has(.drawing-train) {
+    height: 132px;
+    overflow: hidden;
+    mask-image: linear-gradient(black 85%, transparent);
+  }
+
+  .text-drawing:has(.drawing-train) svg {
+    height: auto;
+    margin-top: -10px;
+  }
+}
+
 .drawing-water { fill: color-mix(in srgb, var(--decor-sky-low) 70%, var(--color-bg)); }
 .drawing-rock { fill: var(--decor-stone); }
 .drawing-snow { fill: var(--decor-snow); }
