@@ -1398,19 +1398,6 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     height: var(--maze-h);
   }
 
-  /* thicker pipes on a computer: at least 18 px on 1440 x 900 */
-  .maze-pipe {
-    stroke-width: 16;
-  }
-
-  .maze-paint {
-    stroke-width: 10;
-  }
-
-  .maze-cut {
-    stroke-width: 28;
-  }
-
   .panel:has(.maze) .hint-row .btn {
     padding-inline: var(--space-2);
   }
@@ -1439,8 +1426,32 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 }
 
 .maze-pipe {
-  stroke: color-mix(in srgb, var(--color-accent) 30%, var(--color-surface));
+  stroke: var(--decor-copper);
   stroke-width: 14;
+}
+
+/* the darker edge of the cellar's pipes, and the light along them */
+.maze-edge {
+  stroke: var(--decor-cardboard-dark);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.maze-shine {
+  stroke: color-mix(in srgb, var(--decor-copper) 70%, var(--decor-gold-light));
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* the dark line around a colour: it stands out on the copper */
+.maze-casing {
+  stroke: var(--color-bg);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.maze-bridge line {
+  stroke-linecap: butt;
 }
 
 /* the dark band where a bridge's upper pipe passes over the lower one */
@@ -1450,13 +1461,14 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   stroke-linecap: butt;
 }
 
-.maze-paint {
+.maze-paint,
+.maze-over {
   stroke-width: 8;
 }
 
-.maze-paint.maze-a { stroke: var(--decor-red-light); }
-.maze-paint.maze-b { stroke: var(--color-accent); }
-.maze-paint.maze-c { stroke: var(--decor-gold-light); }
+.maze-paint.maze-a, .maze-over.maze-a { stroke: var(--decor-red-light); }
+.maze-paint.maze-b, .maze-over.maze-b { stroke: var(--color-accent); }
+.maze-paint.maze-c, .maze-over.maze-c { stroke: var(--decor-gold-light); }
 
 .maze-end circle {
   stroke-width: 4;
@@ -1482,6 +1494,15 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
 .maze-end.is-active circle {
   stroke: var(--color-text);
   stroke-width: 5;
+}
+
+/* thicker pipes on a computer, after the base widths they replace */
+@media (min-width: 900px) {
+  .maze-pipe { stroke-width: 16; }
+  .maze-edge { stroke-width: 20; }
+  .maze-casing { stroke-width: 14; }
+  .maze-paint, .maze-over { stroke-width: 10; }
+  .maze-cut { stroke-width: 28; }
 }
 
 .maze-hit {
