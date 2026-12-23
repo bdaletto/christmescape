@@ -49,12 +49,12 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 
 | id | texte |
 | :--- | :--- |
-| `intro.title` | Doudou est coincé ! |
-| `intro.text` | Un grand « boum » résonne dans le chalet. Dans le salon, un nuage de suie… et deux bottes rouges qui pendent de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… raclette… coincé… » Sur la table, une enveloppe noire t'attend. |
-| `intro.note` | Bonsoir, Pipoune. Votre Père Noël ne descendra pas : j'ai piégé votre cheminée de cinq mécanismes. Résolvez mes quatre casse-têtes… si vous le pouvez. Pour le cinquième, c'est moi qu'il faudra battre. — The Devil |
+| `intro.title` | Par une froide nuit d'hiver, le Père Noël Doudou s'apprête à passer ! |
+| `intro.text` | Un grand « boum » résonne dans le chalet. Dans le salon, un nuage de suie… et deux bottes rouges qui pendent de la cheminée. Une voix étouffée appelle : « Pipoune ! Mmmpf… j'suis… coincé… » Sur la table, une enveloppe noire t'attend. |
+| `intro.note` | Bonsoir, Pipoune. Votre Père Noël ne descendra pas ce soir : j'ai piégé votre cheminée de cinq mécanismes infernaux qui ne s'ouvriront qu'à une condition. Résolvez mes casse-têtes… si vous le pouvez… — The Devil |
 | `step1.title` | Le train du grenier |
-| `step1.intro` | Au grenier, un petit train tourne sur un pont de bois. Son cadran de vitesse verrouille le clapet qui bouche le conduit. Donne-lui la bonne vitesse pour l'ouvrir. |
-| `step1.success` | Ah, je t'entends ! Bon. J'ai peut-être pris une petite raclette avant de partir. Trois. Quatre, avec la dernière tranche. |
+| `step1.intro` | Au grenier, un petit train tourne sur un pont de bois. Son cadran de vitesse verrouille le clapet qui bouche le conduit de la cheminée. Donne-lui la bonne vitesse pour l'ouvrir. |
+| `step1.success` | Ah, Pipoune, je t'entends ! Bon. J'ai peut-être un peu abusé de la raclette avant de partir pour ma tournée, je crois que mon bidou ne passe pas… |
 | `step2.title` | Les balances de la cuisine |
 | `step2.intro` | Dans la cuisine, deux balances pèsent le sucre des sablés, mais leur écran est cassé. Le cadenas du deuxième mécanisme attend le poids exact du sucre. |
 | `step2.success` | Mon bras droit est libre ! Je peux enfin me gratter le nez. |
@@ -66,16 +66,16 @@ Le jeu a toujours 5 étapes : quatre énigmes, puis le duel contre The Devil.
 | `step4.success` | Je glisse… je glisse… Aïe ! Mes bottes sont coincées : il reste un dernier verrou ! |
 | `step5.title` | The Devil |
 | `step5.intro` | Quand tu reviens au salon, un homme masqué est assis à la table basse. |
-| `step5.devil` | Bravo, Pipoune. Quatre verrous sur cinq… Le dernier, c'est moi. Une partie de Go bloqueur. Gagnez, et votre Père Noël est libre. |
+| `step5.devil` | Bravo, Pipoune. Vous avez réussi à libérer quatre verrous jusque-là… Mais votre dernier obstacle, c'est moi. Je vous défie à une partie de Go bloqueur. Gagnez, et votre Père Noël sera libre. |
 | `devil.defeat` | C'est impossible!!! Personne ne devrait pouvoir me battre! Je reviendrai un jour, vous verrez! |
 | `devil.win` | Ha ha ! Déjà fini ? Votre Père Noël va prendre racine dans ce conduit. Allez, rejouez : j'adore gagner. |
-| `step5.success` | Plus rien ne me retient ! Attention, j'arriiive ! |
+| `step5.success` | Ah, ça y est ! Plus rien ne me retient ! Attention, j'arriiive ! |
 
 ### Répliques de Pipoune
 
 | id | texte |
 | :--- | :--- |
-| `step1.pipoune` | Ce n'est pas la raclette, Doudou : c'est un piège. Enfin… pas *seulement* la raclette. |
+| `step1.pipoune` | Ce n'est pas la raclette, Doudou : c'est un piège. Enfin… c'est pas *seulement* la raclette. |
 | `step2.pipoune` | Gratte doucement, tu fais tomber de la suie sur le sapin. |
 | `step3.pipoune` | Il a caché la clé dans une raclette. Ce méchant te connaît bien. |
 | `step4.pipoune` | T'inquiète pas, Doudou, je sais comment te libérer ! À nous deux, « The Devil » ! |
