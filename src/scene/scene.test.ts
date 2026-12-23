@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import { project } from './effects.ts'
-import { mountScene } from './scene.ts'
+import { mountScene, SLIDE_OUT_MS } from './scene.ts'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -337,6 +337,37 @@ test('the fire goes out: no halo, embers, a puff of soot; mounted out, at once a
   expect(host.classList.contains('fire-out')).toBe(true)
   expect(host.classList.contains('puffing')).toBe(false)
   again.destroy()
+})
+
+test('Doudou slides out of a room and into the next one; he leaves for good before the duel, and arrives after it', () => {
+  vi.useFakeTimers()
+  const host = document.createElement('div')
+  const slot = { label: 'Doudou', image: 'doudou-1.webp', box: [214, 71, 535, 883] as const }
+  const drop = () => host.querySelector('.doudou-slot .drop')
+  const move = () => [...(drop()?.classList ?? [])].filter(c => c.startsWith('is-'))
+  const scene = mountScene(host, { camera: 'puzzle' })
+  scene.setCamera('attic') // from the note: he comes in by the top
+  scene.setDoudou(slot)
+  expect(move()).toEqual(['is-arriving'])
+  scene.setDoudou({ ...slot, image: 'doudou-2.webp' }) // the puzzle solved: his next image, at his place
+  expect(move()).toEqual([])
+  scene.setCamera('kitchen')
+  expect(move()).toEqual(['is-sliding'])
+  expect((drop() as SVGGElement).style.getPropertyValue('--out')).toMatch(/^\d+px$/)
+  expect((drop() as SVGGElement).style.getPropertyValue('--in')).toMatch(/^-\d+px$/)
+  window.dispatchEvent(new Event('resize')) // cut short: at his place
+  expect(move()).toEqual([])
+  scene.setCamera('duel')
+  scene.setDoudou(undefined)
+  expect(move()).toEqual(['is-leaving'])
+  vi.advanceTimersByTime(SLIDE_OUT_MS + 50)
+  expect(drop()).toBeNull()
+  scene.setCamera('table') // The Devil gone
+  scene.setDoudou(slot)
+  expect(move()).toEqual(['is-arriving'])
+  expect(host.querySelectorAll('.doudou-slot')).toHaveLength(1)
+  scene.destroy()
+  vi.useRealTimers()
 })
 
 test('Doudou in the hearth: sitting in the firebox, falling there only when he comes from the flue', () => {

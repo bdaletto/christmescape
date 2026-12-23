@@ -1685,6 +1685,15 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
   overflow: hidden; /* the lamp's glow and the table are wider than a phone: never widen the page */
 }
 
+/* coming from the cellar, once Doudou has slid out of the screen (SLIDE_OUT_MS, src/scene/scene.ts) */
+.duel-stage.is-entering {
+  animation: duel-entering 0.6s linear 0.6s backwards;
+}
+
+@keyframes duel-entering {
+  from { opacity: 0; }
+}
+
 .duel-lamp {
   position: absolute;
   left: var(--duel-x);

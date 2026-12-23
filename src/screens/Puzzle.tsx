@@ -10,6 +10,7 @@ import { doudouSlot } from '../game/doudou.ts'
 import { play } from '../game/sound.ts'
 import type { StepContent } from '../game/types.ts'
 import { puzzleTypes } from '../puzzles/index.ts'
+import { SLIDE_MS, SLIDE_OUT_MS } from '../scene/scene.ts'
 import { FLIGHT_MS, LOOK_MS, TITLE_MS } from './arrival.ts'
 
 /** A dialogue line whose text is the scenario text of the same id. */
@@ -25,9 +26,9 @@ const DEVIL_RUNNING = assetUrl('devil-fuite.webp')
  * The Devil seated across the coffee table, in the duel's dark room (game-engine-13): the lamp over him, his chair, and the
  * table in front of him, where the board lies; placed by the --duel-* variables of game.css, shared with the board.
  */
-function DuelStage({ running = false }: { running?: boolean }) {
+function DuelStage({ running = false, entering = false }: { running?: boolean; entering?: boolean }) {
   return (
-    <div className="duel-stage" aria-hidden="true">
+    <div className={entering ? 'duel-stage is-entering' : 'duel-stage'} aria-hidden="true">
       <div className="duel-lamp" />
       {/* his run leaves from his chair (hidden under reduced motion by its CSS) */}
       {running
@@ -43,11 +44,14 @@ function DuelStage({ running = false }: { running?: boolean }) {
  * intro, its puzzle type and Mimoune's hints (view 1 of design/mockups/puzzle.html).
  */
 export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: StepContent; number: number; hintsSeen: number; onSolve(): void; onHint(): void }) {
+  const devil = step.id === DEVIL_STEP
   // once per opening, like The Devil's arrival: a wrong answer does not play it again
   const [stage, setStage] = useState<'look' | 'title' | 'done'>(LOOK_MS > 0 ? 'look' : 'done')
   useEffect(() => {
     if (stage === 'done') return
-    const timer = setTimeout(() => setStage(stage === 'look' ? 'title' : 'done'), stage === 'look' ? LOOK_MS : TITLE_MS)
+    // Doudou slides in first (out only, before the duel), then the room alone (game-engine-18)
+    const slide = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : devil ? SLIDE_OUT_MS : SLIDE_MS
+    const timer = setTimeout(() => setStage(stage === 'look' ? 'title' : 'done'), stage === 'look' ? slide + LOOK_MS : TITLE_MS)
     const skip = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') setStage('done')
     }
@@ -56,8 +60,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
       clearTimeout(timer)
       window.removeEventListener('keydown', skip)
     }
-  }, [stage])
-  const devil = step.id === DEVIL_STEP
+  }, [stage, devil])
   // in the cache before they show: Doudou's image once this step is solved (it changes at the solve itself), and The Devil's
   useEffect(() => {
     preload(doudouSlot(number).image)
@@ -75,7 +78,7 @@ export function Puzzle({ step, number, hintsSeen, onSolve, onHint }: { step: Ste
     return ok
   }
   // The Devil is already seated when Pipoune comes in (step5.intro), and stays there until his defeat
-  const stageOf = (screen: ReactNode) => (devil ? <><DuelStage />{screen}</> : screen)
+  const stageOf = (screen: ReactNode) => (devil ? <><DuelStage entering />{screen}</> : screen)
   if (stage !== 'done') {
     return stageOf(
       <div className="arrival" onClick={() => setStage('done')}>

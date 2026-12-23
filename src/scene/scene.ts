@@ -15,6 +15,11 @@ import { DUEL_HEARTH, duel } from './rooms/duel.ts'
 // `table` is the living room framed on the coffee table, where Doudou speaks once The Devil has run away
 export type CameraName = 'outside' | 'home' | 'puzzle' | 'attic' | 'kitchen' | 'pantry' | 'cellar' | 'duel' | 'table' | 'final'
 // image: URL of an image already imported by Vite; box: the opaque part of it, x y w h in its 1024 px; hearth: sitting in the hearth, not stuck in the flue
+// Doudou slides down the flue from room to room (game-engine-18): out by the bottom of the screen, then in by the top of
+// the next room; the times of .is-sliding, .is-leaving and .is-arriving in scene.css
+export const SLIDE_OUT_MS = 600
+export const SLIDE_MS = 1500
+const FLUE_ROOMS: CameraName[] = ['attic', 'kitchen', 'pantry', 'cellar'] // the duel's room has no flue
 export interface DoudouSlot { label: string; image?: string; box?: readonly [number, number, number, number]; hearth?: boolean }
 export interface SceneOptions { camera: CameraName; boots?: boolean; doudou?: DoudouSlot; fire?: boolean }
 export interface SceneHandle {
@@ -635,8 +640,31 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
     void host.offsetWidth // a new animation, not the one that ended
     host.classList.add('puffing')
   }
+  /** Sets how far Doudou's slide goes, in world units: past the bottom of the shot he leaves, from above the shot he enters. */
+  const slide = (drop: Element, move: 'is-sliding' | 'is-leaving' | 'is-arriving', to: CameraName) => {
+    const [, top] = viewBoxFor(svg, to)
+    const style = (drop as SVGGElement).style
+    style.setProperty('--out', `${Math.ceil(box[1] + box[3] - 330 + 20)}px`) // his top edge in the flue: y 330
+    style.setProperty('--in', `${Math.floor(top - 590 - 20)}px`) // his bottom edge: y 590
+    drop.classList.add(move)
+  }
+  const dropSlot = () => host.querySelector('.doudou-slot .drop')
+  /** A slide cut short (a resize): Doudou at his place, or gone when he was leaving for good. */
+  const settle = () => {
+    const drop = dropSlot()
+    if (drop?.classList.contains('is-leaving')) setDoudou(undefined, true)
+    else drop?.classList.remove('is-sliding', 'is-arriving')
+  }
+  let mounted = false
   let inHearth = options.doudou?.hearth === true // mounted in the hearth (a reload on the final screen): no fall
-  const setDoudou = (slot?: DoudouSlot) => {
+  const setDoudou = (slot?: DoudouSlot, now = false) => {
+    if (!slot && !now && dropSlot()?.classList.contains('is-leaving')) { // no flue in the next room: gone once out of the screen
+      clearTimeout(landTimer)
+      landTimer = setTimeout(() => setDoudou(undefined, true), SLIDE_OUT_MS + 50)
+      return
+    }
+    const arrives = mounted && !reduced && !!slot?.image && !slot.hearth && !host.querySelector('.doudou-slot')
+    mounted = true
     host.querySelector('.doudou-slot')?.closest('.depth')?.remove()
     clearTimeout(landTimer)
     const falls = !!slot?.image && slot.hearth === true && !inHearth && !reduced
@@ -653,6 +681,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
         // from the flue to the hearth: he falls once the camera has glided (scene.css), in a last puff of soot
         const drop = svgEl('g', { class: falls ? 'drop is-falling' : 'drop' })
         drop.append(fit)
+        if (arrives) slide(drop, 'is-arriving', camera)
         g.append(drop)
         if (falls) landTimer = setTimeout(puff, 1050)
       } else g.append(svgEl('rect', { class: 'frame', x: 646, y: 324, width: 308, height: 308, rx: 18 }))
@@ -765,11 +794,21 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
      fades out, 0.6 s to the room. Reduced motion: the facade fades (scene.css), the camera jumps. */
   const setCamera = (next: CameraName) => {
     const entering = camera === 'outside' && next !== 'outside'
+    const roomLeft = camera
     camera = next
     cancelAnimationFrame(cameraFrame)
     const to = viewBoxFor(svg, next)
     const from = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
     if (reduced || from.length !== 4 || from.some(Number.isNaN)) { showDecor(next); frameTo(to); return }
+    // from a room with a flue to the next one: Doudou slides out first, the next room comes then
+    const drop = roomLeft !== next && FLUE_ROOMS.includes(roomLeft) && next in ROOMS ? dropSlot() : null
+    if (drop) {
+      drop.classList.remove('is-arriving', 'is-sliding')
+      void host.offsetWidth // a new animation, not the one that ended
+      slide(drop, FLUE_ROOMS.includes(next) ? 'is-sliding' : 'is-leaving', next)
+      glide(from, [{ to: from, ms: SLIDE_OUT_MS, ease: p => p, then: () => showDecor(next) }, { to, ms: 600, ease: easeOut }])
+      return
+    }
     if (!entering) { showDecor(next); glide(from, [{ to, ms: 600, ease: easeOut }]); return }
     const door = boxOn(800, 600, 260)
     glide(from, [
@@ -787,6 +826,7 @@ export function mountScene(host: HTMLElement, options: SceneOptions): SceneHandl
   listen('resize', () => {
     cancelAnimationFrame(cameraFrame)
     showDecor(camera) // an entry cut short lands inside
+    settle()
     size()
     // a phone's address bar showing or hiding changes only the height a little: keep the flakes
     if (innerWidth !== lastW || Math.abs(innerHeight - lastH) >= 120) { lastW = innerWidth; lastH = innerHeight; makeFlakes() }
