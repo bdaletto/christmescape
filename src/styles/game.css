@@ -1493,6 +1493,14 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     height: var(--maze-h);
   }
 
+  /* the note at the size of the other puzzles: on a low window its two lines made the panel scroll */
+  .maze-answer .wrong {
+    margin: calc(var(--space-1) * -1) 0 calc(var(--space-2) * -1);
+    font-size: calc(var(--font-size-body) * 0.84);
+    line-height: 1.2;
+    font-weight: 500;
+  }
+
   .panel:has(.maze) .hint-row .btn {
     padding-inline: var(--space-2);
   }
