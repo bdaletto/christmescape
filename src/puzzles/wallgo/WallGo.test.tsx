@@ -144,12 +144,13 @@ test('the rules close with Escape, the cross or a tap beside the window, and ope
 test('the rules open by themselves until they are closed once, and the computer waits behind', () => {
   localStorage.removeItem(KEY)
   const opponent = firstLegal()
-  const duel = () => <WallGo stepId="step5" config={{}} check={vi.fn()} opponent={opponent} initial={finishedGame({ finished: true, winner: 'B', score: { R: 12, B: 37 } })} />
-  render(duel())
-  cleanup() // a reload with the window still open: she did not read them
+  const duel = (initial?: GameSnapshot) => <WallGo stepId="step5" config={{}} check={vi.fn()} opponent={opponent} initial={initial} />
   render(duel())
   expect(document.activeElement).toBe(screen.getByRole('dialog', { name: t('ui.wallgo-rules-title') }))
+  expect(status()).toBe(t('ui.wallgo-place')) // a new game: her turn
   expect(opponent).not.toHaveBeenCalled()
+  cleanup() // a reload with the window still open: she did not read them
+  render(duel(finishedGame({ finished: true, winner: 'B', score: { R: 12, B: 37 } })))
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
   expect(document.activeElement).toBe(screen.getByRole('button', { name: t('ui.wallgo-rules') }))
   fireEvent.click(screen.getByRole('button', { name: t('ui.wallgo-replay') }))
@@ -159,8 +160,9 @@ test('the rules open by themselves until they are closed once, and the computer 
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-test('a double click on the "Continuer" of the dialogue before does not close the rules', () => {
+test('a double click on the "Continuer" of the dialogue before neither closes the rules nor takes their focus', () => {
   const { dialog } = openRules()
+  expect(fireEvent.mouseDown(dialog.parentElement!)).toBe(false) // prevented: the browser would move the focus to the page
   fireEvent.click(dialog.parentElement!, { detail: 2 })
   expect(screen.getByRole('dialog')).toBe(dialog)
 })
