@@ -1654,8 +1654,8 @@ body:has(.vn) .scene .doudou-slot :is(.chip, text) {
     padding-bottom: calc(var(--space-5) * 2);
   }
 
-  /* the page scrolls here: the garland and its pill go with it, never over The Devil or the board (game-engine-16) */
-  body:has(.wallgo) .garland {
+  /* the page scrolls here: the garland, its pill and the sound button go with it, never over The Devil or the board (game-engine-16) */
+  body:has(.wallgo) :is(.garland, .sound-toggle) {
     position: absolute;
   }
 }
